@@ -187,6 +187,30 @@
           }
         ],
         "description": "Workflow metrics: re-run collector at end of turn — background Workflow runs finish after PostToolUse (TASK-OBS-007)"
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/session-usage-log.js\"",
+            "async": true
+          }
+        ],
+        "description": "Session cost: accumulate usage counters from the transcript increment (K6, TASK-COST-CONTEXT-001)"
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/session-usage-log.js\"",
+            "async": true
+          }
+        ],
+        "description": "Session cost: write one process=session step.end with usage counters only (K6, TASK-COST-CONTEXT-001)"
       }
     ]
   }
