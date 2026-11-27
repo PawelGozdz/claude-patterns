@@ -20,7 +20,11 @@ const num = (v) => (Number.isFinite(v) ? v : 0);
 // Procesy spoza metryk jakości przebiegów: kroki review-panel to statystyka reviewerów (ran/skipped, findingi), bez
 // werdyktów, kosztu i zgonów — wliczone do sum „wszystkich procesów" rozcieńczałyby mianowniki `died` i `retryCost`.
 // Widać je tylko wprost: `--process review-panel` albo wiersz w widoku `--by process`.
-export const NON_RUN_PROCESSES = new Set(['review-panel']);
+// `session` (K6): koszt sesji interaktywnych — nie ma przebiegów ani zgonów, więc też nie wchodzi do sum „wszystkich procesów"
+// (rozcieńczałby koszt przebiegu, na którym stoją claimy `--engine`), ale w przeciwieństwie do panelu MA koszt i widać go wprost.
+export const NON_RUN_PROCESSES = new Set(['review-panel', 'session']);
+const NO_COST_PROCESSES = new Set(['review-panel']);
+const STRUCTURALLY_COSTLESS = new Set(['audit', 'hook', 'pre-commit']);
 const inScope = (p, process) => (process ? p === process : !NON_RUN_PROCESSES.has(p));
 
 // Rollup z samym panelem (żadnego innego procesu, przebiegu ani odstępstwa) nie jest dniem „z danymi" dla metryk przebiegów:
@@ -30,7 +34,7 @@ const panelOnly = (r) => {
   return procs.length > 0 && procs.every((p) => NON_RUN_PROCESSES.has(p))
     && Object.keys(r.runs || {}).length === 0 && Object.keys(r.deviations || {}).length === 0;
 };
-const countsAsDay = (r, process) => process === 'review-panel' || !panelOnly(r);
+const countsAsDay = (r, process) => process === 'review-panel' || process === 'session' || !panelOnly(r);
 const ratio = (a, b) => (b > 0 ? a / b : null);
 
 // Metryki jakości z ADR 0012 §6. `n` = liczność próby, od której zależy wiarygodność wartości.
@@ -256,12 +260,13 @@ export function reportView(by, rollups, { process } = {}) {
     groups = names.map((p) => [p, totalsOf(rollups, { process: p })]);
     // Panel nie ma zgonów ani kosztu (to statystyka reviewerów): „0.0%" i „$0.00" udawałyby pomiar, więc pokazujemy „–".
     const blank = new Set(names.filter((p) => NON_RUN_PROCESSES.has(p)));
+    const costless = (k) => NO_COST_PROCESSES.has(k);
     return {
       ...common,
       sections: [{
         heading: 'Per process',
         columns: [{ key: 'key', label: 'process', fmt: 'text' }, ...QUALITY_COLUMNS],
-        rows: groups.map(([k, t]) => (blank.has(k) ? { ...qualityRow(k, t), died: null, costUsd: null } : qualityRow(k, t))),
+        rows: groups.map(([k, t]) => (blank.has(k) ? { ...qualityRow(k, t), died: null, ...(costless(k) ? { costUsd: null } : {}) } : qualityRow(k, t))),
       }],
     };
   } else throw new Error(`--by musi być jednym z: engine, process, role, project, week (jest: ${by})`);
@@ -326,6 +331,8 @@ export function reportDataQuality(rollups) {
   for (const r of rollups) {
     for (const [p, d] of Object.entries(r.processes || {})) {
       if (NON_RUN_PROCESSES.has(p)) continue;
+      // Liczone retroaktywnie: rollupy sprzed K6 mają w stepsWithoutCost także audit/hook/pre-commit, które kosztu mieć nie mogą.
+      if (STRUCTURALLY_COSTLESS.has(p)) { for (const role of Object.values(d.roles || {})) for (const [c, n] of Object.entries(role.causes || {})) { causeTotal += num(n); if (c === 'other') causeOther += num(n); } continue; }
       steps += num(d.steps); noCost += num(d.stepsWithoutCost);
       for (const role of Object.values(d.roles || {})) {
         for (const [c, n] of Object.entries(role.causes || {})) { causeTotal += num(n); if (c === 'other') causeOther += num(n); }

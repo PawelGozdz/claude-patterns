@@ -21,7 +21,9 @@ export { unitOf, percentile };
 const MISSING_ROLE = 'none';
 // Procesy, których kroki nie mają kosztu z natury (review-panel: statystyka reviewerów, bez pomiaru tokenów).
 // Nie liczą się do `stepsWithoutCost`, żeby „kroki bez kosztu" nie udawały luki w pomiarze.
-const COSTLESS_PROCESSES = new Set(['review-panel']);
+// audit/hook/pre-commit (K6): procesy bez LLM — nie mają kosztu z natury, więc ich kroki nie są luką w pomiarze (21,4 tys. z 27,9 tys.
+// „kroków bez kosztu" w raporcie jakości danych 2026-11-04; orchestrate od 21.10 miał 0%).
+const COSTLESS_PROCESSES = new Set(['review-panel', 'audit', 'hook', 'pre-commit']);
 const VERDICTS = new Set(['go', 'no_go']);
 
 const round = (x) => Math.round(x * 1e6) / 1e6;
