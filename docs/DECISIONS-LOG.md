@@ -23,7 +23,7 @@ patch z ast-grep czeka na właściciela (`tests/firstpass/juz-ide-api-astgrep.pa
 
 | Narzędzie | Wynik | Decyzja |
 |---|---|---|
-| Hook `post-edit-typecheck.js` | matcher tylko `Edit` (nowe pliki idą przez `Write`); ostrzeżenie przez `console.error` + exit 0, a to nie dociera do modelu (eksperyment z 2026-10-29); filtruje tylko błędy w edytowanym pliku; cooldown 120 s. Lint (`run-file-check`) ma `additionalContext` i `Write/Edit/MultiEdit`: czerwony w 3/472 sond, typecheck w 115/505. Czy hook odpala się w kroku workflow: nie rozstrzygnięto (znaczniki cooldownu trzymają tylko ostatni przebieg). | Poprawić hook osobno, przed pilotem LSP |
+| Hook `post-edit-typecheck.js` | matcher tylko `Edit` (nowe pliki idą przez `Write`); ostrzeżenie przez `console.error` + exit 0, a to nie dociera do modelu (eksperyment z 2026-10-29); filtruje tylko błędy w edytowanym pliku; cooldown 120 s. Lint (`run-file-check`) ma `additionalContext` i `Write/Edit/MultiEdit`: czerwony w 3/472 sond, typecheck w 115/505. Czy hook odpala się w kroku workflow: nie rozstrzygnięto (znaczniki cooldownu trzymają tylko ostatni przebieg). | **Poprawiony** na gałęzi `feature/typecheck-hook-additional-context` (nie scalonej): błędy idą przez `additionalContext`, matcher `Write\|Edit\|MultiEdit` w czterech szablonach, cooldown bez zmian. Szablony nie zmieniają istniejących `settings.json`, więc instancje poprawia właściciel osobno, przed pilotem LSP |
 | ast-grep, 3 reguły (logger N5, controller N1, CH2+QH2) | 12/12 wstrzyknięć (dokładnie w linii albo do 3 linii niżej), 0 trafień na 10 czystych i 36 plikach przed mutacją; cały `src/` (10105 plików) w 0,5 s; na `src/` 35 trafień: 33 `console.*` w 5 plikach CLI i bootstrapu, 2 `userId` w endpointach admina (id celu, nie wywołującego) | **Wchodzi** przez patch do `lint:ddd:ratchet`; ratchet liczy trafienia per plik, więc dług nie blokuje |
 | dependency-cruiser (`dep:validate`) | nie jest w `checks:`; 10 s; 0 błędów (23223 ostrzeżeń, 23192 to `not-in-allowed`); 9/9 wstrzykniętych importów (cross-context, domena→infra) | **Wchodzi** jako sonda warstw i bramki; do ustalenia, czy ciszyć ostrzeżenia |
 | Semgrep (`p/typescript` + `p/nodejs`) | 6467 plików, 22 s; 4 trafienia, wszystkie `gcm-no-tag-length` (prawdopodobnie prawdziwe, nie fałszywe); 13 błędów parsera (`sql<any[]>` w szablonach); 0/36 wstrzyknięć z korpusu | **Nie wchodzi** do bramki przebiegu: nie łapie reguł DDD z kart. Osobne zadanie o bezpieczeństwie na 4 trafienia |
@@ -37,7 +37,12 @@ wyłączenie bramki testów w klonie albo uruchomienie Strykera inną ścieżką
 bezwzględny próg wyniku mutacji w bramce (32,9% na całym kontekście wynika głównie z kodu bez pokrycia jednostkowego i z literałów tekstowych);
 Semgrep w bramce przebiegu (instalacja usunięta decyzją właściciela, wynik w `tests/firstpass/results/semgrep-eval.json`, powtórzenie wymaga `pip install semgrep==1.187.0` w venv i `--metrics=off`);
 wpisanie 5 plików z fałszywymi trafieniami do `ignores` (strojenie pod próbkę; ratchet i tak ich nie liczy jako długu).
-**Status:** experimental (ast-grep i dep:validate gotowe do wdrożenia przez właściciela; Stryker zmierzony na jednym kontekście, jeden przebieg; pilot LSP otwarty).
+**Ryzyka poprawionego hooka:** cooldown 120 s tłumi powtórki. Błąd w drugim pliku, edytowanym w tym samym oknie, model zobaczy dopiero po jego upływie, a błąd, którego nie naprawi, nie wróci przez 2 minuty.
+Hook widzi tylko błędy w edytowanym pliku, więc nie złapie pliku, który importuje zmieniony plik, a po zmianie typu to częsty przypadek.
+Wpływu na odsetek czerwonych sond i drugich prób nie zmierzono: baza z `step.end` jest wyżej, a pomiar wymaga wdrożenia w instancji pilotażowej.
+Nie rozstrzygnięto, czy `additionalContext` z hooka dociera do modelu w kroku workflow; test sprawdza tylko, że hook go wypisuje.
+Dochodzi koszt: `Write` i `MultiEdit` też uruchamiają tsc (do 30 s synchronicznie na przebieg), a komunikat ma najwyżej 800 znaków (pilnuje tego test).
+**Status:** experimental (ast-grep i dep:validate gotowe do wdrożenia przez właściciela; hook typecheck poprawiony i scalony do develop, niewdrożony w instancjach; Stryker zmierzony na jednym kontekście, jeden przebieg; pilot LSP otwarty).
 
 ## 2026-11-27 — Okrojone karty w trybie `on` i delegowanie w bramce końcowej (TASK-ORC-LINT-DELEGATION-002, ORC-175)
 

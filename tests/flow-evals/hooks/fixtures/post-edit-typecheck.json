@@ -104,5 +104,211 @@
     },
     "expect": "pass",
     "expect_silent": true
+  },
+  {
+    "name": "typecheck-type-error-after-Edit-reaches-model-as-additionalContext",
+    "hook": "post-edit-typecheck.js",
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": { "file_path": "src/a.ts" }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true, \"types\": [] } }\n",
+        "src/a.ts": "export const a: number = \"x\";\n"
+      }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_context": "typecheck[\\s\\S]*src/a\\.ts:1:\\d+ TS2322 Type 'string' is not assignable to type 'number'"
+  },
+  {
+    "name": "typecheck-type-error-after-Write-reaches-model-as-additionalContext",
+    "hook": "post-edit-typecheck.js",
+    "payload": {
+      "tool_name": "Write",
+      "tool_input": { "file_path": "src/a.ts" }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true, \"types\": [] } }\n",
+        "src/a.ts": "export const a: number = \"x\";\n"
+      }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_context": "src/a\\.ts:1:\\d+ TS2322"
+  },
+  {
+    "name": "typecheck-type-error-after-MultiEdit-reaches-model-as-additionalContext",
+    "hook": "post-edit-typecheck.js",
+    "payload": {
+      "tool_name": "MultiEdit",
+      "tool_input": { "file_path": "src/a.ts" }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true, \"types\": [] } }\n",
+        "src/a.ts": "export const a: number = \"x\";\n"
+      }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_context": "src/a\\.ts:1:\\d+ TS2322"
+  },
+  {
+    "name": "typecheck-clean-file-says-nothing-to-model",
+    "hook": "post-edit-typecheck.js",
+    "env": { "TYPECHECK_COOLDOWN_MS": "1" },
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": { "file_path": "src/a.ts" }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true, \"types\": [] } }\n",
+        "src/a.ts": "export const a: number = 1;\n"
+      },
+      "typecheckCooldown": { "ageMs": 5000 }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_no_context": true,
+    "expect_typecheck_ran": true
+  },
+  {
+    "name": "typecheck-error-in-another-file-is-not-reported-for-this-edit",
+    "hook": "post-edit-typecheck.js",
+    "env": { "TYPECHECK_COOLDOWN_MS": "1" },
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": { "file_path": "src/a.ts" }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true, \"types\": [] } }\n",
+        "src/a.ts": "export const a: number = 1;\n",
+        "src/b.ts": "export const b: number = \"x\";\n"
+      },
+      "typecheckCooldown": { "ageMs": 5000 }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_no_context": true,
+    "expect_typecheck_ran": true
+  },
+  {
+    "name": "typecheck-same-basename-in-another-dir-is-not-mixed-up",
+    "hook": "post-edit-typecheck.js",
+    "env": { "TYPECHECK_COOLDOWN_MS": "1" },
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": { "file_path": "src/utils.ts" }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true, \"types\": [] } }\n",
+        "src/utils.ts": "export const u: number = 1;\n",
+        "tests/utils.ts": "export const u: number = \"x\";\n"
+      },
+      "typecheckCooldown": { "ageMs": 5000 }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_no_context": true,
+    "expect_typecheck_ran": true
+  },
+  {
+    "name": "typecheck-error-inside-cooldown-stays-silent",
+    "hook": "post-edit-typecheck.js",
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": { "file_path": "src/a.ts" }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true, \"types\": [] } }\n",
+        "src/a.ts": "export const a: number = \"x\";\n"
+      },
+      "typecheckCooldown": { "ageMs": 5000 }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_no_context": true,
+    "expect_typecheck_ran": false
+  },
+  {
+    "name": "typecheck-mode-off-with-error-says-nothing",
+    "hook": "post-edit-typecheck.js",
+    "env": { "TYPECHECK_MODE": "off" },
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": { "file_path": "src/a.ts" }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true, \"types\": [] } }\n",
+        "src/a.ts": "export const a: number = \"x\";\n"
+      }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_no_context": true
+  },
+  {
+    "name": "typecheck-many-errors-are-capped-at-five-with-remainder-count",
+    "hook": "post-edit-typecheck.js",
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": { "file_path": "src/a.ts" }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true, \"types\": [] } }\n",
+        "src/a.ts": "export const v1: number = \"x\";\nexport const v2: number = \"x\";\nexport const v3: number = \"x\";\nexport const v4: number = \"x\";\nexport const v5: number = \"x\";\nexport const v6: number = \"x\";\nexport const v7: number = \"x\";\nexport const v8: number = \"x\";\nexport const v9: number = \"x\";\n"
+      }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_context": "src/a\\.ts:5:\\d+ TS2322[\\s\\S]*\\+4 błędów",
+    "expect_context_max_chars": 800
+  },
+  {
+    "name": "typecheck-long-error-message-is-clipped",
+    "hook": "post-edit-typecheck.js",
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": { "file_path": "src/a.ts" }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true, \"types\": [] } }\n",
+        "src/a.ts": "export const s: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" = \"b\";\n"
+      }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_context": "TS2322 Type .*…\\n?$",
+    "expect_context_max_chars": 400
   }
 ]

@@ -69,6 +69,7 @@ runCheck('rag-freshness', 'node', ['scripts/rag-freshness.mjs']);
 
 // K11: evale L1 deterministyczne (bez żywego Qdranta) + walidatory CI — patrz nagłówek.
 runCheck('eval: hooks', 'node', ['tests/flow-evals/hooks/run.js']);
+runCheck('eval: hook-matchers', 'node', ['tests/flow-evals/hook-matchers/run.js']);
 runCheck('eval: watcher', 'node', ['tests/flow-evals/watcher/run.js']);
 runCheck('eval: workflow-lint', 'node', ['tests/flow-evals/workflow-lint/run.js']);
 runCheck('eval: orchestrate-prepare', 'node', ['tests/flow-evals/orchestrate-prepare/run.js']);

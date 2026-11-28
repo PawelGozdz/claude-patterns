@@ -14,12 +14,17 @@
  *   expect_stderr: "<regex>"  — ten tekst MUSI paść na stderr (hook złapał naruszenie)
  *   expect_context: "<regex>" — ten tekst MUSI paść w `additionalContext` (JSON na stdout). To jedyny kanał PostToolUse
  *                              z exit 0, który dociera do modelu; stderr widzi tylko człowiek (doc/decisions/hook-warning-visibility.md)
+ *   expect_no_context: true  — stdout NIE MOŻE zawierać `additionalContext` (hook milczy wobec modelu)
+ *   expect_context_max_chars: <n> — `additionalContext` MUSI mieć co najwyżej n znaków (twardy limit kosztu tokenów)
  *   expect_silent: true      — stderr MUSI być pusty (hook przepuścił / brak configu)
  *   expect_typecheck_ran: <bool> — czy post-edit-typecheck doszedł do tsc (czyta znacznik
  *                              cooldownu; wymaga setup.typecheckCooldown)
  *   setup.cwd: true          — proces hooka startuje w katalogu tymczasowym, dzięki czemu
  *                              względne `file_path` trafiają w pliki z `setup.files`
  *   setup.typecheckCooldown: { ageMs } — sadzi znacznik cooldownu post-edit-typecheck
+ *   setup.typescript: true   — linkuje `node_modules` z TypeScriptem (tools/conformance) do katalogu
+ *                              tymczasowego, bo hook woła `npx --no-install tsc`. Brak TypeScriptu = FAIL
+ *                              z instrukcją, nie pominięcie: pominięty test dawałby zielony wynik bez dowodu
  */
 
 const fs = require('fs');
@@ -113,6 +118,19 @@ function runFixture(fx) {
       }
     }
 
+    // setup.typescript: hook uruchamia `npx --no-install tsc`, więc projekt tymczasowy musi
+    // widzieć lokalny kompilator. Bierzemy ten z tools/conformance (ten sam, którego używa eval conformance).
+    if (fx.setup && fx.setup.typescript) {
+      let nodeModules;
+      try {
+        const pkg = require.resolve('typescript/package.json', { paths: [path.join(REPO, 'tools', 'conformance')] });
+        nodeModules = path.dirname(path.dirname(pkg));
+      } catch {
+        return { ok: false, got: 'brak TypeScriptu', stderr: 'uruchom `npm ci` w tools/conformance' };
+      }
+      fs.symlinkSync(nodeModules, path.join(tmp, 'node_modules'), 'dir');
+    }
+
     // setup.typecheckCooldown: { ageMs } — sadzi znacznik cooldownu post-edit-typecheck
     // DOKŁADNIE tam, gdzie hook go szuka. Ścieżkę liczy ta sama biblioteka co hook
     // (hooks/lib/typecheck-cooldown.js) — powielenie schematu hashowania tutaj dawałoby
@@ -146,13 +164,21 @@ function runFixture(fx) {
     if (fx.expect_stderr && !new RegExp(fx.expect_stderr).test(stderr)) {
       return { ok: false, got: `stderr bez /${fx.expect_stderr}/`, stderr: stderr.split('\n')[0] || '(cisza)' };
     }
+    // additionalContext ze stdout (`hookSpecificOutput.additionalContext`); '' gdy stdout nie jest takim JSON-em.
+    let ctx = '';
+    try { ctx = JSON.parse(res.stdout).hookSpecificOutput.additionalContext || ''; } catch { /* brak JSON = brak kontekstu */ }
     // expect_context: wzorzec w `hookSpecificOutput.additionalContext` ze stdout.
     if (fx.expect_context) {
-      let ctx = '';
-      try { ctx = JSON.parse(res.stdout).hookSpecificOutput.additionalContext || ''; } catch { /* brak JSON = brak kontekstu */ }
       if (!new RegExp(fx.expect_context).test(ctx)) {
         return { ok: false, got: `additionalContext bez /${fx.expect_context}/`, stderr: ctx.split('\n')[0] || '(brak additionalContext)' };
       }
+    }
+    // expect_no_context: odwrotność — hook nie ma nic mówić modelowi (czysty plik, cooldown, tryb off).
+    if (fx.expect_no_context && ctx) {
+      return { ok: false, got: 'nieoczekiwany additionalContext', stderr: ctx.split('\n')[0] };
+    }
+    if (fx.expect_context_max_chars !== undefined && ctx.length > fx.expect_context_max_chars) {
+      return { ok: false, got: `additionalContext ${ctx.length} znaków > ${fx.expect_context_max_chars}`, stderr: ctx.split('\n')[0] };
     }
     // expect_typecheck_ran: czy post-edit-typecheck w ogóle doszedł do uruchomienia tsc.
     // Cisza na stderr tego nie rozstrzyga (czysty projekt też milczy), a to jest CAŁA
