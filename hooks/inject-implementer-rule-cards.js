@@ -21,7 +21,11 @@
  *     by agent type and layer, not by the files the agent ends up editing. The edit-time check stays with
  *     check-subagent-pattern-reads (SubagentStop).
  *   • SubagentStart cannot block and cannot rewrite the prompt. This hook only adds context.
- *   • An engine-spawned implementer gets the cards twice (here and in its prompt). The cap below bounds the cost.
+ *   • An implementer spawned by `/orchestrate` already has its cards in the prompt (narrowed by layer and tags, with the
+ *     lint-delegated rules trimmed). While a fresh `.claude/run-state/orchestrating.json` of this session exists (written by
+ *     /orchestrate step 1, removed on every exit path — ORC-002/058) this hook stays silent, so the prompt is the single
+ *     source. Measured before: ~10 KB of cards in the prompt plus ~25 KB from here for one final-fix implementer
+ *     (juz-ide-api, wf_a808b957). A marker of another session, older than 8 h or unreadable does not silence it.
  *
  * Never blocks: every failure path exits 0 with no output.
  * Env: MANUAL_SPAWN_RULES=off disables. MANUAL_SPAWN_RULES_MAX_BYTES caps the injected text (default 60000).
@@ -32,9 +36,21 @@ const { REPO_ROOT, findRuntime, loadRuntime, bare } = require('./lib/engine-proj
 
 const AGENT_RE = /(^|[:/])[\w-]*-implementer$/i;
 const MAX_BYTES = Number(process.env.MANUAL_SPAWN_RULES_MAX_BYTES) || 60000;
+const ENGINE_RUN_TTL_MS = 8 * 3600 * 1000; // same window as check-delegation's marker
 
 function readStdinSync() {
   try { return fs.readFileSync(0, 'utf8'); } catch { return ''; }
+}
+
+// True while /orchestrate of THIS session runs in the project: its implementers get cards from the prompt.
+function engineRunActive(root, sessionId) {
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(root, '.claude', 'run-state', 'orchestrating.json'), 'utf8'));
+    if (!m || typeof m !== 'object' || !m.ts) return false;
+    const age = Date.now() - Date.parse(m.ts);
+    if (!Number.isFinite(age) || age < 0 || age >= ENGINE_RUN_TTL_MS) return false;
+    return !(m.session_id && sessionId && m.session_id !== sessionId);
+  } catch { return false; }
 }
 
 function patternsFor(runtime, agentType) {
@@ -95,6 +111,7 @@ function main() {
 
   const found = findRuntime(payload.cwd || process.cwd());
   if (!found) return;
+  if (engineRunActive(found.root, payload.session_id)) return;
   const runtime = loadRuntime(found.file);
   if (!runtime) return;
 

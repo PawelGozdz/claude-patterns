@@ -69,6 +69,8 @@ const agentDone = (dir, subagentType, extra = {}) => hook(REMIND, {
 });
 const AGG = (d) => path.join(d, REL);
 
+const marker = (obj) => ({ '.claude/run-state/orchestrating.json': JSON.stringify(obj) });
+
 const CASES = [
   {
     name: 'implementer-gets-always-and-layer-cards-as-additionalContext',
@@ -209,6 +211,57 @@ const CASES = [
     run() {
       const d = project();
       return stop(d, [use('Edit', { file_path: AGG(d) })]).code === 2 ? null : 'Edit przestał blokować';
+    },
+  },
+  // ── TASK-ORC-ENGINE-FIXES-001: implementer uruchomiony przez silnik dostaje karty z promptu, nie drugi raz z hooka ──────────
+  // Transkrypt przebiegu juz-ide-api (wf_a808b957, final-fix `infrastructure-implementer`): ~10 KB kart w prompcie i ~25 KB
+  // z tego hooka. Hook nie widzi promptu, ale `/orchestrate` zostawia `.claude/run-state/orchestrating.json` (ORC-002/058).
+  {
+    name: 'engine-run-active-hook-injects-nothing-prompt-is-the-single-source',
+    run() {
+      const d = withCards(marker({ ts: new Date().toISOString() }));
+      const r = start(d, 'infrastructure-implementer');
+      return r.code === 0 && r.out === '' ? null : `przy aktywnym przebiegu silnika hook wstrzyknął karty drugi raz: ${r.out.slice(0, 80)}`;
+    },
+  },
+  {
+    name: 'engine-run-marker-found-from-a-subdirectory-cwd',
+    run() {
+      const d = withCards({ 'packages/api/.keep': '', ...marker({ ts: new Date().toISOString() }) });
+      const r = start(path.join(d, 'packages/api'), 'infrastructure-implementer');
+      return r.code === 0 && r.out === '' ? null : 'znacznik w korzeniu projektu nie został znaleziony z podkatalogu';
+    },
+  },
+  {
+    name: 'engine-run-of-the-same-session-skips-the-hook',
+    run() {
+      const d = withCards(marker({ ts: new Date().toISOString(), session_id: 'S1' }));
+      const r = hook(INJECT, { hook_event_name: 'SubagentStart', agent_id: 'a1', agent_type: 'test-implementer', cwd: d, session_id: 'S1' });
+      return r.code === 0 && r.out === '' ? null : 'znacznik tej samej sesji nie wyłączył hooka';
+    },
+  },
+  {
+    name: 'engine-run-of-another-session-does-not-silence-a-manual-spawn',
+    run() {
+      const d = withCards(marker({ ts: new Date().toISOString(), session_id: 'OTHER' }));
+      const r = hook(INJECT, { hook_event_name: 'SubagentStart', agent_id: 'a1', agent_type: 'infrastructure-implementer', cwd: d, session_id: 'S1' });
+      const c = context(r);
+      return c && /REPO-CARD/.test(c) ? null : 'przebieg cudzej sesji wyciszył ręcznego implementera';
+    },
+  },
+  {
+    name: 'stale-or-broken-engine-marker-does-not-silence-a-manual-spawn',
+    run() {
+      const stale = new Date(Date.now() - 9 * 3600 * 1000).toISOString();
+      for (const [label, files] of [
+        ['marker sprzed 9 h', marker({ ts: stale })],
+        ['marker bez ts', marker({ task_id: 'T' })],
+        ['marker nie-JSON', { '.claude/run-state/orchestrating.json': 'not json' }],
+      ]) {
+        const c = context(start(withCards(files), 'infrastructure-implementer'));
+        if (!c || !/REPO-CARD/.test(c)) return `${label}: ręczny implementer nie dostał kart`;
+      }
+      return null;
     },
   },
 ];

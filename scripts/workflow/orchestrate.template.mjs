@@ -114,6 +114,39 @@ function cardsFor(a, layerId) {
   return own.concat(rest)
 }
 
+// Poprawka (próba ≥ 2): implementer ma listę „plik/linia/reguła", więc dostaje karty, których reguły ustalenia cytują
+// (po ID reguły albo po nazwie karty), a nie komplet warstwy. Zawężeniu NIE podlega to, czego nie da się rozstrzygnąć:
+// pełny wzorzec w miejsce brakującej karty i karta bez numerów reguł zostają. Tryb pliku z kartami (`content` nie jest
+// napisem) też zostaje w całości — plik jest jedną sztuką. `kept` = pozycje, `cut` = pominięte karty (do informacji w prompcie).
+function ruleIdsOf(content) {
+  const ids = []
+  const re = /\*\*([A-Z][A-Za-z0-9._-]*\d)\*\*/g
+  let m
+  while ((m = re.exec(String(content || '')))) if (ids.indexOf(m[1]) === -1) ids.push(m[1])
+  return ids
+}
+
+function cites(text, token) {
+  const esc = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp('(^|[^A-Za-z0-9._-])' + esc + '($|[^A-Za-z0-9_-])', 'i').test(text)
+}
+
+function cardsForFix(a, layerId, findings) {
+  const cards = cardsFor(a, layerId)
+  const text = String(findings || '')
+  if (!text) return { kept: cards, cut: [] }
+  const kept = []
+  const cut = []
+  for (const p of cards) {
+    const ids = p.card === true && typeof p.content === 'string' ? ruleIdsOf(p.content) : []
+    if (!ids.length) { kept.push(p); continue }
+    const name = cardNameOf(p)
+    if (ids.some((id) => cites(text, id)) || cites(text, name) || cites(text, name.replace(/_summary$/, ''))) kept.push(p)
+    else cut.push(p)
+  }
+  return { kept, cut }
+}
+
 // Weryfikator warstwy dostaje karty BEZ zawężenia `forLayers` (ORC-164): na archiwum werdyktów 9 z 25 NO_GO weryfikatorów
 // warstw miało blokujące naruszenie reguły z karty, której zawężenie po tagach by tej warstwie nie dało (zob.
 // TASK-ORC-CONTEXT-CURATION-001). Implementer i naprawa zostają przy zawężeniu: jego brak karty wyłapie weryfikator w pętli warstwy.
@@ -134,9 +167,9 @@ const CARDS_FOOTER =
   'w innych projektach. Gdy brakuje Ci PRZYKŁADU istniejącej implementacji (sygnatura ' +
   'helpera, użycie biblioteki, referencyjny handler), zadaj JEDNO celowane zapytanie ' +
   'retrievalu kodu (max 2 na cały Twój przebieg, zero gdy karta wystarcza). Gdy karta ' +
-  'nie rozstrzyga Twojego przypadku — napisz w raporcie `gap: <czego brakuje>` ' +
-  'i zaimplementuj najbliższy wariant zgodny z kartą. Luka w karcie to nasz błąd, ' +
-  'nie Twój powód do eksploracji.\n'
+  'nie rozstrzyga Twojego przypadku — zgłoś to w `deviation_note` (category: pattern_card, ' +
+  'card: nazwa karty, text: czego brakuje) i zaimplementuj najbliższy wariant zgodny z kartą. ' +
+  'Luka w karcie to nasz błąd, nie Twój powód do eksploracji.\n'
 
 // Plik z kartami dla warstwy bazowej (`a.cardBundles[<baseId>]`) albo dla całego przebiegu
 // (`a.cardBundles.__all`). Wypełnia go `orchestrate-prepare` TYLKO wtedy, gdy wbudowanie treści kart
@@ -332,7 +365,13 @@ function buildImplPrompt(a, layer, attempt, violations, silentDeaths, probeRed) 
     'Silnik odrzuci ścieżkę spoza zakresu warstwy, bezwzględną, z `..`, ze spacją albo metaznakiem powłoki.'
   // Przy poprawce (violations) nie powtarzamy bloku SZUKANIE — implementer ma listę
   // plik/linia/reguła, nie ma czego lokalizować; blok tylko dokładałby kontekstu.
-  return spec + decisions + '\n\n' + scopeBlock(layer, a) + '\n' + renderCards(cardsFor(a, baseId(layer)), undefined, cardBundle(a, baseId(layer))) +
+  const fixCards = violations ? cardsForFix(a, baseId(layer), violations) : null
+  const cardsText = renderCards(fixCards ? fixCards.kept : cardsFor(a, baseId(layer)), undefined, cardBundle(a, baseId(layer))) +
+    (fixCards && fixCards.cut.length
+      ? '\nKarty pominięte w poprawce (' + fixCards.cut.length + '): ustalenia poniżej nie cytują ich reguł. ' +
+        'Poprawiasz dokładnie te ustalenia i nic poza nimi; kartami powyżej się nie rozgałęziaj.\n'
+      : '')
+  return spec + decisions + '\n\n' + scopeBlock(layer, a) + '\n' + cardsText +
     (violations ? '' : SEARCH_BUDGET) + soft + silent + (probeRed ? RED_PROBE_RULE : '') + fix + minorFromAnalysis + noop + del +
     dirtyBlock(a, 'implementer') + NO_REVERT
 }
@@ -2308,8 +2347,8 @@ const IMPL_SCHEMA = {
   properties: {
     changed_files: { type: 'array', items: { type: 'string' } },
     summary: { type: 'string' },
-    notes: { type: 'string' },
-    gap: { type: 'string' },
+    // Do 2026-11-28 były tu jeszcze `notes` i `gap`: nikt ich nie czytał (prompt prosił o `gap:` w stopce kart, a luka
+    // ginęła w logu przebiegu). Lukę w karcie zgłasza się przez `deviation_note` (kategoria pattern_card) → skrzynka.
     // „ta warstwa nie wymaga zmian dla tego taska" — z uzasadnieniem. Pusta lista plików BEZ
     // tego pola to niewykonana praca (powtórka); Z tym polem — twierdzenie do zweryfikowania.
     no_changes_reason: { type: 'string' },
