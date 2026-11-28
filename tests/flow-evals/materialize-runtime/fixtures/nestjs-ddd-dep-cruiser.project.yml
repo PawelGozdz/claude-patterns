@@ -1,0 +1,10 @@
+# Fixture: nestjs + ddd + kysely + dep-cruiser (TASK-ORC-DEPCRUISE-BLOCK-001). Złoty plik pilnuje, że blok dopisuje
+# `dep:validate` do warstw domain i application oraz do final_gate, a infrastructure i testing zostają bez niego.
+# Blok jest nieaktywny w realnych projektach do poprawki skryptu po stronie api; ten fixture jest jedynym składem z nim.
+project:
+  name: eval-dep-cruiser
+  description: "Fixture ewaluacyjny — kompozycja z blokiem dep-cruiser"
+  stack_blocks: [nestjs, ddd, kysely, dep-cruiser]
+  stack_profile: nestjs-ddd
+  language: typescript
+  ddd_library: "@vytches/ddd"
