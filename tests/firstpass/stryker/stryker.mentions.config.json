@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/api/schema/stryker-core.json",
-  "_comment": "TASK-ORC-FIRSTPASS-001, pkt 4: ocena Strykera na jednym kontekście (mentions: 20 plików, 11 specyfikacji). NIE uruchomiona — patrz ../README.md.",
+  "plugins": ["@stryker-mutator/vitest-runner"],
   "testRunner": "vitest",
-  "vitest": { "configFile": "vitest.config.ts" },
+  "vitest": { "configFile": "vitest.mentions.config.ts" },
   "mutate": [
     "src/contexts/mentions/**/*.ts",
     "!src/contexts/mentions/**/*.spec.ts",

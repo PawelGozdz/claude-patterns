@@ -1,0 +1,117 @@
+{
+  "schema": "firstpass-stryker/v1",
+  "context": "mentions",
+  "sourceSha": "c58c19ea6e351e551dd0b2f725f338e361a3c5fb",
+  "tool": "@stryker-mutator/core 10.1.1 + vitest-runner",
+  "wallSeconds": 36.5,
+  "mutants": 624,
+  "files": 14,
+  "status": {
+    "Killed": 193,
+    "Survived": 78,
+    "NoCoverage": 316,
+    "Ignored": 37
+  },
+  "scoreTotal": 32.88,
+  "scoreCovered": 71.22,
+  "dryRun": {
+    "tests": 115,
+    "seconds": 2
+  },
+  "perFile": {
+    "application/event-handlers/mention-candidate-projection.handler.ts": {
+      "killed": 66,
+      "survived": 27,
+      "noCoverage": 30,
+      "ignored": 1
+    },
+    "application/queries/resolve-mentions/handler.ts": {
+      "killed": 9,
+      "survived": 5,
+      "noCoverage": 5,
+      "ignored": 0
+    },
+    "domain/value-objects/mention-marker.vo.ts": {
+      "killed": 56,
+      "survived": 13,
+      "noCoverage": 3,
+      "ignored": 26
+    },
+    "infrastructure/acl/mention-parser-api.impl.ts": {
+      "killed": 0,
+      "survived": 0,
+      "noCoverage": 40,
+      "ignored": 0
+    },
+    "infrastructure/acl/mention-parser-api.interface.ts": {
+      "killed": 0,
+      "survived": 0,
+      "noCoverage": 1,
+      "ignored": 0
+    },
+    "infrastructure/mappers/mention-error.mapper.ts": {
+      "killed": 0,
+      "survived": 0,
+      "noCoverage": 55,
+      "ignored": 0
+    },
+    "infrastructure/queues/mentions-integration.processor.ts": {
+      "killed": 9,
+      "survived": 8,
+      "noCoverage": 39,
+      "ignored": 0
+    },
+    "infrastructure/repositories/mention-candidate-projection-kysely.repository.ts": {
+      "killed": 0,
+      "survived": 0,
+      "noCoverage": 104,
+      "ignored": 0
+    },
+    "infrastructure/repositories/mention-resolve-kysely.repository.ts": {
+      "killed": 25,
+      "survived": 23,
+      "noCoverage": 19,
+      "ignored": 0
+    },
+    "mentions.module.ts": {
+      "killed": 0,
+      "survived": 0,
+      "noCoverage": 20,
+      "ignored": 0
+    },
+    "domain/specifications/max-mentions-per-content.specification.ts": {
+      "killed": 5,
+      "survived": 0,
+      "noCoverage": 0,
+      "ignored": 5
+    },
+    "domain/specifications/self-mention.specification.ts": {
+      "killed": 9,
+      "survived": 0,
+      "noCoverage": 0,
+      "ignored": 5
+    },
+    "domain/services/mention-parser.domain-service.ts": {
+      "killed": 12,
+      "survived": 0,
+      "noCoverage": 0,
+      "ignored": 0
+    },
+    "domain/errors/mention-domain-errors.ts": {
+      "killed": 2,
+      "survived": 2,
+      "noCoverage": 0,
+      "ignored": 0
+    }
+  },
+  "survivedByMutator": {
+    "StringLiteral": 56,
+    "BlockStatement": 2,
+    "ConditionalExpression": 7,
+    "ObjectLiteral": 4,
+    "LogicalOperator": 3,
+    "ArrayDeclaration": 1,
+    "Regex": 3,
+    "EqualityOperator": 2
+  }
+}
