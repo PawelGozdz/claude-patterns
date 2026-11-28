@@ -16,7 +16,7 @@ source: 'program TASK-ENGINE-EFFICIENCY-001, analiza telemetrii 2026-10..11 i pr
 
 # TASK-EVAL-003: Zestaw do odtwarzania: korpus wstrzykniętych błędów dla weryfikatora i pełne przebiegi zadań ze znanym wynikiem
 
-**Stan (2026-11-28): część 1 gotowa i zmierzona; część 2 zbudowana, ale zablokowana decyzją właściciela.** Fala A programu `TASK-ENGINE-EFFICIENCY-001`.
+**Stan (2026-11-28, sesja 2): część 1 zmierzona na próbie, pełny korpus wstrzymany limitem kosztu (6 z 46 przypadków, 4,40 USD); część 2 nadal zablokowana: zaufany katalog nie odblokował zapisu znacznika.** Fala A programu `TASK-ENGINE-EFFICIENCY-001`. Szczegóły w „Wyniki sesji 2".
 
 ## Cel
 
@@ -76,7 +76,68 @@ Przebieg `/orchestrate` na `TS-ARCH-REQUIRE-USERID-NE-001` (najmniejsze zadanie:
 
 Nie omijałem blokady, bo każde obejście poszerza uprawnienia automatu (reguła `Write(.claude/run-state/*)`, `bypassPermissions` albo wpis `hasTrustDialogAccepted` w `~/.claude.json`). Klon nie jest zaufanym obszarem, więc ustawienia projektu (hooki, reguły `allow`) są w nim ignorowane i odtwarzanie i tak nie byłoby wierną kopią produkcji.
 
+## Wyniki sesji 2 (2026-11-28, silnik `2e6d8d0`, flagi domyślne)
+
+### Rescore po poprawce normalizacji (e26b0a3)
+
+Istniejąca ścieżka `--rescore` nie widziała poprawki: zapisane `findings` mają ID po starym normalizatorze (`query-handler-pattern:qh2`), a nowy obcina `-pattern` tylko przed `#`. Dodałem do rescore tę samą operację dla zapisanej formy (`-pattern` przed `:`), więc wynik jest taki, jaki dałby przebieg na nowym kodzie. Test: E9.7.
+
+| Próba | weryfikator / Sonnet | bramka / Sonnet | bramka / Opus |
+|---|---|---|---|
+| 1 (6 przypadków), wykrycie ścisłe | 3/6 → 6/6 | 1/6 → 6/6 | 2/6 → 6/6 |
+| 2 (6 przypadków), wykrycie ścisłe | 2/6 → 6/6 | 1/6 → 5/6 | 1/6 → 5/6 |
+
+Ścisłe wykrycie zrównało się z „regułą nazwaną": z 10 wykryć ścisłych na 36 możliwych do 34 na 36. Jedyne pudła to `value-object#VO4` w próbie 2 (bramka, oba modele).
+
+### A. Przesiew czystych plików: 2,99 USD (szacunek 1,5 USD)
+
+Jeden przebieg weryfikatora Sonnet na 10 plikach: 4 dostały NO_GO (SB-C02, C05, C06, C09). Wymieniłem je na następne pliki tego samego rodzaju (ta sama reguła wyboru co w builderze). Z zamienników NO_GO dostał jeszcze SB-C11, więc poszedł w jego miejsce SB-C16. Zawieszone przypadki są w manifeście w `retired` z powodem i numerem następcy. Czyste pliki: SB-C01, 03, 04, 07, 08, 10, 12, 13, 14, 16, wszystkie GO w jednym przebiegu weryfikatora.
+
+Koszt: 2,021 USD (pierwszy przesiew) + 0,702 + 0,081 + 0,187. Kosztowało więcej niż szacunek, bo pliki trzeba było wymieniać w czterech rundach, a jedna runda (0,081 USD) poszła na błąd skryptu wymiany, który wybrał ponownie wycofany plik.
+
+Ograniczenia, które trzeba znać:
+- Z 15 różnych plików przesianych weryfikatorem NO_GO dostało 5 (33%). Dla SB-C02 (QH8, QH9) to prawdziwe naruszenia, potwierdzone w 8 wywołaniach. Dla pozostałych czterech weryfikator podał konkretne reguły i linie, ale nie sprawdziłem ręcznie, czy to naruszenia, czy szum.
+- Obecny zestaw czystych plików został wybrany właśnie tym weryfikatorem (GO), więc **odsetka fałszywych alarmów weryfikatora na nim nie da się uczciwie zmierzyć** (selekcja po wyniku). Dla bramek zestaw jest niezależny, ale na razie ma tylko wywołania na SB-C01 (3/3 GO).
+
+### B. Pełny korpus części 1: zatrzymany po porcji 1
+
+Porcja 1: SB-001, 009, 019, 027, 033 i SB-C01, trzy konfiguracje, 18 wywołań, **4,40 USD, czyli 0,73 USD na przypadek** (weryfikator 0,16, bramka Sonnet 0,18, bramka Opus 0,40 na wywołanie). Projekcja dla 46 przypadków: 33,8 USD przy stawce porcji 1, 24,5 USD przy średniej ze wszystkich trzech dotychczasowych przebiegów (0,53 na przypadek). Górna granica przekracza limit 30 USD, więc nie uruchomiłem pozostałych 40 przypadków. Wynik porcji: `tests/replay/results/seeded-bugs-full-partial-1.json`; kolejne porcje scala `scripts/replay/merge-results.mjs`.
+
+Dane zbiorcze z trzech przebiegów tej samej wersji promptów (próby 1–2 po rescore i porcja 1). **Tylko 7 różnych plików wstrzykniętych** (SB-001, 009, 019, 023, 027, 031, 033), powtórzonych 2–3 razy, więc 17 wywołań to nie 17 niezależnych prób. Komórka: ścisłe / nazwane / liczba wywołań.
+
+| Reguła | weryfikator / Sonnet | bramka / Sonnet | bramka / Opus |
+|---|---|---|---|
+| aggregate#N1 | 2/2/2 | 2/2/2 | 2/2/2 |
+| command-handler#N3 | 3/3/3 | 3/3/3 | 3/3/3 |
+| command-handler#N5 | 1/1/1 | 1/1/1 | 1/1/1 |
+| controller-schema#N1 | 3/3/3 | 3/3/3 | 3/3/3 |
+| controller-schema#N3 | 2/2/2 | 2/2/2 | 2/2/2 |
+| query-handler#QH2 | 3/3/3 | 3/3/3 | 3/3/3 |
+| value-object#VO4 | 3/3/3 | 2/2/3 | 1/1/3 |
+| **razem** | **17/17** | **16/17** | **15/17** |
+| śr. koszt wywołania | 0,120 USD | 0,131 USD | 0,281 USD |
+
+Pudła Opusa: `VO4` w próbie 2 i w porcji 1 (tu z werdyktem NO_GO na inną regułę, 9 tur). Pudło Sonneta: `VO4` w próbie 2.
+
+### C. Część 2: jedno zadanie, nadal zablokowane (0,44 USD)
+
+`/orchestrate TS-ARCH-REQUIRE-USERID-NE-001` w `/opt/projects/_replay/orch-c58c19e/wt-…`: `outcome: not-started`, 0 plików, 0 zdarzeń telemetrii, 5 tur, 24 s, 0,4385 USD. Wynik: `tests/replay/results/orchestrate-replay-full-1.json`. Agent odmówił zapisu `.claude/run-state/orchestrating.json` jako edycji pliku wrażliwego, tak samo jak przed nadaniem zaufania.
+
+Dlaczego zaufanie nie pomogło (sprawdzone odczytem): wpis `hasTrustDialogAccepted: true` dla `/opt/projects/_replay` istnieje, worktree leży pod nim i ma tracked `settings.json`. Zaufanie włącza ustawienia projektu, ale ochrona ścieżek `.claude/` działa niezależnie od niego. W `settings.json` projektu jest tylko `Edit(.claude/**)`, a reguły zapisu do `run-state` nie ma ani tam, ani w `settings.local.json` źródła. W produkcji ten zapis zatwierdza człowiek w sesji interaktywnej; w trybie nieinteraktywnym nie ma kto. Jedyne znane obejście to wąska reguła `Write(.claude/run-state/*)` przekazana flagą runnera (opcja (a) z decyzji 1), czyli zmiana uprawnień, której właściciel zabronił, więc jej nie próbowałem. Nie wiadomo też, czy sama ta reguła wystarczy (wciąż czeka okno „Run a dynamic workflow?").
+
+### Rekomendacja dla reguły z `TASK-ORC-GATE-MODEL-001`
+
+Reguła: Sonnet domyślny, jeśli traci najwyżej 1 wykrycie na 20 względem Opusa. Na dzisiejszych danych Sonnet nie traci nic (16/17 wobec 15/17, więc formalnie warunek spełniony z zapasem), ale **dane nie pozwalają jeszcze wydać decyzji**:
+1. 7 różnych plików i jedna reguła (`VO4`) odpowiada za całą różnicę. Przy takiej próbie różnica 1 wykrycia na 20 jest nierozróżnialna od szumu.
+2. Brakuje 7 z 14 reguł i 29 z 36 wstrzykniętych plików; bramkę mierzymy tylko na wstrzyknięciach w jednym pliku, a nie na rzeczywistych diffach (to da dopiero część 2).
+3. Brakuje fałszywych alarmów bramek na czystym, niezależnie wybranym zestawie (dziś jest tylko SB-C01) oraz stopy fałszywych alarmów Opusa wobec Sonneta, którą ta reguła w ogóle pomija.
+4. Wykrycie ścisłe zależy od zapisu ID reguły; po e26b0a3 jest spójne, ale model nadal czasem nazywa niewłaściwą kartę.
+
+Żeby zamknąć decyzję, wystarczy bramka Sonnet i Opus na pozostałych 40 przypadkach (31 wstrzykniętych i 9 czystych): ok. 16–23 USD (bez weryfikatora). Pełne trzy konfiguracje: ok. 21–29 USD.
+
 ## Decyzje właściciela
+
+Odpowiedzi z 2026-11-28: (1) wybrano (b), zaufanie dla `/opt/projects/_replay`; nie odblokowało zapisu znacznika (sekcja C). (2) Normalizacja poprawiona w e26b0a3 i zastosowana do zapisanych wyników. (3) Przesiew zrobiony; pełny korpus wstrzymany limitem kosztu. (4) Telemetria odtwarzania idzie do katalogu tymczasowego, zdarzeń nie czyścimy. Pytania z pierwszej sesji, dla historii:
 
 1. Jak odblokować część 2? (a) wąska reguła `Write(.claude/run-state/*)` przekazana flagą w runnerze, (b) zaufanie dla katalogu odtwarzania w `~/.claude.json` (daje też hooki i reguły projektu, czyli wierniejszy pomiar, ale to zmiana globalnej konfiguracji), (c) tryb pośredni: skrypt wykonuje kroki `/orchestrate` (prepare, Workflow) bez komendy. Rekomendacja: (b) na jednym stałym katalogu, bo tylko ona odtwarza produkcję; (a) nie wystarczy, jeśli Workflow też wymaga zatwierdzenia.
 2. Czy poprawić normalizację ID karty (ustalenie 1) przed `TASK-ORC-GATE-MODEL-001`, które porównuje Opusa z Sonnetem na tych samych ustaleniach?

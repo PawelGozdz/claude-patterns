@@ -44,7 +44,10 @@ const models = [...new Set(pairs.map(([, m]) => m))];
 for (const [r, m] of pairs) if (!ROLES.includes(r) || !m) die(`zła para rola:model "${r}:${m}" (role: ${ROLES.join(', ')})`);
 const overrides = opt('overrides') ? JSON.parse(opt('overrides')) : {};
 const engine = engineIdentity({ overrides, repoRoot: REPO });
-const sample = has('all') ? manifest.cases : selectSample(manifest, { injected: Number(opt('injected', '6')), clean: Number(opt('clean', '2')) });
+// `--cases SB-C11,SB-C12` wybiera przypadki po ID (np. przesiew nowych czystych plików).
+const caseIds = opt('cases') ? csv(opt('cases')) : null;
+if (caseIds) for (const id of caseIds) if (!manifest.cases.some((c) => c.id === id)) die(`brak przypadku ${id} w manifeście`);
+const sample = caseIds ? manifest.cases.filter((c) => caseIds.includes(c.id)) : has('all') ? manifest.cases : selectSample(manifest, { injected: Number(opt('injected', '6')), clean: Number(opt('clean', '2')) });
 const readSource = (f) => gitShow(source, manifest.source.sha, f);
 
 // `--rescore <wynik.json>`: przelicza zapisany wynik z zachowanych ustaleń (bez modelu, bez kosztu), gdy zmieni się punktacja.
@@ -52,17 +55,20 @@ const readSource = (f) => gitShow(source, manifest.source.sha, f);
 if (opt('rescore')) {
   const file = resolve(opt('rescore'));
   const saved = JSON.parse(readFileSync(file, 'utf8'));
-  const byId = new Map(manifest.cases.map((c) => [c.id, c]));
+  const byId = new Map([...manifest.cases, ...(manifest.retired || [])].map((c) => [c.id, c])); // wycofane czyste pliki też mają wyniki w próbach
   saved.runs = saved.runs.map((r) => {
     const def = byId.get(r.caseId);
     if (!def || !r.score.verdict) return r;
+    // Zapisane ID są już po STARYM normalizatorze (`x-pattern:id` z surowego `x-pattern#ID`). Nowy normalizator (e26b0a3) obcina
+    // `-pattern` przed `#`, więc ta sama operacja na zapisanej formie (`-pattern` przed `:`) daje wynik identyczny z przebiegiem na nowym kodzie.
+    const findings = (r.score.findings || []).map((f) => ({ ...f, ruleId: typeof f.ruleId === 'string' ? f.ruleId.replace(/-pattern(?=:)/, '') : f.ruleId }));
     const fresh = scoreVerdict({ id: def.id, role: r.role, injected: def.injected ? { ...def.injected, file: def.file } : null },
-      { verdict: r.score.verdict, findings: r.score.findings });
+      { verdict: r.score.verdict, findings });
     const lenient = fresh.detectedLenient || r.score.detectedLenient;
     return { ...r, score: { ...r.score, ...fresh, detectedLenient: lenient, violationCount: r.score.violationCount, outcome: fresh.outcome === 'missed-wrong-rule' && lenient ? 'detected-loose' : fresh.outcome } };
   });
   saved.summary = aggregateSeeded(saved.runs);
-  saved.rescored = { at: new Date().toISOString(), engine: engine.version, reason: 'poziom detectedNamed (alias karty bez -summary/-pattern)' };
+  saved.rescored = { at: new Date().toISOString(), engine: engine.version, reason: 'ID karty bez -pattern przed `:` (normalizator e26b0a3 zastosowany do zapisanych ustaleń)' };
   writeFileSync(opt('out') ? resolve(opt('out')) : file, `${JSON.stringify(saved, null, 2)}\n`);
   process.stdout.write(`✔ przeliczono ${saved.runs.length} wywołań z ${file}\n`);
   process.exit(0);

@@ -677,16 +677,6 @@
       "mutatedHash": null
     },
     {
-      "id": "SB-C02",
-      "kind": "query-handler",
-      "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts",
-      "operator": null,
-      "params": {},
-      "injected": null,
-      "baseHash": "7b8068725f0f81702c0e858f5ab7551807d0936a",
-      "mutatedHash": null
-    },
-    {
       "id": "SB-C03",
       "kind": "aggregate",
       "file": "src/contexts/pricing/domain/service-offering-boost/aggregates/service-offering-boost-price-policy.aggregate.ts",
@@ -704,26 +694,6 @@
       "params": {},
       "injected": null,
       "baseHash": "efa3bac62b90a881f8aecb1bbdc420eea6d3fe5a",
-      "mutatedHash": null
-    },
-    {
-      "id": "SB-C05",
-      "kind": "controller",
-      "file": "src/app/api/notifications/device-tokens.controller.ts",
-      "operator": null,
-      "params": {},
-      "injected": null,
-      "baseHash": "8b5c3a7b440c50992d88874921c47533144e17ab",
-      "mutatedHash": null
-    },
-    {
-      "id": "SB-C06",
-      "kind": "request-schema",
-      "file": "src/app/api/sms/schemas/delivery-report.schema.ts",
-      "operator": null,
-      "params": {},
-      "injected": null,
-      "baseHash": "63cab559bd225da1553bb8b851f9ff0de0da4b94",
       "mutatedHash": null
     },
     {
@@ -747,16 +717,6 @@
       "mutatedHash": null
     },
     {
-      "id": "SB-C09",
-      "kind": "aggregate",
-      "file": "src/contexts/auth/domain/aggregates/social-identity.aggregate.ts",
-      "operator": null,
-      "params": {},
-      "injected": null,
-      "baseHash": "bea9e237b18145007550b60c25d03e4b6c4f5b20",
-      "mutatedHash": null
-    },
-    {
       "id": "SB-C10",
       "kind": "controller",
       "file": "src/app/api/pricing/reach-pricing-admin.controller.ts",
@@ -765,6 +725,126 @@
       "injected": null,
       "baseHash": "0ed5fd33a6991d26354783d5a06368f17745d887",
       "mutatedHash": null
+    },
+    {
+      "id": "SB-C12",
+      "kind": "controller",
+      "file": "src/app/api/token-economy/token-economy.controller.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "e53736f68042d0b8d1bdca5cded3cf4b7a908e8c",
+      "mutatedHash": null,
+      "replaces": "SB-C05"
+    },
+    {
+      "id": "SB-C13",
+      "kind": "request-schema",
+      "file": "src/app/api/mobile/schemas/activity-summary.schema.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "56dc772c75da7b9ee3a6777d959c4719227f3ace",
+      "mutatedHash": null,
+      "replaces": "SB-C06"
+    },
+    {
+      "id": "SB-C14",
+      "kind": "aggregate",
+      "file": "src/contexts/geographic-auth/domain/geo-platform/aggregates/neighborhood.aggregate.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "e8c5eafae6a0c5970e42cb0704f417946e415ae5",
+      "mutatedHash": null,
+      "replaces": "SB-C09"
+    },
+    {
+      "id": "SB-C16",
+      "kind": "query-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-my-job-offers/handler.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "0227b3daba49acfc1a0679e2e090bcfab98f73fe",
+      "mutatedHash": null,
+      "replaces": "SB-C15"
+    }
+  ],
+  "retired": [
+    {
+      "id": "SB-C02",
+      "kind": "query-handler",
+      "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "7b8068725f0f81702c0e858f5ab7551807d0936a",
+      "mutatedHash": null,
+      "retiredReason": "przesiew 2026-11-28: weryfikator NO_GO na pliku bez wstrzyknięcia (query-handler:qh8@43, query-handler:qh9@51), prawdziwe istniejące naruszenia",
+      "replacedBy": "SB-C11"
+    },
+    {
+      "id": "SB-C05",
+      "kind": "controller",
+      "file": "src/app/api/notifications/device-tokens.controller.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "8b5c3a7b440c50992d88874921c47533144e17ab",
+      "mutatedHash": null,
+      "retiredReason": "przesiew 2026-11-28: weryfikator NO_GO na pliku bez wstrzyknięcia (controller-schema:cs1@108, controller-schema:cs5@108, controller-schema:cs7@113, controller-schema:cs4@74), prawdziwe istniejące naruszenia",
+      "replacedBy": "SB-C12"
+    },
+    {
+      "id": "SB-C06",
+      "kind": "request-schema",
+      "file": "src/app/api/sms/schemas/delivery-report.schema.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "63cab559bd225da1553bb8b851f9ff0de0da4b94",
+      "mutatedHash": null,
+      "retiredReason": "przesiew 2026-11-28: weryfikator NO_GO na pliku bez wstrzyknięcia (controller-schema:cs1@35), prawdziwe istniejące naruszenia",
+      "replacedBy": "SB-C13"
+    },
+    {
+      "id": "SB-C09",
+      "kind": "aggregate",
+      "file": "src/contexts/auth/domain/aggregates/social-identity.aggregate.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "bea9e237b18145007550b60c25d03e4b6c4f5b20",
+      "mutatedHash": null,
+      "retiredReason": "przesiew 2026-11-28: weryfikator NO_GO na pliku bez wstrzyknięcia (aggregate:a5@139, aggregate:a5@169, aggregate:a8@146, aggregate:a8@169, aggregate:a10@1), prawdziwe istniejące naruszenia",
+      "replacedBy": "SB-C14"
+    },
+    {
+      "id": "SB-C11",
+      "kind": "query-handler",
+      "file": "src/contexts/vouch/application/queries/get-effective-vouch-weight/handler.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "6dd1a6275f01d86e64a1a7551a356c9a0b0a221d",
+      "mutatedHash": null,
+      "replaces": "SB-C02",
+      "retiredReason": "przesiew 2026-11-28: weryfikator NO_GO na pliku bez wstrzyknięcia (query-handler:qh4@38, query-handler:n2@64, query-handler:n3@69, query-handler:qh8@47, query-handler:qh9@55), prawdziwe istniejące naruszenia",
+      "replacedBy": "SB-C15"
+    },
+    {
+      "id": "SB-C15",
+      "kind": "query-handler",
+      "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "7b8068725f0f81702c0e858f5ab7551807d0936a",
+      "mutatedHash": null,
+      "replaces": "SB-C11",
+      "retiredReason": "przesiew 2026-11-28: weryfikator NO_GO na pliku bez wstrzyknięcia (query-handler:qh8@43, query-handler:qh9@54), prawdziwe istniejące naruszenia",
+      "replacedBy": "SB-C16"
     }
   ]
 }

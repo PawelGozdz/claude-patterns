@@ -15,6 +15,10 @@ that changes prompts or flow (`gateDelta`, `gateDiff`, `gateR2Model`, `delegatio
 
 - `seeded-bugs.manifest.json` — 36 injected cases (14 rules from 8 rule cards) and 10 clean files from juz-ide-api, pinned to one SHA.
   Built by `scripts/replay/build-seeded-corpus.mjs` (deterministic: same SHA and seed give the same manifest).
+  The clean set was curated after the build: a single verifier pass on each clean file moved the ones that got NO_GO (real
+  pre-existing violations, e.g. SB-C02 `QH8`/`QH9`) to `retired` with the reason and the replacement id. A rebuild with
+  `build-seeded-corpus.mjs` regenerates the unscreened set, so re-screen before trusting it. The screened set is selected by a
+  verifier GO, so it cannot measure that verifier's false-alarm rate.
 - `tasks.manifest.json` — 12 closed juz-ide-api tasks: start SHA, approved analysis, merged files and test files.
   Built by `scripts/replay/build-task-corpus.mjs`.
 
@@ -32,6 +36,12 @@ node scripts/replay/replay-seeded-bugs.mjs
 # Part 1 — measured sample (limits are mandatory with --run)
 node scripts/replay/replay-seeded-bugs.mjs --run --matrix verifier:sonnet,gate:sonnet,gate:opus \
   --injected 6 --clean 2 --budget-usd 14 --call-budget-usd 2.5
+# Part 1 — full corpus in chunks (a run writes its result only at the end, so a chunk keeps the data if you stop)
+node scripts/replay/replay-seeded-bugs.mjs --run --cases SB-001,SB-009,SB-C01 --matrix verifier:sonnet,gate:sonnet,gate:opus \
+  --budget-usd 7 --call-budget-usd 2.5 --out /tmp/chunk-1.json
+node scripts/replay/merge-results.mjs --out tests/replay/results/seeded-bugs-full.json /tmp/chunk-1.json /tmp/chunk-2.json
+# Recompute a saved result after a scoring change (no model, no cost)
+node scripts/replay/replay-seeded-bugs.mjs --rescore tests/replay/results/seeded-bugs-sample-1.json
 # Part 2 — plan only, then one task
 node scripts/replay/replay-orchestrate.mjs --tasks TS-ARCH-REQUIRE-USERID-NE-001
 node scripts/replay/replay-orchestrate.mjs --tasks TS-ARCH-REQUIRE-USERID-NE-001 --run --budget-usd 20
@@ -53,6 +63,13 @@ Part 1 gives a table per rule × model × role: strict detection (the verdict na
 telemetry collector), lenient detection (right line, or the rule named in free text), false alarms on clean files, no-verdict
 count (kept out of the denominator) and cost. Part 2 gives cost, run and attempt counts per role, gate verdicts, and file- and
 test-level agreement with the merged diff.
+
+Cost per case (verifier + Sonnet gate + Opus gate) measured on 2026-11-28: about 0.53 to 0.73 USD, so the full 46-case corpus
+costs roughly 25 to 34 USD. Opus as the gate is 2 to 2.5 times the price of Sonnet per call.
+
+Part 2 is blocked in headless mode: the first step of `/orchestrate` writes `.claude/run-state/orchestrating.json`, and the harness
+protects `.claude/` paths independently of workspace trust. A trusted replay directory loads the project's settings but does not
+lift that check; only an explicit `Write(.claude/run-state/*)` allow rule would (not tried, it widens permissions).
 
 Known limits: a "clean" file is only clean of the injected defect, so a NO_GO on it can be a real pre-existing violation;
 Part 2 measures the engine installed under `~/.claude` (which points at the main claude-patterns checkout), and records both versions.
