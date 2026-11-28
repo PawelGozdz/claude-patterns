@@ -15,7 +15,7 @@
 
 ---
 
-## 2026-11-28 — Jakość pierwszej próby: ast-grep wchodzi, dep:validate jako sonda, Semgrep nie, Stryker bez pomiaru (TASK-ORC-FIRSTPASS-001)
+## 2026-11-28 — Jakość pierwszej próby: ast-grep wchodzi, dep:validate jako sonda, Semgrep nie, Stryker warunkowo (TASK-ORC-FIRSTPASS-001)
 
 **Zmiana:** pomiary na lokalnym klonie juz-ide-api (SHA c58c19ea, korpus EVAL-003, źródło nietknięte), bez modelu i bez kosztu. Nic nie wdrożono do juz-ide-api:
 patch z ast-grep czeka na właściciela (`tests/firstpass/juz-ide-api-astgrep.patch`, instrukcja w `tests/firstpass/README.md`).
@@ -27,15 +27,17 @@ patch z ast-grep czeka na właściciela (`tests/firstpass/juz-ide-api-astgrep.pa
 | ast-grep, 3 reguły (logger N5, controller N1, CH2+QH2) | 12/12 wstrzyknięć (dokładnie w linii albo do 3 linii niżej), 0 trafień na 10 czystych i 36 plikach przed mutacją; cały `src/` (10105 plików) w 0,5 s; na `src/` 35 trafień: 33 `console.*` w 5 plikach CLI i bootstrapu, 2 `userId` w endpointach admina (id celu, nie wywołującego) | **Wchodzi** przez patch do `lint:ddd:ratchet`; ratchet liczy trafienia per plik, więc dług nie blokuje |
 | dependency-cruiser (`dep:validate`) | nie jest w `checks:`; 10 s; 0 błędów (23223 ostrzeżeń, 23192 to `not-in-allowed`); 9/9 wstrzykniętych importów (cross-context, domena→infra) | **Wchodzi** jako sonda warstw i bramki; do ustalenia, czy ciszyć ostrzeżenia |
 | Semgrep (`p/typescript` + `p/nodejs`) | 6467 plików, 22 s; 4 trafienia, wszystkie `gcm-no-tag-length` (prawdopodobnie prawdziwe, nie fałszywe); 13 błędów parsera (`sql<any[]>` w szablonach); 0/36 wstrzyknięć z korpusu | **Nie wchodzi** do bramki przebiegu: nie łapie reguł DDD z kart. Osobne zadanie o bezpieczeństwie na 4 trafienia |
-| Stryker | **nie zmierzono**: bramka `block-unscoped-tests` blokuje testy jednostkowe poza `pnpm test:e2e` i `pnpm test:integration` na jawnych plikach; zadanie nakazywało zatrzymać się przy blokadzie | Bez decyzji; konfiguracja i polecenia w `tests/firstpass/stryker/` |
+| Stryker 10.1.1 (kontekst `mentions`: 20 plików, 11 specyfikacji) | pierwszy pomiar odroczony przez bramkę testów; po decyzji właściciela (Stryker nie jest „runnerem wprost", `allowUnit` ustawił projekt) zmierzony 2026-11-28: **36,5 s** całkowicie na 2 procesach (przebieg początkowy 115 testów w 2 s), 624 mutanty: 193 zabite, 78 przeżyło, 316 bez pokrycia, 37 zignorowanych; wynik **32,9%** łącznie, **71,2%** na pokrytym kodzie. Per plik: czysta domena 100% (parser, 2 specyfikacje), VO 77,8%, handlery 47–54%, repozytoria Kysely i moduł 0% (bez pokrycia: testują je testy integracyjne, tu nieuruchamiane). 56 z 78 przeżywających to mutacje literałów tekstowych (typy zdarzeń, komunikaty), więc bezwzględny próg byłby fałszywy | **Wchodzi warunkowo**: raport przeżywających mutantów dla zmienionych plików domeny i aplikacji, doradczy, bez progu blokującego. Koszt ok. 0,06 s na mutanta plus ok. 4 s startu, więc przebieg na zmienionych plikach to sekundy do pojedynczych minut. Blokada dopiero po kalibracji (wyciszenie literałów tekstowych, pomiar na 2–3 kontekstach, powtórzenie dla rozrzutu) |
 | `typescript-lsp` | tylko plan, niczego nie zainstalowano: instancja `juz-ide-api-3` (44% czerwonych typecheck, 80 warstw), kontrola `-2` i `-4`, dwa tygodnie po tygodniu z poprawionym hookiem | Czeka na zatwierdzenie właściciela |
 
 Wartości bazowe z `step.end` (listopad): warstwy z drugą próbą implementera 57–89% zależnie od instancji, czerwone sondy typecheck 2–44%.
 Lista K5 jeszcze nie istnieje (należy do `TASK-ORC-VERIFY-SAMPLING-001`), więc 3 reguły wybrano z reguł korpusu spoza `delegated_rules`.
 **Odrzucone:** `console.warn` i `console.error` w regule logger N5 (ESLint projektu je dopuszcza, konwencja: repozytoria nie mają loggera, dało 157 trafień zamiast 33);
-wyłączenie bramki testów w klonie albo uruchomienie Strykera inną ścieżką (obejście zamiast zgody); instalacja wtyczki LSP na żywej instancji przed zatwierdzeniem;
+wyłączenie bramki testów w klonie albo uruchomienie Strykera inną ścieżką bez zgody (zgoda przyszła od właściciela, bez zmiany strażnika); instalacja wtyczki LSP na żywej instancji przed zatwierdzeniem;
+bezwzględny próg wyniku mutacji w bramce (32,9% na całym kontekście wynika głównie z kodu bez pokrycia jednostkowego i z literałów tekstowych);
+Semgrep w bramce przebiegu (instalacja usunięta decyzją właściciela, wynik w `tests/firstpass/results/semgrep-eval.json`, powtórzenie wymaga `pip install semgrep==1.187.0` w venv i `--metrics=off`);
 wpisanie 5 plików z fałszywymi trafieniami do `ignores` (strojenie pod próbkę; ratchet i tak ich nie liczy jako długu).
-**Status:** experimental (ast-grep i dep:validate gotowe do wdrożenia przez właściciela; Stryker i LSP otwarte).
+**Status:** experimental (ast-grep i dep:validate gotowe do wdrożenia przez właściciela; Stryker zmierzony na jednym kontekście, jeden przebieg; pilot LSP otwarty).
 
 ## 2026-11-27 — Okrojone karty w trybie `on` i delegowanie w bramce końcowej (TASK-ORC-LINT-DELEGATION-002, ORC-175)
 
