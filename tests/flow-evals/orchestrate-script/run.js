@@ -2835,6 +2835,7 @@ const CASES = (c) => [
     },
   },
   ...verifySampleCases(c),
+  ...verifierScopeCases(c),
 ];
 
 // ── TASK-ORC-VERIFY-SAMPLING-001 (ORC-179): próbkowanie weryfikatora warstwy przy w pełni zielonej sondzie ───────────
@@ -2953,6 +2954,172 @@ function verifySampleCases(c) {
         if (!(delta < slot && slot < sample && sample < ask)) return 'próbkowanie nie leży między slotem weryfikatora a jego wywołaniem: ' + JSON.stringify({ delta, slot, sample, ask });
         if (!/settled = \{ id: layer\.id, status: 'GO', files: layerFiles, attempts: attempt, verifySkipped: 'sample' \}/.test(src)) return 'pominięta warstwa nie jest oznaczona w settled';
         if (!/if \(verifySampleRate\(a\) !== null\) report\.verifySample = \{ rate: verifySampleRate\(a\), skipped: \[\], sampledIn: \[\] \}/.test(src)) return 'ślad próbkowania w raporcie nie jest warunkowany opcją';
+        return null;
+      },
+    },
+  ];
+}
+
+// ── TASK-ORC-VERIFIER-COMPLETENESS-001 (ORC-181): weryfikator warstwy „tylko kompletność zadania” ─────────────────────
+function verifierScopeCases(c) {
+  const layer = { id: 'infrastructure', dirs: ['src/infrastructure/'], checks: ['typecheck', 'lint-ratchet'], role: 'Styk ze światem.' };
+  const probe = { typecheck: 'pass', tests: 'pass', projectLint: 'pass' };
+  const files = ['src/infrastructure/a.ts', 'src/infrastructure/b.ts'];
+  const cardsArgs = (extra = {}) => ({
+    ...ARGS, baseSha: 'abc123', patterns: [...ARGS.patterns, ...LEAN_PATTERNS],
+    delegation: { rules: LEAN_RULES, holdout: 0 },
+    task: { ...ARGS.task, minorFixes: ['docs/x.md — literówka — popraw'] },
+    dirtyAtStart: ['docs/cudze.md'], ...extra,
+  });
+  const verifier = (a, over = {}) => c.buildVerifierPrompt(a, over.layer || layer, 'probe' in over ? over.probe : probe, over.files || files, over.mode || 'implement', undefined, undefined, over.deleted);
+  const CARD_MARKERS = [/KARTA KONWENCJE/, /KARTA REPOZYTORIUM/, /PELNY WZORZEC PIRAMIDA/, /=== KARTY REGUŁ/, /Karty \(\d+\) leżą w jednym pliku/, /Masz komplet reguł/, /Karta próbna/, /KARTA MA PIERWSZEŃSTWO/, /Oceń zgodność zmiany z regułami powyżej/, /REGUŁY SPRAWDZONE PRZEZ KOD/];
+  return [
+    {
+      name: 'verifier-scope-of-treats-only-the-exact-value-completeness-as-the-mode',
+      run() {
+        for (const v of [undefined, null, 'full', 'FULL', 'Completeness', 'completeness ', true, 1, [], {}, 'tak']) {
+          if (c.verifierScopeOf({ verifierScope: v }) !== 'full') return 'wartość ' + JSON.stringify(v) + ' włączyła tryb completeness';
+        }
+        if (c.verifierScopeOf(null) !== 'full' || c.verifierScopeOf({}) !== 'full') return 'brak argumentów nie daje trybu full';
+        return c.verifierScopeOf({ verifierScope: 'completeness' }) === 'completeness' ? null : 'completeness nie włącza trybu';
+      },
+    },
+    {
+      name: 'completeness-prompt-has-no-rule-cards-and-no-delegation-list-while-full-keeps-them',
+      run() {
+        const full = verifier(cardsArgs());
+        for (const re of [/KARTA KONWENCJE/, /KARTA REPOZYTORIUM/, /=== KARTY REGUŁ/, /KARTA MA PIERWSZEŃSTWO/, /Oceń zgodność zmiany z regułami powyżej/]) {
+          if (!re.test(full)) return 'kontrola: prompt trybu full nie ma ' + re + ' (zła kalibracja testu?)';
+        }
+        for (const v of [undefined, 'full']) {
+          const p = verifier(cardsArgs({ verifierScope: v }));
+          if (p !== full) return 'verifierScope=' + JSON.stringify(v) + ' zmienił prompt trybu full';
+        }
+        const dele = c.delegationFor(cardsArgs({ verifierScope: 'completeness' }), layer, probe);
+        const p = c.buildVerifierPrompt(cardsArgs({ verifierScope: 'completeness' }), layer, probe, files, 'implement', undefined, undefined, undefined, { mode: 'on', rules: LEAN_RULES });
+        for (const re of CARD_MARKERS) if (re.test(p)) return 'prompt completeness zawiera ' + re;
+        if (/\[lint\]|probe-pattern_summary#|only-lint-pattern/.test(p)) return 'prompt completeness niesie listę reguł delegowanych albo ich skróty';
+        if (dele.mode !== 'off') return 'delegacja weryfikatora w trybie completeness: ' + dele.mode;
+        return null;
+      },
+    },
+    {
+      name: 'completeness-prompt-states-that-code-is-not-judged-and-overrides-the-agent-definition',
+      run() {
+        const p = verifier(cardsArgs({ verifierScope: 'completeness' }));
+        const need = [
+          [/TYLKO KOMPLETNOŚĆ ZADANIA/, 'nagłówek trybu'],
+          [/NIE OCENIASZ KODU/, 'zakaz oceny kodu'],
+          [/pierwszeństwo nad listą kontroli, regułami, checklistą wyjścia i zasadami VETO z Twojej definicji agenta/, 'pierwszeństwo nad definicją agenta'],
+          [/wzorce DDD i CQRS, styl, nazwy, obsługa błędów, bezpieczeństwo implementacji, granice warstw/, 'lista rzeczy poza zakresem'],
+          [/nigdy nie są powodem do NO_GO/, 'jakość kodu nie jest powodem NO_GO'],
+          [/pusta lista wzorców nie jest błędem wywołującego/, 'wyjaśnienie braku kart (definicje agentów każą STOP przy pustej liście)'],
+          [/nie dodawaj go do `violations`, `findings` ani `minor_findings`/, 'błąd kodu poza ustaleniami'],
+          [/Kod zły, ale kompletny, to GO/, 'kod zły, ale kompletny = GO'],
+        ];
+        for (const [re, what] of need) if (!re.test(p)) return 'brak: ' + what;
+        return null;
+      },
+    },
+    {
+      name: 'completeness-prompt-lists-the-six-completeness-checks-and-the-closed-rule-id-set',
+      run() {
+        const p = verifier(cardsArgs({ verifierScope: 'completeness' }));
+        for (const [n, re] of [[1, /1\. JEDNOSTKI:/], [2, /2\. KRYTERIA AKCEPTACJI/], [3, /3\. DECYZJE/], [4, /4\. DROBNE POPRAWKI/], [5, /5\. ZAKRES:/], [6, /6\. TESTY:/]]) if (!re.test(p)) return 'brak punktu ' + n;
+        if (!/Nie oceniasz ich jakości, pokrycia ani asercji/.test(p)) return 'punkt testów nie ogranicza się do obecności';
+        // ta sama lista literalnie w tests/flow-evals/telemetry-events: telemetria rozpoznaje te identyfikatory po prefiksie `completeness-`
+        const IDS = ['completeness-unit', 'completeness-criteria', 'completeness-decision', 'completeness-scope', 'completeness-tests'];
+        if (JSON.stringify(c.COMPLETENESS_RULE_IDS) !== JSON.stringify(IDS)) return 'zbiór ruleId: ' + JSON.stringify(c.COMPLETENESS_RULE_IDS);
+        for (const id of c.COMPLETENESS_RULE_IDS) if (!p.includes(id)) return 'prompt nie wymienia ruleId ' + id;
+        if (!/`rules_checked` = 6/.test(p)) return 'rules_checked nie jest liczbą punktów';
+        return null;
+      },
+    },
+    {
+      name: 'completeness-prompt-keeps-state-facts-and-adds-spec-decisions-and-minor-fixes',
+      run() {
+        const p = verifier(cardsArgs({ verifierScope: 'completeness' }), { deleted: ['src/infrastructure/old.ts'] });
+        const need = [
+          [/ZAKRES WARSTWY\n {2}id: infrastructure/, 'zakres warstwy'],
+          [/checks\.typecheck: pass/, 'fakty z sondy'],
+          [/NIE uruchamiaj typechecku ani testów ponownie/, 'zakaz powtarzania sondy'],
+          [/ZMIENIONE PLIKI[\s\S]*src\/infrastructure\/a\.ts[\s\S]*src\/infrastructure\/b\.ts/, 'lista zmienionych plików'],
+          [/USUNIĘTE PLIKI[\s\S]*src\/infrastructure\/old\.ts/, 'lista usuniętych plików'],
+          [/PLIKI BRUDNE JUŻ PRZED STARTEM[\s\S]*docs\/cudze\.md/, 'pliki brudne przed startem'],
+          [/Spec \(kryteria akceptacji\): project-orchestration\/tasks\/TS-FIX-001\.md/, 'plik specu'],
+          [/Analiza \(zatwierdzona[^)]*\): project-orchestration\/analysis\/TS-FIX-001\.analysis\.md/, 'plik analizy'],
+          [/- D1 temat: wybór A/, 'decyzje z analizy'],
+          [/DROBNE POPRAWKI Z ANALIZY[\s\S]*1\. docs\/x\.md — literówka — popraw/, 'drobne poprawki z analizy'],
+          [/POLE `unverified_scope`/, 'przypomnienie o unverified_scope'],
+          [/TWARDY LIMIT: \d+ wywołań narzędzi/, 'twardy limit'],
+        ];
+        for (const [re, what] of need) if (!re.test(p)) return 'brak: ' + what;
+        const noMinor = verifier(cardsArgs({ verifierScope: 'completeness', autoFixMinor: false }));
+        if (/DROBNE POPRAWKI Z ANALIZY/.test(noMinor) || !/pomiń ten punkt/.test(noMinor)) return 'przy autoFixMinor=false lista drobnych poprawek nie znika z promptu';
+        const none = verifier(cardsArgs({ verifierScope: 'completeness', task: { ...ARGS.task, minorFixes: [], decisions: [] } }));
+        if (/DROBNE POPRAWKI Z ANALIZY|DECYZJE ZATWIERDZONE/.test(none)) return 'puste listy decyzji i drobnych poprawek nie powinny dawać sekcji';
+        return null;
+      },
+    },
+    {
+      name: 'completeness-prompt-works-without-probe-and-in-verify-existing-mode',
+      run() {
+        const a = cardsArgs({ verifierScope: 'completeness' });
+        const none = verifier(a, { probe: null });
+        if (!/Sonda nie zwróciła wyniku/.test(none) || !/NIE OCENIASZ KODU/.test(none)) return 'tryb completeness bez sondy';
+        const existing = verifier(a, { mode: 'verify-existing' });
+        if (!/TRYB: praca leży już w drzewie roboczym/.test(existing) || !/NIE OCENIASZ KODU/.test(existing)) return 'verify-existing w trybie completeness';
+        return null;
+      },
+    },
+    {
+      name: 'completeness-leaves-noop-claim-gate-implementer-and-fix-prompts-unchanged',
+      run() {
+        const full = cardsArgs();
+        const comp = cardsArgs({ verifierScope: 'completeness' });
+        const noop = (a) => c.buildVerifierPrompt(a, layer, null, [], 'verify-noop', 'nic do zrobienia', '1. brak mappera X');
+        if (noop(full) !== noop(comp)) return 'prompt twierdzenia no-op (verify-noop) się zmienił';
+        const gate = (a, d) => c.buildFinalGatePrompt(a, ['typecheck', 'lint-ratchet'], ['src/a.ts'], 'tree', [], probe, [], d);
+        for (const d of [undefined, { mode: 'on', rules: LEAN_RULES }, { mode: 'holdout', rules: LEAN_RULES }]) {
+          if (gate(full, d) !== gate(comp, d)) return 'prompt bramki końcowej się zmienił (delegacja ' + (d ? d.mode : 'brak') + ')';
+        }
+        if (!/KARTA KONWENCJE/.test(gate(comp))) return 'bramka końcowa w trybie completeness straciła pełne karty';
+        if (c.buildImplPrompt(full, layer, 1, null, 0, null) !== c.buildImplPrompt(comp, layer, 1, null, 0, null)) return 'prompt implementera się zmienił';
+        const viol = 'src/infrastructure/a.ts:3 — completeness-unit — brak mappera';
+        if (c.buildImplPrompt(full, layer, 2, viol, 0, null) !== c.buildImplPrompt(comp, layer, 2, viol, 0, null)) return 'prompt poprawki (cardsForFix) się zmienił';
+        return null;
+      },
+    },
+    {
+      name: 'completeness-turns-off-layer-delegation-only-and-gate-delegation-and-verify-sample-work-as-before',
+      run() {
+        const full = cardsArgs();
+        const comp = cardsArgs({ verifierScope: 'completeness' });
+        const lp = { typecheck: 'pass', tests: 'pass', projectLint: 'pass' };
+        const l = { id: 'application', dirs: ['src/application/'], checks: ['typecheck', 'lint-ratchet'] };
+        if (c.delegationFor(full, l, lp).mode === 'off') return 'kontrola: delegacja warstwy w trybie full jest wyłączona (zła kalibracja testu?)';
+        if (c.delegationFor(comp, l, lp).mode !== 'off') return 'delegacja warstwy działa w trybie completeness';
+        const g = (a) => JSON.stringify(c.gateDelegationFor(a, ['typecheck', 'lint-ratchet'], lp));
+        if (g(full) !== g(comp) || JSON.parse(g(comp)).mode === 'off') return 'delegacja bramki zmieniona: ' + g(comp) + ' vs ' + g(full);
+        for (const id of ['application', 'domain', 'application:producer']) {
+          const d = (a) => JSON.stringify(c.verifySampleDecision({ ...a, verifySample: 0.5 }, { id, dirs: ['x/'], checks: ['typecheck'] }, { typecheck: 'pass', tests: 'pass' }, ['x/a.ts'], 'implement', 1, 0));
+          if (d(full) !== d(comp)) return 'verifySample zmienia decyzję pod trybem completeness dla ' + id;
+        }
+        return null;
+      },
+    },
+    {
+      name: 'layer-loop-wires-the-completeness-branch-before-the-cards-and-marks-the-report',
+      run() {
+        const src = fs.readFileSync(TEMPLATE, 'utf8');
+        const at = (re) => { const m = re.exec(src); return m ? m.index : -1; };
+        const branch = at(/if \(verifierScopeOf\(a\) === 'completeness'\) \{\n\s+return existing \+ scopeBlock\(layer, a\)/);
+        const cards = at(/const vcards = delegatedCards\(a, cardsForVerifier\(a, baseId\(layer\)\)/);
+        if (branch < 0 || cards < 0 || !(branch < cards)) return 'gałąź completeness nie leży przed doborem kart: ' + JSON.stringify({ branch, cards });
+        if (!/if \(verifierScopeOf\(a\) === 'completeness'\) report\.verifierScope = 'completeness'/.test(src)) return 'ślad trybu w raporcie nie jest warunkowany trybem';
+        if (!/if \(verifierScopeOf\(a\) === 'completeness'\) return \{ mode: 'off', rules: \[\] \}/.test(src)) return 'delegationFor nie wyłącza delegacji w trybie completeness';
+        const gate = /function gateDelegationFor\([\s\S]*?\n\}/.exec(src);
+        if (!gate || /verifierScopeOf/.test(gate[0])) return 'delegacja bramki końcowej zależy od trybu weryfikatora warstwy';
         return null;
       },
     },

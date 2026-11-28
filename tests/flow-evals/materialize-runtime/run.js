@@ -199,6 +199,47 @@ function main() {
     }
   }
 
+  // ── TASK-ORC-VERIFIER-COMPLETENESS-001 (ORC-181): `project.verifier_scope` → runtime.yml `verifier_scope` ──
+  // Brak klucza = runtime.yml bez śladu (złote pliki pilnują całości); klucz ustawiony = wartość w pliku i inny `inputs_hash`
+  // (zmiana project.yml unieważnia runtime.yml); zła wartość = twardy błąd materializacji, nie cichy `full`.
+  {
+    const scopeBase = YAML.parse(fs.readFileSync(path.join(FIXTURES, 'nestjs-ddd-kysely.project.yml'), 'utf8'));
+    const withScope = (value) => {
+      const doc = JSON.parse(JSON.stringify(scopeBase));
+      if (value !== undefined) doc.project.verifier_scope = value;
+      const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'eval-materialize-scope-')), 'x.project.yml');
+      fs.writeFileSync(tmp, YAML.stringify(doc));
+      return materialize(tmp);
+    };
+    const none = withScope(undefined);
+    const nul = withScope(null);
+    const comp = withScope('completeness');
+    const full = withScope('full');
+    const rest = (r) => JSON.stringify(Object.fromEntries(Object.entries(stripUnstable(r.runtime)).filter(([k]) => k !== 'verifier_scope')));
+    const cases = [
+      ['verifier_scope: bez klucza runtime.yml nie ma śladu', () => !/verifier_scope/.test(none.runtimeText)],
+      ['verifier_scope: jawne null = brak klucza (runtime.yml i inputs_hash bez różnic)', () => !/verifier_scope/.test(nul.runtimeText) && rest(nul) === rest(none) && nul.runtime.inputs_hash === none.runtime.inputs_hash],
+      ['verifier_scope: completeness trafia do runtime.yml', () => comp.runtime.verifier_scope === 'completeness'],
+      ['verifier_scope: jawne full też trafia do runtime.yml', () => full.runtime.verifier_scope === 'full'],
+      ['verifier_scope: klucz nie zmienia reszty runtime.yml', () => rest(comp) === rest(none) && rest(full) === rest(none)],
+      ['verifier_scope: zmiana w project.yml zmienia inputs_hash (audyt widzi rozjazd)', () => new Set([none.runtime.inputs_hash, comp.runtime.inputs_hash, full.runtime.inputs_hash]).size === 3],
+      ['verifier_scope: klucz ma komentarz źródła w runtime.yml', () => /^verifier_scope: completeness # project\.yml → verifier_scope/m.test(comp.runtimeText)],
+    ];
+    for (const [name, ok] of cases) {
+      total++;
+      const err = [none, nul, comp, full].find((x) => x.error);
+      if (err || !ok()) { failed++; process.stdout.write(`  ❌ ${name}${err ? ' (' + err.error + ')' : ''}\n`); } else process.stdout.write(`  ✅ ${name}\n`);
+    }
+    for (const bad of ['kompletnosc', 'Completeness', 'completeness ', '', true, 1, ['completeness']]) {
+      const r = withScope(bad);
+      total++;
+      const want = /verifier_scope .* dozwolone: full \| completeness/;
+      if (!r.error) { failed++; process.stdout.write(`  ❌ verifier_scope: ${JSON.stringify(bad)} — materializacja przeszła, a miała paść\n`); continue; }
+      if (!want.test(r.error)) { failed++; process.stdout.write(`  ❌ verifier_scope: ${JSON.stringify(bad)} — zły powód: ${r.error}\n`); continue; }
+      process.stdout.write(`  ✅ verifier_scope: ${JSON.stringify(bad)} to twardy błąd materializacji\n`);
+    }
+  }
+
   if (UPDATE) {
     process.stdout.write('\ngoldeny zaktualizowane — przejrzyj `git diff` przed commitem\n');
     process.exit(0);

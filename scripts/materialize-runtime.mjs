@@ -184,6 +184,16 @@ if (!Array.isArray(declared) || !declared.length)
   fail('project.yml nie deklaruje project.stack_blocks (niepusta lista)');
 const blockParams = proj.project?.block_params ?? {};
 
+// TASK-ORC-VERIFIER-COMPLETENESS-001 (ORC-181): `project.verifier_scope` = zakres oceny weryfikatora warstwy w /orchestrate.
+// `full` (dzisiejsze zachowanie) | `completeness` (tylko kompletność zadania, bez kart reguł; kod sprawdzają sondy i bramka
+// końcowa). To cecha projektu, nie stacku, więc leży w project.yml, jak `knowledge_collection`, a nie w bloku. Brak klucza =
+// runtime.yml bez jednej linii różnicy; zła wartość = twardy błąd, bo literówka cicho zostawiłaby pełny zakres w projekcie
+// pilota (a pilot ma działać na każdym przebiegu).
+const VERIFIER_SCOPES = ['full', 'completeness'];
+const verifierScope = proj.project?.verifier_scope ?? null;
+if (verifierScope !== null && !VERIFIER_SCOPES.includes(verifierScope))
+  fail(`project.yml: verifier_scope ${JSON.stringify(verifierScope)} — dozwolone: ${VERIFIER_SCOPES.join(' | ')} (albo usuń klucz)`);
+
 // ── aliasy + rozwinięcie ───────────────────────────────────────────────────
 const aliasPath = join(REPO, 'blocks/_aliases.yml');
 const aliasSrc = existsSync(aliasPath) ? readFileSync(aliasPath, 'utf8') : '';
@@ -666,7 +676,9 @@ if (collisions.length)
 // skryptu — fałszywy spokój kosztował trzy repozytoria bez sekcji.
 const generatorSrc = readFileSync(fileURLToPath(import.meta.url), 'utf8');
 const inputsDigest = () => createHash('sha256')
-  .update(blocks.map((b) => b.src).join('\n') + aliasSrc + JSON.stringify([...paramsOut]) + JSON.stringify([...paramPatternsOut]) + JSON.stringify(taxonomy));
+  .update(blocks.map((b) => b.src).join('\n') + aliasSrc + JSON.stringify([...paramsOut]) + JSON.stringify([...paramPatternsOut]) + JSON.stringify(taxonomy) +
+    // ORC-181: zmiana `verifier_scope` w project.yml musi unieważnić runtime.yml (audyt widzi rozjazd); bez klucza hash jak dotąd.
+    (verifierScope !== null ? '\nverifier_scope:' + verifierScope : ''));
 const hash = inputsDigest().update(generatorSrc).digest('hex').slice(0, 12);
 
 // `inputs_hash` = ten sam hash BEZ źródła generatora (2026-10-10). Incydent: każda edycja
@@ -885,6 +897,13 @@ if (knowledgeCollection) {
   const kMap = doc.createNode({ collection: knowledgeCollection });
   doc.set('knowledge', kMap);
 }
+// ORC-181: zakres oceny weryfikatora warstwy. Tylko przy kluczu w project.yml (jawne `full` też trafia do pliku: widać, że projekt
+// zdecydował); bez klucza runtime.yml jest bajt w bajt taki jak przed zmianą.
+if (verifierScope !== null) {
+  const vsNode = doc.createNode(verifierScope);
+  vsNode.comment = ' project.yml → verifier_scope: full | completeness (zakres oceny weryfikatora warstwy, ORC-181)';
+  doc.set('verifier_scope', vsNode);
+}
 // Rejestr języka dla tekstu, który czyta CZŁOWIEK (otwarte pytania, synteza, raport
 // końcowy, uzasadnienia decyzji). NIE jest kluczem bloku: stack nie ma zdania o tym,
 // jakim językiem mówi się do użytkownika — to cecha odbiorcy, nie frameworka. Dlatego
@@ -949,6 +968,7 @@ for (const [key, src] of [
   ['hooks', null], ['env', null], ['overlay', null], ['params', null],
   ['params_globs', ' wzorce parametrów (glob/wykluczenia) — /analyze rozwija je w chwili startu'],
   ['knowledge', ' project.yml → knowledge_collection'],
+  ['verifier_scope', null],
   ['human_voice', ' język tekstu dla człowieka; nadpisz w project.yml → human_voice'],
   ['taxonomy', ' rdzeń blocks/_taxonomy.yml + .claude/taxonomy.yml projektu'],
   ['verification', verification ? ` source: ${verification.source}` : null],

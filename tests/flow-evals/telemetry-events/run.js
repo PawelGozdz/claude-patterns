@@ -836,6 +836,46 @@ const tests = [
       return null;
     },
   },
+  {
+    // TASK-ORC-VERIFIER-COMPLETENESS-001 (ORC-181): `run.start.run.flags.verifierScope` rozdziela kohortę pilota od reszty; emitowane tylko w trybie
+    // `completeness` (brak pola = pełny zakres), a ustalenia kompletności mają `ruleId` z prefiksem `completeness-` (bez dwukropka: nie „karta:reguła”).
+    name: 'verifier-scope-flag-reaches-run-start-only-in-completeness-mode-and-completeness-rule-ids-stay-recognizable',
+    run(t, L, R, RM) {
+      const base = { kind: 'run.start', process: 'orchestrate', project: 'demo', runId: 'wf_vsc', taskRef: 'TS-X-001' };
+      const ok = (flags) => t.validateEvent(t.buildEvent({ ...base, run: { flags } }));
+      for (const v of ['completeness', 'full']) if (ok({ verifierScope: v }).length) return `poprawna flaga ${v} odrzucona: ${ok({ verifierScope: v }).join('; ')}`;
+      for (const v of ['Completeness', 'kompletnosc', '', true, 1, null]) if (!ok({ verifierScope: v }).length) return `flaga ${JSON.stringify(v)} przeszła walidację`;
+      if (!ok({ verifierScopes: 'completeness' }).length) return 'literówka w nazwie flagi przeszła walidację (additionalProperties)';
+      // prepare → flagi: tylko `completeness` (stare flagi bajt w bajt przy braku i `full`)
+      const legacy = JSON.stringify({ gateDelta: false, gateDiff: false, gateR2Model: 'auto', delegation: 'off' });
+      for (const o of [{}, { verifierScope: 'full' }, { verifierScope: undefined }, { verifierScope: 'Completeness' }, { verifierScope: true }, { verifierScope: 'tak' }]) {
+        if (JSON.stringify(RM.buildRunFlags(o)) !== legacy) return `flagi dla ${JSON.stringify(o)} zmieniły kształt: ${JSON.stringify(RM.buildRunFlags(o))}`;
+      }
+      if (RM.buildRunFlags({ verifierScope: 'completeness' }).verifierScope !== 'completeness') return 'buildRunFlags zgubił tryb completeness';
+      if (JSON.stringify(RM.buildRunFlags({ verifierScope: 'completeness', verifySample: 0.5 })) !== JSON.stringify({ ...JSON.parse(legacy), verifySample: 0.5, verifierScope: 'completeness' })) return 'tryb completeness i verifySample nie składają się niezależnie';
+      // sanitize: znana wartość zostaje, śmieć odpada bez psucia reszty flag
+      const s = RM.sanitizeRunMeta({ seq: 1, reason: 'first', flags: { gateDelta: false, verifierScope: 'completeness' } });
+      if (JSON.stringify(s) !== JSON.stringify({ seq: 1, reason: 'first', flags: { gateDelta: false, verifierScope: 'completeness' } })) return 'sanitize: ' + JSON.stringify(s);
+      if (RM.sanitizeRunMeta({ flags: { verifierScope: 'x' } }) !== null) return 'zła wartość flagi przeszła sanitize';
+      if ('verifierScope' in (RM.sanitizeRunMeta({ flags: { gateDelta: true, verifierScope: 'x' } }).flags || {})) return 'zła wartość flagi została obok poprawnych';
+      // konwerter: run.start dostaje flagę, a przebieg bez niej zdarzenie bez klucza
+      const run = { type: 'run', runId: 'wf_vsc-1', ts: '2026-11-29T10:00:00.000Z', workflowName: 'orchestrate', taskRef: 'TS-VSC-001', status: 'completed', finalVerdict: 'GO', costUsd: 1, totalToolCalls: 2, durationMs: 9 };
+      const step = { type: 'step', runId: 'wf_vsc-1', agentId: 'a1', label: 'domain:rules-impl', outcome: 'ok', ts: '2026-11-29T10:00:01.000Z', workflowName: 'orchestrate', agentType: 'x', model: 'claude-sonnet-5-5', attempt: 1, toolCalls: 1, costUsd: 0.1, durationMs: 5 };
+      const meta = { seq: 1, reason: 'first', flags: { gateDelta: false, gateDiff: false, gateR2Model: 'auto', delegation: 'off', verifierScope: 'completeness' } };
+      const evs = L.legacyRunToEvents({ steps: [step], run: { ...run, runMeta: meta }, project: 'demo' });
+      const bad = evs.map((f) => t.validateEvent(t.buildEvent(f))).find((e) => e.length);
+      if (bad) return 'zdarzenie niezgodne ze schematem: ' + bad.join('; ');
+      if (evs.find((e) => e.kind === 'run.start').run.flags.verifierScope !== 'completeness') return 'run.start.run.flags bez verifierScope';
+      const plain = L.legacyRunToEvents({ steps: [step], run: { ...run, runMeta: { seq: 1, reason: 'first', flags: { gateDelta: false } } }, project: 'demo' }).find((e) => e.kind === 'run.start');
+      if ('verifierScope' in plain.run.flags) return 'przebieg bez trybu dostał flagę: ' + JSON.stringify(plain.run.flags);
+      // ustalenia kompletności: zamknięty zbiór `ruleId` przechodzi normalizację bez zmian i nie liczy się jako „karta:reguła”
+      const ids = ['completeness-unit', 'completeness-criteria', 'completeness-decision', 'completeness-scope', 'completeness-tests'];
+      const hits = R.normalizeRuleHits(ids.map((ruleId, i) => ({ ruleId, line: i + 1, file: 'src/a.ts' })));
+      if (JSON.stringify(hits.map((h) => h.ruleId)) !== JSON.stringify(ids)) return 'normalizeRuleHits zmienił ruleId kompletności: ' + JSON.stringify(hits);
+      if (ids.some((id) => !R.SAFE_RULE_ID.test(id) || R.isQualifiedRuleId(id))) return 'ruleId kompletności nie przechodzi SAFE_RULE_ID albo liczy się jako karta:reguła';
+      return null;
+    },
+  },
 ];
 
 (async () => {

@@ -86,6 +86,14 @@ const WORKFLOW_SCRIPT = join(REPO_ROOT, 'scripts', 'workflow', 'orchestrate.temp
 
 const EXIT = { OK: 0, USAGE: 1, GATE: 2, CONFIG: 3, LINT: 4, REPEAT: 5, SIZE: 6 };
 
+// ORC-181: dozwolone zakresy oceny weryfikatora warstwy. Brak wartości (undefined/null) = 'full'; wszystko inne spoza listy to błąd konfiguracji.
+const VERIFIER_SCOPES = ['full', 'completeness'];
+function verifierScopeOf(value, source) {
+  if (value === undefined || value === null) return 'full';
+  if (!VERIFIER_SCOPES.includes(value)) die(EXIT.CONFIG, `${source}: ${JSON.stringify(value)} — dozwolone: ${VERIFIER_SCOPES.join(' | ')}`);
+  return value;
+}
+
 // TASK-ORC-LINT-DELEGATION-001: konfiguracja kontroli `lint-ratchet` z runtime.yml (`verification.lint_ratchet`). Wartości
 // wchodzą do komendy powłoki, więc tu tylko kształt; ostateczny filtr znaków robi template (LINT_SCRIPT_RE, lintMatchOk).
 function lintRatchetConfig(runtime) {
@@ -1138,6 +1146,10 @@ function main() {
     // ORC-179 (TASK-ORC-VERIFY-SAMPLING-001): liczba z (0, 1) (przez --overrides) = udział warstw, które WERYFIKUJEMY, gdy sonda jest w pełni
     // zielona (pierwsza próba po zwykłej implementacji); reszta zamyka się na sondzie. null (domyślnie) = weryfikator na każdej warstwie jak dotąd.
     verifySample: null,
+    // ORC-181 (TASK-ORC-VERIFIER-COMPLETENESS-001): zakres oceny weryfikatora warstwy. 'full' (domyślnie) = karty reguł + reguły jak dotąd;
+    // 'completeness' = tylko kompletność zadania, bez kart w prompcie (kod sprawdzają sondy i bramka końcowa). Trwale z project.yml
+    // → runtime.yml `verifier_scope` (materialize-runtime); `--overrides` nadpisuje na jeden przebieg. Zła wartość = błąd, nie cichy `full`.
+    verifierScope: verifierScopeOf(runtime.verifier_scope, 'runtime.yml verifier_scope'),
     // ORC-139: false (przez --overrides) wyłącza wiązanie werdyktów z hashem drzewa; `treeHashExclude` dokłada
     // ścieżki (względem korzenia repo) pomijane w haszu obok wbudowanych artefaktów silnika.
     treeBinding: true,
@@ -1216,6 +1228,14 @@ function main() {
     } else {
       out.warnings.push(`verifySample ${JSON.stringify(p)} poza przedziałem (0, 1) — opcja wyłączona, weryfikator działa na każdej warstwie`);
       out.verifySample = null;
+    }
+  }
+  // ORC-181: wartość po `--overrides` też musi być znana (literówka w pilocie nie może zostawić pełnego zakresu bez śladu).
+  out.verifierScope = verifierScopeOf(out.verifierScope, '--overrides verifierScope');
+  if (out.verifierScope === 'completeness') {
+    out.warnings.push('verifier_scope: completeness — weryfikator warstwy sprawdza TYLKO kompletność zadania (zakres warstwy, kryteria, decyzje, drobne poprawki, testy zaplanowane) i nie dostaje kart reguł; reguły kodu sprawdzają sondy (typecheck, testy, conformance, lint-ratchet, dep:validate) i bramka końcowa z pełnymi kartami (ORC-181)');
+    if (out.delegation) {
+      out.warnings.push('verifier_scope: completeness + lint-delegation: delegated_rules i holdout dotyczą teraz tylko bramki końcowej; weryfikator warstwy nie dostaje kart ani listy reguł do pominięcia (ORC-181)');
     }
   }
   // ORC-130: ORC-124 chroni pliki brudne przed startem jako cudzą pracę. Gdy drzewo niesie pracę

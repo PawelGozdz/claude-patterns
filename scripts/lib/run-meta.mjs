@@ -96,6 +96,9 @@ export function buildRunFlags(out) {
   }
   // ORC-179: tylko przy włączonej opcji; bez niej flagi bajt w bajt jak przed zmianą.
   if (isSampleRate(o.verifySample)) flags.verifySample = o.verifySample;
+  // ORC-181: tylko przy trybie `completeness`; brak pola = pełny zakres weryfikatora (przebiegi sprzed zmiany i projekty bez opcji
+  // mają flagi bajt w bajt jak dotąd). To pole rozdziela kohortę pilota od reszty w rollupach.
+  if (o.verifierScope === 'completeness') flags.verifierScope = 'completeness';
   return flags;
 }
 
@@ -128,6 +131,7 @@ export function sanitizeRunMeta(raw) {
     if (f.delegation === 'off' || f.delegation === 'on') flags.delegation = f.delegation;
     if (typeof f.delegationHoldout === 'number' && f.delegationHoldout >= 0 && f.delegationHoldout <= 0.5) flags.delegationHoldout = f.delegationHoldout;
     if (isSampleRate(f.verifySample)) flags.verifySample = f.verifySample;
+    if (f.verifierScope === 'full' || f.verifierScope === 'completeness') flags.verifierScope = f.verifierScope;
     if (Object.keys(flags).length) out.flags = flags;
   }
   // ORC-179: warstwy, w których weryfikator pominęło próbkowanie (`result.verifySample.skipped`). Pole obecne tylko przy włączonym
