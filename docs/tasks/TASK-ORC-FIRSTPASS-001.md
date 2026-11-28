@@ -2,7 +2,7 @@
 id: TASK-ORC-FIRSTPASS-001
 title: 'Jakość pierwszej próby: typecheck w trakcie pisania i reguły strukturalne zamiast prozy'
 type: feature
-status: planned
+status: in-progress
 priority: P2
 story_points: 5
 created_date: 2026-11-28
@@ -16,7 +16,9 @@ source: 'program TASK-ENGINE-EFFICIENCY-001, analiza telemetrii 2026-10..11 i pr
 
 # TASK-ORC-FIRSTPASS-001: Jakość pierwszej próby: typecheck w trakcie pisania i reguły strukturalne zamiast prozy
 
-**Stan (2026-11-28): plan.** Fala C programu `TASK-ENGINE-EFFICIENCY-001`.
+**Stan (2026-11-28): pomiary wykonane, Stryker zablokowany bramką testów, pilot LSP czeka na zatwierdzenie.** Fala C programu `TASK-ENGINE-EFFICIENCY-001`.
+Pomiary na klonie `/opt/projects/_replay/firstpass-api` (SHA korpusu EVAL-003, źródło nietknięte), liczby w `docs/DECISIONS-LOG.md` (wpis 2026-11-28 „Jakość pierwszej próby”)
+i `tests/firstpass/results/`. Materiały i instrukcja zastosowania patcha: `tests/firstpass/README.md`.
 
 ## Cel
 
@@ -24,15 +26,37 @@ Na 1366 pierwszych prób implementera przypada 1095 drugich. Lint po zapisie ju�
 
 ## Zakres
 
-- [ ] Ustalić, czy `post-edit-typecheck.js` faktycznie działa u implementera w workflow i co zwraca.
-- [ ] Wtyczka `typescript-lsp` na jednej instancji przez tydzień: liczba drugich prób i czerwonych typechecków przed i po.
-- [ ] ast-grep w juz-ide-api: instalacja i 3 reguły z listy K5 jako dowód, że regułę „wymagającą oceny" da się zapisać strukturalnie; wpięcie w `lint:ddd:ratchet`.
-- [ ] `dep:validate` (dependency-cruiser jest już w projekcie) jako kontrola sondy, jeśli nią nie jest.
-- [ ] Ocena Strykera na jednym kontekście: czas przebiegu i wynik mutacji jako miara jakości testów; decyzja, czy wchodzi do bramki przyrostu testów.
-- [ ] Ocena Semgrepa z gotowym zestawem reguł dla Node: ile trafień i ile fałszywych na obecnym kodzie.
+- [x] Ustalić, czy `post-edit-typecheck.js` faktycznie działa u implementera w workflow i co zwraca. **Wynik:** odpala się tylko na `Edit` (matcher), a ostrzeżenie idzie przez stderr z exit 0, więc model go nie widzi; lint (`run-file-check`) ma `additionalContext` i `Write|Edit|MultiEdit`. Że hook w ogóle odpala się w kroku workflow, z telemetrii nie wynika (otwarte). Szczegóły w DECISIONS-LOG.
+- [ ] Wtyczka `typescript-lsp` na jednej instancji przez tydzień: liczba drugich prób i czerwonych typechecków przed i po. **Plan pilota poniżej, czeka na zatwierdzenie właściciela; niczego nie zainstalowano.**
+- [x] ast-grep w juz-ide-api: instalacja i 3 reguły z listy K5 jako dowód, że regułę „wymagającą oceny" da się zapisać strukturalnie; wpięcie w `lint:ddd:ratchet`. **Wynik:** 12/12 wstrzyknięć, 0 trafień na 46 plikach bez wstrzyknięcia, cały `src/` (10105 plików) w 0,5 s. Patch: `tests/firstpass/juz-ide-api-astgrep.patch` (gotowy, do zastosowania przez właściciela; przetestowany w klonie, ratchet zgłasza regresję). Uwaga: lista K5 jeszcze nie istnieje (należy do `TASK-ORC-VERIFY-SAMPLING-001`), więc 3 reguły wybrano spośród reguł korpusu spoza listy `delegated_rules`.
+- [x] `dep:validate` (dependency-cruiser jest już w projekcie) jako kontrola sondy, jeśli nią nie jest. **Wynik:** nie jest sondą; 10 s, 0 błędów, łapie 9/9 importów z korpusu. Propozycja wpisu w DECISIONS-LOG (wymaga decyzji właściciela, zmiana `runtime.yml` projektu).
+- [ ] Ocena Strykera na jednym kontekście: czas przebiegu i wynik mutacji jako miara jakości testów; decyzja, czy wchodzi do bramki przyrostu testów. **Niewykonane:** bramka `block-unscoped-tests` blokuje uruchamianie testów jednostkowych poza `pnpm test:e2e|integration <pliki>`; zadanie nakazywało zatrzymać się przy blokadzie. Konfiguracja i polecenia do uruchomienia przez właściciela: `tests/firstpass/`.
+- [x] Ocena Semgrepa z gotowym zestawem reguł dla Node: ile trafień i ile fałszywych na obecnym kodzie. **Wynik:** `p/typescript` + `p/nodejs`: 4 trafienia na 6467 plikach (wszystkie `gcm-no-tag-length`, prawdopodobnie prawdziwe), 0/36 wstrzyknięć z korpusu, 13 błędów parsera, 22 s. Decyzja: nie wchodzi do bramki przebiegu.
+
+## Plan pilota `typescript-lsp` (do zatwierdzenia)
+
+Wartości bazowe z telemetrii `step.end` (listopad 2026, `juz-ide-api-N`): odsetek warstw z drugą próbą implementera i czerwonych sond typecheck.
+
+| Instancja | Warstwy implementera | Z drugą próbą | Sondy typecheck czerwone |
+|---|---|---|---|
+| 1 | 173 | 89% | 11/115 |
+| 2 | 95 | 85% | 39/148 |
+| 3 | 80 | 81% | 88/201 (44%) |
+| 4 | 51 | 78% | 23/139 |
+| 5 | 18 | 72% | 19/69 |
+| 6 | 28 | 57% | 19/105 |
+| 7 | 14 | 79% | 2/61 |
+| 8 | 30 | 60% | 14/109 |
+
+- **Instancja pilotażowa: `juz-ide-api-3`.** Najwięcej czerwonych typechecków (44%) i dużo warstw (80), więc efekt będzie najwidoczniejszy. Kontrola równoległa: `juz-ide-api-2` i `-4` (ten sam stos, ten sam tydzień).
+- **Najpierw poprawka hooka, osobno.** Hook typecheck dziś nie dociera do modelu; jeśli LSP wejdzie w tym samym czasie, nie da się rozdzielić efektów. Kolejność: (1) tydzień z poprawionym hookiem (`additionalContext`, matcher `Write|Edit|MultiEdit`, za przełącznikiem w `env` instancji), (2) tydzień z LSP na tej samej instancji.
+- **Metryki** (z telemetrii, bez nowych pól): udział warstw z `step.attempt >= 2` dla roli `implementer`; udział czerwonych sond `typecheck` w `step.checks`; tokeny i koszt implementera na warstwę; czas kroku. Okno przed: 2 tygodnie sprzed instalacji na tej samej instancji.
+- **Próg:** spadek udziału drugich prób o co najmniej 10 punktów procentowych albo czerwonych typechecków o 15 punktów, na co najmniej 30 warstwach. Przy ok. 20 warstwach tygodniowo na instancji 3 jeden tydzień to za mało na wniosek, więc pilot trwa dwa tygodnie i traktujemy go jako wynik kierunkowy.
+- **Wycofanie:** odinstalowanie wtyczki i usunięcie przełącznika w `env`; nic w repozytorium kodu.
+- **Wymaga zgody właściciela:** instalacja wtyczki na żywej instancji i zmiana jej `settings.json`.
 
 ## Kryteria akceptacji
 
-- [ ] Udział warstw z drugą próbą implementera spada na instancji pilotażowej — dowód: `step.attempt` przed i po.
-- [ ] Trzy reguły ast-grep łapią wstrzyknięte naruszenia z korpusu — dowód: wynik TASK-EVAL-003, część 1.
-- [ ] Dla Strykera i Semgrepa jest decyzja „wchodzi albo nie" z liczbami — dowód: wpis w `docs/DECISIONS-LOG.md`.
+- [ ] Udział warstw z drugą próbą implementera spada na instancji pilotażowej — dowód: `step.attempt` przed i po. *(czeka na pilot)*
+- [x] Trzy reguły ast-grep łapią wstrzyknięte naruszenia z korpusu — dowód: `tests/firstpass/results/astgrep-eval.json` (12/12, 0 fałszywych na 10 czystych i 36 plikach przed mutacją), test `tests/flow-evals/firstpass/run.js` (z `FIRSTPASS_LIVE=1`).
+- [ ] Dla Strykera i Semgrepa jest decyzja „wchodzi albo nie" z liczbami — dowód: wpis w `docs/DECISIONS-LOG.md`. *(Semgrep: decyzja jest; Stryker: bez pomiaru nie ma liczb, zablokowane bramką testów.)*

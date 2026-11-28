@@ -1,0 +1,4 @@
+# ast-grep: trzy reguły strukturalne z kart wzorców juz-ide-api (TASK-ORC-FIRSTPASS-001).
+# Do skopiowania do korzenia juz-ide-api; patrz docs/tasks/analysis/TASK-ORC-FIRSTPASS-001.analysis.md.
+ruleDirs:
+  - rules

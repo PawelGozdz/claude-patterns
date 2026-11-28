@@ -1,0 +1,405 @@
+diff --git a/package.json b/package.json
+index 42cca473d..0df0d2d54 100644
+--- a/package.json
++++ b/package.json
+@@ -33,6 +33,7 @@
+     "lint:ddd": "node tools/lint-ddd/node_modules/eslint/bin/eslint.js --config tools/lint-ddd/eslint.ddd.config.mjs \"src/**/*.ts\" \"test/**/*.ts\" --quiet",
+     "lint:ddd:file": "node tools/lint-ddd/lint-files.mjs --quiet",
+     "lint:ddd:ratchet": "node tools/lint-ddd/ratchet.mjs",
++    "lint:astgrep": "ast-grep scan --config tools/lint-ddd/astgrep/sgconfig.yml src",
+     "lint:ddd:roles": "node tools/lint-ddd/validate-roles.mjs",
+     "lint:ddd:test": "node tools/lint-ddd/tests/run-all.mjs",
+     "dep:check": "dependency-cruiser src --config .dependency-cruiser.js",
+@@ -309,6 +310,7 @@
+     "zod": "^4.6.7"
+   },
+   "devDependencies": {
++    "@ast-grep/cli": "^0.51.3",
+     "@changesets/changelog-github": "^1.0.1",
+     "@changesets/cli": "^3.0.3",
+     "@commitlint/cli": "^21.2.4",
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index a81fd848f..f205db7c7 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -288,6 +288,9 @@ importers:
+         specifier: ^4.6.7
+         version: 4.6.7
+     devDependencies:
++      '@ast-grep/cli':
++        specifier: ^0.51.3
++        version: 0.51.3
+       '@changesets/changelog-github':
+         specifier: ^1.0.1
+         version: 1.0.1
+@@ -585,6 +588,65 @@ packages:
+     resolution: {integrity: sha512-UQFQ6SgyJ6LX42W8rHCs8KVc0JS0tzVL9ct4XYedJukskYVWTo49tNiMEK9C2HTyarbNiT/RVIRSY82vH+6sTg==}
+     engines: {node: '>=4'}
+ 
++  '@ast-grep/cli-darwin-arm64@0.51.3':
++    resolution: {integrity: sha512-IZW3KCIX2GNGcy/2JAIIfg6q6ubK3B7N1jd/uw7xcAOhE76bquooOYI+V1+r3QdCL3UXb5DK/quv9wNpxWdACg==}
++    engines: {node: '>= 20.0.0'}
++    cpu: [arm64]
++    os: [darwin]
++
++  '@ast-grep/cli-darwin-x64@0.51.3':
++    resolution: {integrity: sha512-qp9xFUX3g95L/9jHoxP0m7KTFRoHxo0SSLwSyIEqh8/2rxox+iJDLl+iVV4exIpfmlk7G2QtBSFsGx7CQe2fsg==}
++    engines: {node: '>= 20.0.0'}
++    cpu: [x64]
++    os: [darwin]
++
++  '@ast-grep/cli-linux-arm64-gnu@0.51.3':
++    resolution: {integrity: sha512-a/nx/DvXUERIV+vEcdfeHLUsYG+/oTWZFdLBsmMhz5IQKwTTvMWNQDj1uDx6ReqJNYpcZhjn8TBq9erTHiiRSw==}
++    engines: {node: '>= 20.0.0'}
++    cpu: [arm64]
++    os: [linux]
++
++  '@ast-grep/cli-linux-arm64-musl@0.51.3':
++    resolution: {integrity: sha512-3jwGiJLFhRf0RnhwJAAfo0o7LgpJJK8byJEXvP7SdeGAlAX5pxovTvIJ9ND9WTV20HLhU8qEAUJtvCzBnRG3RA==}
++    engines: {node: '>= 20.0.0'}
++    cpu: [arm64]
++    os: [linux]
++
++  '@ast-grep/cli-linux-x64-gnu@0.51.3':
++    resolution: {integrity: sha512-7mKLyI664ntH+/U/a0KVopsSKxUFwz6YT80FW0kMt5reMoBqeEJdkO3p1Ub1p25Usv2EWHz6FbCxipHO2MZerg==}
++    engines: {node: '>= 20.0.0'}
++    cpu: [x64]
++    os: [linux]
++
++  '@ast-grep/cli-linux-x64-musl@0.51.3':
++    resolution: {integrity: sha512-KRr8Kxo7eaDPA1mJUE+kyjYAMOyVrTpKbP/3qUgZmNopNAkkyPaHxjihDsnrMvQzyUr7Q3Z7tLUr09Po+3xS4g==}
++    engines: {node: '>= 20.0.0'}
++    cpu: [x64]
++    os: [linux]
++
++  '@ast-grep/cli-win32-arm64-msvc@0.51.3':
++    resolution: {integrity: sha512-l5Zm3AX6A23NqmEN90+9YqDvOqR/Nye0BYlGWAPAyBHhsBXKQlkpPP9gfWXUe23NVPfeoBTcqDcrzQEnArJijw==}
++    engines: {node: '>= 20.0.0'}
++    cpu: [arm64]
++    os: [win32]
++
++  '@ast-grep/cli-win32-ia32-msvc@0.51.3':
++    resolution: {integrity: sha512-zXH0oxdLl0/VvBAX9Cvp2VUlzjSgj7fPeSbcEbAtRCGOe5m//+yC05mcde68wcJOiaZE3oGis2PYrMCSc6xIrw==}
++    engines: {node: '>= 20.0.0'}
++    cpu: [ia32]
++    os: [win32]
++
++  '@ast-grep/cli-win32-x64-msvc@0.51.3':
++    resolution: {integrity: sha512-gd1o0An798IaJvsVbv5nSe2mxFsNqetW8owxijOw5KSb70mbLgyZnCV0fdm5cYmVG9QBabn3iyXzcNv8C7B+tw==}
++    engines: {node: '>= 20.0.0'}
++    cpu: [x64]
++    os: [win32]
++
++  '@ast-grep/cli@0.51.3':
++    resolution: {integrity: sha512-fjdWDDZcTCiUYt0yrHoZNmCRAP8QHKp++xKSLr0PrMqvk/m3v+543IWVvnJ5IcY9Lp0Z7bKSjP2/APZeypT/1g==}
++    engines: {node: '>= 20.0.0'}
++    hasBin: true
++
+   '@asteasolutions/zod-to-openapi@9.1.0':
+     resolution: {integrity: sha512-pLMeRgRYS7/vZIgAAkOe2P6+XGTifR1MT9pqDoxZ11EmcJJ+DPmdPqLN8ZZF4U8R9KHCCQCS9c2wtuE8wSrfkw==}
+     peerDependencies:
+@@ -4454,6 +4516,7 @@ packages:
+   argon2@0.45.1:
+     resolution: {integrity: sha512-skm+/WCjkGqCQxF7FG1LuZXM5yvbFjgbfiCGsud2oLgaDhh6b6dbH0b1EkghbM+xx4Bj8Ape+KKgixoIlWZicQ==}
+     engines: {node: '>=16.17.0'}
++    deprecated: This version has a bug in hash encoding and generates invalid hashes, please update to v0.45.2 or later
+ 
+   argparse@2.0.1:
+     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
+@@ -7027,6 +7090,7 @@ packages:
+ 
+   node-abort-controller@3.1.1:
+     resolution: {integrity: sha512-AGK2yQKIjRuqnc6VkX2Xj5d+QW8xZ87pa1UK6yA6ouUyuxfHuMP6umE5QK7UmTeOAymo+Zx1Fxiuw9rVx8taHQ==}
++    deprecated: This package is no longer needed on supported Node.js versions. Node.js 16+ includes AbortController and AbortSignal as built-in globals. All Node.js versions requiring this polyfill are end-of-life. Use the built-in globals instead.
+ 
+   node-addon-api@8.9.2:
+     resolution: {integrity: sha512-VijLXbi3UACN69I0JVXJsX4tjACjNoQDgv2gTF6sx2wWEi8tkSg2eX8p5gSIFi8z2+DL3oHmY6OyKce38SDolg==}
+@@ -9030,6 +9094,47 @@ snapshots:
+ 
+   '@arr/every@1.0.1': {}
+ 
++  '@ast-grep/cli-darwin-arm64@0.51.3':
++    optional: true
++
++  '@ast-grep/cli-darwin-x64@0.51.3':
++    optional: true
++
++  '@ast-grep/cli-linux-arm64-gnu@0.51.3':
++    optional: true
++
++  '@ast-grep/cli-linux-arm64-musl@0.51.3':
++    optional: true
++
++  '@ast-grep/cli-linux-x64-gnu@0.51.3':
++    optional: true
++
++  '@ast-grep/cli-linux-x64-musl@0.51.3':
++    optional: true
++
++  '@ast-grep/cli-win32-arm64-msvc@0.51.3':
++    optional: true
++
++  '@ast-grep/cli-win32-ia32-msvc@0.51.3':
++    optional: true
++
++  '@ast-grep/cli-win32-x64-msvc@0.51.3':
++    optional: true
++
++  '@ast-grep/cli@0.51.3':
++    dependencies:
++      detect-libc: 2.1.2
++    optionalDependencies:
++      '@ast-grep/cli-darwin-arm64': 0.51.3
++      '@ast-grep/cli-darwin-x64': 0.51.3
++      '@ast-grep/cli-linux-arm64-gnu': 0.51.3
++      '@ast-grep/cli-linux-arm64-musl': 0.51.3
++      '@ast-grep/cli-linux-x64-gnu': 0.51.3
++      '@ast-grep/cli-linux-x64-musl': 0.51.3
++      '@ast-grep/cli-win32-arm64-msvc': 0.51.3
++      '@ast-grep/cli-win32-ia32-msvc': 0.51.3
++      '@ast-grep/cli-win32-x64-msvc': 0.51.3
++
+   '@asteasolutions/zod-to-openapi@9.1.0(zod@4.6.7)':
+     dependencies:
+       openapi3-ts: 4.6.2
+diff --git a/tools/lint-ddd/astgrep.mjs b/tools/lint-ddd/astgrep.mjs
+new file mode 100644
+index 000000000..a18276cb7
+--- /dev/null
++++ b/tools/lint-ddd/astgrep.mjs
+@@ -0,0 +1,58 @@
++// Adapter ast-grep dla ratchetu lint:ddd (TASK-ORC-FIRSTPASS-001): reguły strukturalne z kart wzorców, które nie mają
++// odpowiednika w ESLint. Zwraca trafienia w kształcie komunikatów ESLint ({ ruleId, line }), więc `countByRule`
++// i reszta ratchetu działają bez zmian. Identyfikator reguły ma prefiks `astgrep/`.
++//
++// Pliki trafiają do katalogu tymczasowego pod tą samą ścieżką względną co w repozytorium: dzięki temu `files:` i `ignores:`
++// w regułach działają jak w `pnpm lint:astgrep` na całym drzewie, a treść z punktu odniesienia (`git show`) da się
++// zeskanować bez dotykania stanu roboczego.
++import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
++import { spawnSync } from 'node:child_process';
++import { tmpdir } from 'node:os';
++import { dirname, join, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const HERE = dirname(fileURLToPath(import.meta.url));
++const CONFIG = join(HERE, 'astgrep', 'sgconfig.yml');
++export const RULE_PREFIX = 'astgrep/';
++
++/** Parsuje `ast-grep scan --json=stream`: jedna linia JSON na trafienie. Nieczytelna linia to błąd, nie cisza. */
++export function parseStream(text) {
++  const hits = [];
++  for (const line of text.split('\n')) {
++    if (!line.trim()) continue;
++    const o = JSON.parse(line);
++    hits.push({ ruleId: `${RULE_PREFIX}${o.ruleId}`, file: o.file, line: (o.range?.start?.line ?? 0) + 1 });
++  }
++  return hits;
++}
++
++/**
++ * @param {string} root  korzeń repozytorium (tam jest node_modules/.bin/ast-grep)
++ * @param {{path: string, text: string}[]} entries  pliki do zeskanowania (ścieżka względna + treść)
++ * @returns {Map<string, {ruleId: string, line: number}[]>} trafienia per ścieżka względna
++ */
++export function astGrepMessages(root, entries) {
++  const byPath = new Map(entries.map(e => [e.path, []]));
++  if (entries.length === 0) return byPath;
++  const tree = mkdtempSync(join(tmpdir(), 'lint-ddd-astgrep-'));
++  try {
++    for (const e of entries) {
++      const p = join(tree, e.path);
++      mkdirSync(dirname(p), { recursive: true });
++      writeFileSync(p, e.text);
++    }
++    const run = spawnSync(join(resolve(root), 'node_modules', '.bin', 'ast-grep'), ['scan', '--config', CONFIG, '--json=stream'], {
++      cwd: tree,
++      encoding: 'utf8',
++      maxBuffer: 64 * 1024 * 1024,
++    });
++    // 0 = brak trafień, 1 = są trafienia; wszystko inne (też brak binarki: error) to awaria narzędzia.
++    if (run.error || (run.status !== 0 && run.status !== 1)) {
++      throw new Error(`ast-grep: ${run.error?.code ?? `kod ${run.status}`} ${(run.stderr ?? '').trim().slice(0, 200)}`);
++    }
++    for (const h of parseStream(run.stdout)) byPath.get(h.file)?.push({ ruleId: h.ruleId, line: h.line });
++    return byPath;
++  } finally {
++    rmSync(tree, { recursive: true, force: true });
++  }
++}
+diff --git a/tools/lint-ddd/astgrep/rules/controller-n1-userid-in-body-schema.yml b/tools/lint-ddd/astgrep/rules/controller-n1-userid-in-body-schema.yml
+new file mode 100644
+index 000000000..ff12829e7
+--- /dev/null
++++ b/tools/lint-ddd/astgrep/rules/controller-n1-userid-in-body-schema.yml
+@@ -0,0 +1,30 @@
++id: controller-n1-userid-in-body-schema
++language: TypeScript
++severity: error
++message: "controller-schema-pattern_summary#N1 — userId w schemacie ciała żądania; tożsamość pochodzi z JWT (RequestContext), nie z body."
++note: "Karta: infrastructure/controller-schema-pattern_summary.md, reguła N1 (user impersonation)."
++metadata:
++  card_rule: controller-schema-pattern_summary#N1
++rule:
++  kind: pair
++  all:
++    - has:
++        field: key
++        regex: ^userId$
++    - inside:
++        kind: object
++        inside:
++          kind: arguments
++          inside:
++            pattern: z.object($$$)
++            inside:
++              kind: variable_declarator
++              stopBy: end
++              has:
++                field: name
++                regex: (?i)(request|body)schema$
++files:
++  - "src/**/*.ts"
++ignores:
++  - "**/__tests__/**"
++  - "**/*.spec.ts"
+diff --git a/tools/lint-ddd/astgrep/rules/handler-ch2-qh2-decorators.yml b/tools/lint-ddd/astgrep/rules/handler-ch2-qh2-decorators.yml
+new file mode 100644
+index 000000000..bc1168751
+--- /dev/null
++++ b/tools/lint-ddd/astgrep/rules/handler-ch2-qh2-decorators.yml
+@@ -0,0 +1,29 @@
++id: handler-ch2-qh2-decorators
++language: TypeScript
++severity: error
++message: "command-handler-pattern_summary#CH2 / query-handler-pattern_summary#QH2 — handler bez @Injectable() albo bez @CommandHandler(...) / @QueryHandler(...)."
++note: "Karty: application/command-handler-pattern_summary.md (CH2), application/query-handler-pattern_summary.md (QH2)."
++metadata:
++  card_rule: command-handler-pattern_summary#CH2,query-handler-pattern_summary#QH2
++rule:
++  kind: class_declaration
++  has:
++    kind: class_heritage
++    regex: \bextends\s+Base(Command|Query)Handler\b
++  any:
++    - all:
++        - has: { kind: class_heritage, regex: \bBaseCommandHandler\b }
++        - not: { has: { kind: decorator, regex: ^@CommandHandler\( } }
++        - not: { inside: { kind: export_statement, has: { kind: decorator, regex: ^@CommandHandler\( } } }
++    - all:
++        - has: { kind: class_heritage, regex: \bBaseQueryHandler\b }
++        - not: { has: { kind: decorator, regex: ^@QueryHandler\( } }
++        - not: { inside: { kind: export_statement, has: { kind: decorator, regex: ^@QueryHandler\( } } }
++    - all:
++        - not: { has: { kind: decorator, regex: ^@Injectable\( } }
++        - not: { inside: { kind: export_statement, has: { kind: decorator, regex: ^@Injectable\( } } }
++files:
++  - "src/**/*.ts"
++ignores:
++  - "**/__tests__/**"
++  - "**/*.spec.ts"
+diff --git a/tools/lint-ddd/astgrep/rules/logger-n5-console.yml b/tools/lint-ddd/astgrep/rules/logger-n5-console.yml
+new file mode 100644
+index 000000000..95994b743
+--- /dev/null
++++ b/tools/lint-ddd/astgrep/rules/logger-n5-console.yml
+@@ -0,0 +1,19 @@
++id: logger-n5-console
++language: TypeScript
++severity: error
++message: "logger-pattern_summary#N5 — console.* w kodzie produkcyjnym; użyj wstrzykniętego loggera (ILoggerService)."
++note: "Karta: cross-layer/logger-pattern_summary.md, reguła N5."
++metadata:
++  card_rule: logger-pattern_summary#N5
++rule:
++  pattern: console.$METHOD($$$ARGS)
++constraints:
++  # Karta mówi o console.log; ESLint projektu (no-console) świadomie dopuszcza warn i error (konwencja: repozytoria nie mają loggera).
++  METHOD:
++    regex: ^(log|info|debug|trace)$
++files:
++  - "src/**/*.ts"
++ignores:
++  - "**/__tests__/**"
++  - "**/*.spec.ts"
++  - "**/*.test.ts"
+diff --git a/tools/lint-ddd/astgrep/sgconfig.yml b/tools/lint-ddd/astgrep/sgconfig.yml
+new file mode 100644
+index 000000000..1f00c0ca6
+--- /dev/null
++++ b/tools/lint-ddd/astgrep/sgconfig.yml
+@@ -0,0 +1,3 @@
++# ast-grep: reguły strukturalne z kart wzorców, liczone przez `pnpm lint:ddd:ratchet` (TASK-ORC-FIRSTPASS-001).
++ruleDirs:
++  - rules
+diff --git a/tools/lint-ddd/ratchet.mjs b/tools/lint-ddd/ratchet.mjs
+index 417064e65..21b94691a 100644
+--- a/tools/lint-ddd/ratchet.mjs
++++ b/tools/lint-ddd/ratchet.mjs
+@@ -39,6 +39,7 @@ import {
+   parsePushUpdates,
+   planPushRanges,
+ } from './ratchet-core.mjs';
++import { astGrepMessages } from './astgrep.mjs';
+ 
+ const CONFIG = 'tools/lint-ddd/eslint.ddd.config.mjs';
+ const ERROR_LOG = join(homedir(), '.claude', 'metrics', 'lint-ddd-ratchet-errors.jsonl');
+@@ -191,6 +192,17 @@ async function collectCounts(eslint, root, files, base, head) {
+       const text = e.basePath ? showAt(base, e.basePath) : null;
+       baseCounts[e.path] = text === null ? {} : countByRule(await lintText(eslint, root, e.path, text));
+     }
++    // ast-grep (TASK-ORC-FIRSTPASS-001): reguły strukturalne dochodzą do tych samych liczników, prefiks `astgrep/`.
++    const nowTexts = files.map(e => ({ path: e.path, text: head ? showAt(head, e.path) : readFileSync(resolve(root, e.path), 'utf8') }));
++    const baseTexts = files.map(e => ({ path: e.path, text: e.basePath ? showAt(base, e.basePath) : null }));
++    const nowHits = astGrepMessages(root, nowTexts.filter(e => e.text !== null));
++    const baseHits = astGrepMessages(root, baseTexts.filter(e => e.text !== null));
++    for (const e of files) {
++      const now = nowHits.get(e.path) ?? [];
++      Object.assign(nowCounts[e.path] ??= {}, countByRule(now));
++      (nowLines[e.path] ??= []).push(...now.map(m => ({ rule: m.ruleId, line: m.line })));
++      Object.assign(baseCounts[e.path] ??= {}, countByRule(baseHits.get(e.path) ?? []));
++    }
+   } catch (error) {
+     if (error instanceof ToolError) throw error;
+     throw new ToolError('lint', `błąd lintowania: ${error.message}`);
+diff --git a/tools/lint-ddd/tests/astgrep-adapter.test.mjs b/tools/lint-ddd/tests/astgrep-adapter.test.mjs
+new file mode 100644
+index 000000000..401dd523c
+--- /dev/null
++++ b/tools/lint-ddd/tests/astgrep-adapter.test.mjs
+@@ -0,0 +1,36 @@
++// Adapter ast-grep ratchetu (TASK-ORC-FIRSTPASS-001): trzy reguły strukturalne łapią naruszenie, czysty plik nie daje trafień.
++import assert from 'node:assert/strict';
++import { dirname, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { astGrepMessages, parseStream } from '../astgrep.mjs';
++
++const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
++
++// parseStream: numeracja linii od 1, prefiks astgrep/, nieczytelna linia rzuca.
++const parsed = parseStream('{"ruleId":"logger-n5-console","file":"src/a.ts","range":{"start":{"line":4}}}\n');
++assert.deepEqual(parsed, [{ ruleId: 'astgrep/logger-n5-console', file: 'src/a.ts', line: 5 }]);
++assert.throws(() => parseStream('nie json\n'));
++
++const clean = "import { Injectable } from '@nestjs/common';\n@Injectable()\n@CommandHandler(Cmd)\nexport class Ok extends BaseCommandHandler<X> {}\n";
++const dirty = [
++  "import { Injectable } from '@nestjs/common';",
++  '@Injectable()',
++  'export class Bad extends BaseCommandHandler<X> {}',
++  "console.log('x');",
++  'export const createThingRequestSchema = z.object({',
++  '  userId: z.string().uuid(),',
++  '});',
++  '',
++].join('\n');
++
++const hits = astGrepMessages(root, [
++  { path: 'src/ctx/application/ok.handler.ts', text: clean },
++  { path: 'src/ctx/application/bad.handler.ts', text: dirty },
++  { path: 'src/ctx/application/__tests__/skip.spec.ts', text: dirty },
++]);
++assert.deepEqual(hits.get('src/ctx/application/ok.handler.ts'), []);
++assert.deepEqual(hits.get('src/ctx/application/__tests__/skip.spec.ts'), []);
++const ids = hits.get('src/ctx/application/bad.handler.ts').map(h => h.ruleId).sort();
++assert.deepEqual(ids, ['astgrep/controller-n1-userid-in-body-schema', 'astgrep/handler-ch2-qh2-decorators', 'astgrep/logger-n5-console']);
++process.stdout.write('astgrep-adapter.test: ok\n');

@@ -1,0 +1,24 @@
+{
+  "schema": "firstpass-semgrep/v1",
+  "sourceSha": "c58c19ea6e351e551dd0b2f725f338e361a3c5fb",
+  "configs": [
+    "p/typescript",
+    "p/nodejs"
+  ],
+  "mutated": {
+    "scanned": 46,
+    "hits": 0,
+    "errors": 0,
+    "ms": 1480
+  },
+  "base": {
+    "scanned": 46,
+    "hits": 0,
+    "errors": 0,
+    "ms": 1423
+  },
+  "injectedCaught": 0,
+  "injectedTotal": 36,
+  "hitsOnMutated": {},
+  "hitsOnBase": {}
+}

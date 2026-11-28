@@ -1,0 +1,93 @@
+{
+  "schema": "firstpass-depcruise/v1",
+  "sourceSha": "c58c19ea6e351e551dd0b2f725f338e361a3c5fb",
+  "baseline": {
+    "errors": 0,
+    "ms": 3616
+  },
+  "cases": [
+    {
+      "id": "SB-007",
+      "operator": "cross-context-import",
+      "rule": "command-handler-pattern_summary#N5",
+      "errors": 1,
+      "errorsInFile": 1,
+      "caught": true,
+      "ms": 11135
+    },
+    {
+      "id": "SB-008",
+      "operator": "cross-context-import",
+      "rule": "command-handler-pattern_summary#N5",
+      "errors": 1,
+      "errorsInFile": 1,
+      "caught": true,
+      "ms": 10153
+    },
+    {
+      "id": "SB-009",
+      "operator": "cross-context-import",
+      "rule": "command-handler-pattern_summary#N5",
+      "errors": 1,
+      "errorsInFile": 1,
+      "caught": true,
+      "ms": 9802
+    },
+    {
+      "id": "SB-025",
+      "operator": "domain-imports-infra",
+      "rule": "aggregate-pattern_summary#N3",
+      "errors": 4,
+      "errorsInFile": 2,
+      "caught": true,
+      "ms": 11286
+    },
+    {
+      "id": "SB-026",
+      "operator": "domain-imports-infra",
+      "rule": "aggregate-pattern_summary#N3",
+      "errors": 1,
+      "errorsInFile": 1,
+      "caught": true,
+      "ms": 9976
+    },
+    {
+      "id": "SB-029",
+      "operator": "domain-imports-infra",
+      "rule": "value-object-pattern_summary#N2",
+      "errors": 1,
+      "errorsInFile": 1,
+      "caught": true,
+      "ms": 9856
+    },
+    {
+      "id": "SB-030",
+      "operator": "domain-imports-infra",
+      "rule": "value-object-pattern_summary#N2",
+      "errors": 1,
+      "errorsInFile": 1,
+      "caught": true,
+      "ms": 10227
+    },
+    {
+      "id": "SB-035",
+      "operator": "cross-context-import",
+      "rule": "repository-pattern_summary#N3",
+      "errors": 1,
+      "errorsInFile": 1,
+      "caught": true,
+      "ms": 9921
+    },
+    {
+      "id": "SB-036",
+      "operator": "cross-context-import",
+      "rule": "repository-pattern_summary#N3",
+      "errors": 1,
+      "errorsInFile": 1,
+      "caught": true,
+      "ms": 9750
+    }
+  ],
+  "caught": 9,
+  "total": 9
+}

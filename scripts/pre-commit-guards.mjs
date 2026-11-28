@@ -109,6 +109,7 @@ runCheck('eval: inbox-signature', 'node', ['tests/flow-evals/inbox-signature/run
 runCheck('eval: inbox-housekeeping', 'node', ['tests/flow-evals/inbox-housekeeping/run.js']);
 runCheck('eval: inbox-migration', 'node', ['tests/flow-evals/inbox-migration/run.js']);
 runCheck('eval: replay-corpus', 'node', ['tests/flow-evals/replay-corpus/run.js']); // TASK-EVAL-003: zestaw do odtwarzania (bez modelu)
+runCheck('eval: firstpass', 'node', ['tests/flow-evals/firstpass/run.js']); // TASK-ORC-FIRSTPASS-001: reguły ast-grep, punktacja, patch (bez modelu)
 runCheck('validate-agents', 'node', ['scripts/ci/validate-agents.js']);
 runCheck('validate-business-rules', 'node', ['scripts/ci/validate-business-rules.js']);
 runCheck('validate-commands', 'node', ['scripts/ci/validate-commands.js']);

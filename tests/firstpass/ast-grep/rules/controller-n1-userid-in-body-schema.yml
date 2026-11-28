@@ -1,0 +1,30 @@
+id: controller-n1-userid-in-body-schema
+language: TypeScript
+severity: error
+message: "controller-schema-pattern_summary#N1 — userId w schemacie ciała żądania; tożsamość pochodzi z JWT (RequestContext), nie z body."
+note: "Karta: infrastructure/controller-schema-pattern_summary.md, reguła N1 (user impersonation)."
+metadata:
+  card_rule: controller-schema-pattern_summary#N1
+rule:
+  kind: pair
+  all:
+    - has:
+        field: key
+        regex: ^userId$
+    - inside:
+        kind: object
+        inside:
+          kind: arguments
+          inside:
+            pattern: z.object($$$)
+            inside:
+              kind: variable_declarator
+              stopBy: end
+              has:
+                field: name
+                regex: (?i)(request|body)schema$
+files:
+  - "src/**/*.ts"
+ignores:
+  - "**/__tests__/**"
+  - "**/*.spec.ts"

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/api/schema/stryker-core.json",
+  "_comment": "TASK-ORC-FIRSTPASS-001, pkt 4: ocena Strykera na jednym kontekście (mentions: 20 plików, 11 specyfikacji). NIE uruchomiona — patrz ../README.md.",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.config.ts" },
+  "mutate": [
+    "src/contexts/mentions/**/*.ts",
+    "!src/contexts/mentions/**/*.spec.ts",
+    "!src/contexts/mentions/**/__tests__/**",
+    "!**/*.d.ts"
+  ],
+  "coverageAnalysis": "perTest",
+  "ignoreStatic": true,
+  "concurrency": 2,
+  "timeoutMS": 60000,
+  "tempDirName": ".stryker-tmp",
+  "reporters": ["clear-text", "json"],
+  "jsonReporter": { "fileName": "reports/mutation/mentions.json" },
+  "thresholds": { "high": 80, "low": 60, "break": null }
+}
