@@ -101,11 +101,12 @@ function makeProject(opts) {
   return root;
 }
 
-function analysisFm({ status = 'approved', answer = "'tak'", layersDone = null, patterns = ['domain/fixture-nocard-pattern.md'] }) {
+// `threatModel`: surowy zapis YAML wartości (np. `"n/a — nie dotyczy"`, `[]`); `undefined` = pole nieobecne.
+function analysisFm({ status = 'approved', answer = "'tak'", layersDone = null, patterns = ['domain/fixture-nocard-pattern.md'], threatModel }) {
   return `---
 task: TS-FIX-001
 status: ${status}
-${layersDone ? `layers_done: [${layersDone.join(', ')}]\n` : ''}open_questions:
+${layersDone ? `layers_done: [${layersDone.join(', ')}]\n` : ''}${threatModel === undefined ? '' : `threat_model: ${threatModel}\n`}open_questions:
   - id: Q1
     ask: "Czy robimy X?"
     q: "X?"
@@ -1225,6 +1226,38 @@ CASES.push({
     return on.json.gateDelta === false ? null : 'gateDiff włączył gateDelta (opcje mają być niezależne)';
   },
 });
+
+// ── ORC-178: `securitySensitive` z wartości `threat_model` ───────────────────────────
+// Regex sprzed ORC-178 dopasowywał CAŁY napis, więc `nie dotyczy` i `n/a — nie dotyczy` liczyły się jako
+// „jest threat model" i bramka końcowa szła na Opusie. Realny link do TM zostaje wrażliwy.
+const TM_EMPTY_FORMS = [
+  ['null', 'null'], ['pusty-napis', '""'], ['tylda', '~'], ['pusta-lista', '[]'], ['pusty-obiekt', '{}'],
+  ['false', 'false'], ['none-wielkie-litery', '"None"'], ['n-a', '"N/A"'], ['brak', '"brak"'],
+  ['nie-dotyczy', '"nie dotyczy"'], ['not-applicable', '"not applicable"'], ['myslnik', '"-"'],
+  ['n-a-z-opisem', '"n/a — nie dotyczy"'], ['brak-z-opisem', '"brak — zadanie bez powierzchni ataku"'],
+  ['nie-dotyczy-z-dwukropkiem', '"nie dotyczy: narzędzie lokalne"'], ['spacje-i-wielkie-litery', '"  Not Applicable  "'],
+  ['lista-z-pustym', '["n/a"]'],
+];
+const TM_REAL_VALUES = [
+  ['sciezka-do-tm', 'docs/security/threat-models/TM-TS-FIX-001.md'],
+  ['url', '"https://example.test/security/tm/TS-FIX-001"'],
+  ['lista-linkow', '[docs/security/threat-models/TM-A.md, docs/security/threat-models/TM-B.md]'],
+  ['brak-jako-prefiks-slowa', '"braking-system/TM-1.md"'],
+  ['none-jako-prefiks-slowa', '"nonexistent-guard/TM-2.md"'],
+];
+function tmCase(name, threatModel, expected) {
+  CASES.push({
+    name: `threat-model-${name}-gives-security-sensitive-${expected}`,
+    build: () => makeProject({ taskId: 'TS-FIX-001', analysis: analysisFm({ threatModel }), task: taskFile('Cokolwiek.') }),
+    check(r) {
+      if (r.code !== 0) return `exit ${r.code} (${r.stderr.trim().slice(0, 160)})`;
+      return r.json.task.securitySensitive === expected ? null : `threat_model=${threatModel}: securitySensitive=${JSON.stringify(r.json.task.securitySensitive)}, oczekiwano ${expected}`;
+    },
+  });
+}
+for (const [n, v] of TM_EMPTY_FORMS) tmCase(`empty-${n}`, v, false);
+for (const [n, v] of TM_REAL_VALUES) tmCase(`real-${n}`, v, true);
+tmCase('field-absent', undefined, false);
 
 // ── wyłącznik pętli NO-GO (ORC-157): zdarzenia syntetyczne ──────────────────────────
 // Na dzień pisania żadne prawdziwe zdarzenie nie ma `step.ruleHits` (TASK-OBS-018 dopiero zaczyna zbierać dane),

@@ -187,6 +187,18 @@ function splitFrontmatter(text) {
   return { fm, fmRaw: m[1], fmError, body: m[2] };
 }
 
+// ORC-178: czy `threat_model` z analizy wskazuje REALNY model zagrożeń. Marker braku to pusta wartość, `[]`, `{}` albo
+// napis zaczynający się od null|none|n/a|brak|nie dotyczy|not applicable|- po separatorze (`n/a — nie dotyczy`).
+// Wcześniejszy regex dopasowywał cały napis, więc opis braku liczył się jako model i bramka szła na Opusie.
+const NO_THREAT_MODEL = /^(?:null|none|n\/a|brak|nie dotyczy|not applicable|-)(?=$|[\s:;,.–—-])/i;
+function hasThreatModel(tm) {
+  if (!tm) return false;
+  if (Array.isArray(tm)) return tm.some(hasThreatModel);
+  if (typeof tm === 'object') return Object.keys(tm).length > 0;
+  const s = String(tm).trim();
+  return s !== '' && !NO_THREAT_MODEL.test(s);
+}
+
 // ── wyszukiwanie plików po prefiksie TASK-ID ─────────────────────────────────────
 // Artefakty nazywają się `<TASK-ID>.analysis.md` ALBO `<TASK-ID>-<slug>.analysis.md`
 // (np. TS-ARCH-HANDLER-CONTRACT-001-command-handler-lifecycle...). Dopasowanie po
@@ -1106,10 +1118,7 @@ function main() {
       minorFixes: Array.isArray(analysisDoc?.fm?.minor_fixes) ? analysisDoc.fm.minor_fixes.map(String) : [],
       // ORC-097: task wrażliwy na bezpieczeństwo = analiza ma threat_model (link do TM); wtedy
       // bramka końcowa dostaje model sesji zamiast domyślnego Sonneta.
-      securitySensitive: (() => {
-        const tm = analysisDoc?.fm?.threat_model;
-        return Boolean(tm) && !/^(null|none|n\/a|brak|-)$/i.test(String(tm).trim());
-      })(),
+      securitySensitive: hasThreatModel(analysisDoc?.fm?.threat_model),
       layersDone: layersDone.map(String),
     },
     // Blok governance: inwarianty (`canon_inject`) + dokumenty z `strategy_ref`/`canon_ref` taska,
