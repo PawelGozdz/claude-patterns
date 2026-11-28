@@ -613,10 +613,28 @@ function lintRatchetViolations(probe) {
   return lines.length ? ['lint projektu (ratchet): ' + lines.join(' | ')] : ['lint projektu (ratchet) zwrócił fail bez raportu (sprawdź ręcznie skrypt lint-ratchet projektu)']
 }
 
+// TASK-ORC-DEPVALIDATE-PROBE-001 (ORC-180): kontrola `dep:validate` (dependency-cruiser, blok dep-cruiser) ma WŁASNE pole sondy
+// `depValidate` i `depValidateReport`. W `checks:` stoi jako zwykła nazwa skryptu package.json (jak `typecheck`), więc, inaczej niż
+// `conformance` i `lint-ratchet`, silnik nie składa komendy: sonda uruchamia ją generycznie, a pole wskazuje PO NAZWIE skryptu w prompcie.
+// Wcześniej pole wybierał model sondy wg tego, co komenda robi (`lint` albo `typecheck`), albo żadne: wtedy czerwone wyjście znikało
+// bez śladu. Rozpoznajemy tylko dokładną nazwę (`shadow:dep:validate` zostaje w `shadowLint`, jak każda kontrola cienia).
+const DEP_VALIDATE_ID = 'dep:validate'
+function isDepValidateCheck(c) { return String(c).trim() === DEP_VALIDATE_ID }
+// Treść poprawki dla implementera przy czerwonym `depValidate`: dosłowne linie błędów dependency-cruiser + co z nimi zrobić.
+function depValidateFixText(probe) {
+  return 'GRANICE WARSTW (dependency-cruiser, skrypt dep:validate) — popraw KAŻDE naruszenie reguły o severity `error` poniżej: zmień importy ' +
+    'tak, żeby zależność szła w kierunku, który reguła dopuszcza. Napraw kod, NIE luzuj konfiguracji dependency-cruiser i nie dopisuj wyjątków ani ignorów.\n' +
+    String((probe && probe.depValidateReport) || '(sonda nie zwróciła raportu — uruchom skrypt dep:validate projektu i popraw naruszenia reguł z severity error)')
+}
+function depValidateViolations(probe) {
+  const lines = String((probe && probe.depValidateReport) || '').split('\n').map((l) => l.trim()).filter((l) => /\S/.test(l)).slice(0, 40)
+  return lines.length ? ['granice warstw (dep:validate): ' + lines.join(' | ')] : ['granice warstw (dep:validate) zwróciły fail bez raportu (sprawdź ręcznie skrypt dep:validate projektu)']
+}
+
 // Jeden predykat „sonda czerwona" zamiast kopii warunku w każdej funkcji decyzyjnej: dopisanie kolejnego pola sondy nie może
 // zgubić żadnego miejsca (odroczenia ORC-082/099/103 i flaky też muszą widzieć czerwone `conformance`).
 function probeIsRed(probe) {
-  return !!probe && (probe.typecheck === 'fail' || probe.tests === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail')
+  return !!probe && (probe.typecheck === 'fail' || probe.tests === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail' || probe.depValidate === 'fail')
 }
 
 // Treść poprawki dla implementera przy czerwonym `conformance`: dosłowny raport narzędzia + co z nim zrobić.
@@ -851,12 +869,22 @@ function buildProbePrompt(a, layer) {
       'NIGDY nie trafia do `lint`, `typecheck`, `tests` ani `conformance`. Przy EXIT:1 zwróć w `projectLintReport` zawartość jej logu DOSŁOWNIE ' +
       '(bez streszczania i parafraz): `head -120 /tmp/check-' + layer.id + '-' + (lintIdx + 1) + '.log`.'
     : ''
+  const depIdx = checks.findIndex(isDepValidateCheck)
+  const depValidateInstruction = depIdx >= 0
+    // `dep:validate` nie zawiera „lint", „test" ani „typecheck", więc bez wskazania pole wybierałby model sondy (ORC-180). Zdanie tylko przy tej
+    // kontroli, żeby prompt projektu bez niej zostawał bez zmian. Raport: linie `error` PRZED ogonem (ORC-073), bo skrypt potrafi wypisać tysiące `warn`.
+    ? '\nSkrypt `dep:validate` → pole `depValidate` (EXIT:0 = pass, niezerowy = fail, brak skryptu w package.json = skipped: `Missing script` ' +
+      'w jego logu to skipped, nie fail); jego wynik NIGDY nie trafia do `lint`, `typecheck`, `tests` ani `conformance`, choćby narzędzie sprawdzało ' +
+      'importy jak linter. Przy EXIT innym niż 0 zwróć w `depValidateReport` DOSŁOWNIE (bez streszczania i parafraz) linie błędów z jego logu: ' +
+      '`grep -hE \'^[[:space:]]*error[[:space:]]\' /tmp/check-' + layer.id + '-' + (depIdx + 1) + '.log | head -60`; gdy to nic nie da (inny format raportu) — ' +
+      '`tail -40 /tmp/check-' + layer.id + '-' + (depIdx + 1) + '.log`. Linii `warn` nie kopiuj: jest ich tysiące i zagłuszają błąd.'
+    : ''
   const shadowInstruction = checks.some(isShadowCheck)
     ? '\nKontrola w trybie cienia: komenda, po której wyjściu stoi `SHADOW EXIT:<kod>`, to wpis `shadow:<skrypt>`. Jej wynik wpisz ' +
       'WYŁĄCZNIE do `shadowLint` (EXIT:0 = pass, niezerowy = fail, brak skryptu = skipped), choćby nazwa skryptu zawierała „lint" ' +
       'albo „test". NIGDY nie trafia do `lint`, `typecheck` ani `tests` i nie jest powodem do `fail` w żadnym z nich: to pomiar, nie bramka.'
     : ''
-  return 'Uruchom dokładnie to i NIC więcej:\n' + run + literalMapping + conformanceInstruction + lintRatchetInstruction + shadowInstruction +
+  return 'Uruchom dokładnie to i NIC więcej:\n' + run + literalMapping + conformanceInstruction + lintRatchetInstruction + depValidateInstruction + shadowInstruction +
     '\nPrzy EXIT:0 NIE otwieraj pliku logu wcale.' + tailInstruction + verbatimInstruction + crashInstruction + tsErrorsInstruction + testFailInstruction +
     delta +
     '\nNIC nie czytaj, nie analizuj, nie poprawiaj, nie komentuj kodu.' +
@@ -945,7 +973,7 @@ function verifySampleRate(a) {
 function probeFullyGreen(layer, probe) {
   if (!probe || probeIsRed(probe)) return false
   const blind = finalProbeSkippedFields((layer && layer.checks) || [], probe)
-  const keys = ['typecheck', 'tests', 'lint', 'conformance', 'projectLint']
+  const keys = ['typecheck', 'tests', 'lint', 'conformance', 'projectLint', 'depValidate']
   for (const k of keys) {
     const v = probe[k]
     if (v == null || v === 'pass') continue
@@ -1123,6 +1151,7 @@ function buildVerifierPrompt(a, layer, probe, changedFiles, mode, noopClaim, pri
       (probe.lint != null ? '\n  checks.lint: ' + probe.lint : '') +
       (probe.conformance != null ? '\n  checks.conformance: ' + probe.conformance : '') +
       (probe.projectLint != null ? '\n  checks.projectLint: ' + probe.projectLint : '') +
+      (probe.depValidate != null ? '\n  checks.depValidate: ' + probe.depValidate : '') +
       (probe.newTestBlocks != null ? '\n  checks.newTestBlocks: ' + probe.newTestBlocks : '') +
       (probe.typecheck === 'deferred'
         ? '\n  (typecheck: czerwień wyłącznie w plikach PÓŹNIEJSZYCH warstw — odroczona do ich sond, ' +
@@ -1275,6 +1304,7 @@ function buildFinalGatePrompt(a, checks, changedFiles, treeSource, knownGaps, pr
         (probe.lint != null ? '\n  checks.lint: ' + probe.lint : '') +
         (probe.conformance != null ? '\n  checks.conformance: ' + probe.conformance : '') +
       (probe.projectLint != null ? '\n  checks.projectLint: ' + probe.projectLint : '') +
+        (probe.depValidate != null ? '\n  checks.depValidate: ' + probe.depValidate : '') +
         '\nNIE uruchamiaj ich ponownie. Rzeczy niesprawdzalne w tym repo (deploy, kopie u konsumentów, ' +
         'inne repozytoria, przeglądarka, środowisko produkcyjne) wpisz do `unverified_scope`, nie do ' +
         '`violations` — przy zielonych checks i zerze naruszeń nie powodują NO_GO, trafiają do raportu.\n'
@@ -1532,10 +1562,10 @@ function finalProbeSkippedFields(finalChecks, probe) {
   if (!probe) return []
   // ORC-120: `build` sonda mapuje na pole `typecheck` (buildProbePrompt) — bez tego `checks.finalGate: [build]`
   // ze `skipped` nie zostawiał śladu (juz-ide-blog BLOG-HOWTO-001, final-gate NO_GO, ręczny build EXIT:0)
-  const kinds = { typecheck: /typecheck|tsc|build/i, tests: /test/i, lint: /lint/i, conformance: /conformance/i, projectLint: /lint-ratchet/i }
+  const kinds = { typecheck: /typecheck|tsc|build/i, tests: /test/i, lint: /lint/i, conformance: /conformance/i, projectLint: /lint-ratchet/i, depValidate: /^\s*dep:validate\s*$/ }
   const names = (finalChecks || []).map(String)
   // sonda mogła pominąć pole (nie jest wymagane w schemacie): dla conformance brak pola to też brak dowodu
-  const blind = (k) => probe[k] === 'skipped' || ((k === 'conformance' || k === 'projectLint') && probe[k] == null)
+  const blind = (k) => probe[k] === 'skipped' || ((k === 'conformance' || k === 'projectLint' || k === 'depValidate') && probe[k] == null)
   return Object.keys(kinds).filter((k) => blind(k) && names.some((n) => kinds[k].test(n)))
 }
 
@@ -1555,7 +1585,8 @@ function probeHasGreenEvidence(probe) {
 // przy sondzie czerwonej, ślepej (same skipped) i nieobecnej (grant-flow TS-UI-009, marketing-hub TS-MH-026).
 function finalProbeSummary(probe) {
   if (!probe) return 'sonda bez wyniku'
-  const state = ['typecheck', 'tests', 'lint', 'conformance', 'projectLint'].map((k) => k + '=' + (probe[k] == null ? 'brak' : probe[k])).join(', ')
+  // `depValidate` tylko gdy sonda go zwróciła: projekt bez tej kontroli dostaje ten sam napis co dotąd (ORC-180)
+  const state = ['typecheck', 'tests', 'lint', 'conformance', 'projectLint'].concat(probe.depValidate != null ? ['depValidate'] : []).map((k) => k + '=' + (probe[k] == null ? 'brak' : probe[k])).join(', ')
   return state + (probeHasGreenEvidence(probe) ? ' (zielona)' : ' (brak zielonego dowodu: czerwień albo same skipped)')
 }
 
@@ -1836,7 +1867,7 @@ function probeCrashed(probe) {
 }
 
 function typecheckRedIsLaterLayers(probe, layer, allLayers) {
-  if (!probe || probe.typecheck !== 'fail' || probe.tests === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail') return false
+  if (!probe || probe.typecheck !== 'fail' || probe.tests === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail' || probe.depValidate === 'fail') return false
   const { total, paths } = typecheckErrorPaths(probe.tsErrors || probe.tail)
   if (!paths.length || paths.length !== total) return false
   const withDirs = (allLayers || []).filter((l) => (l.dirs || []).length || effectiveDirs(l).length)
@@ -1879,7 +1910,7 @@ function testFailExpectedCount(text) {
 // nie są czerwone) — odroczone do sond tamtych warstw, tak jak typecheck w ORC-082. Zgodność liczby
 // wyłapanych plików z podsumowaniem runnera jest warunkiem: niepełna lista = brak odroczenia.
 function testsRedIsLaterLayers(probe, layer, allLayers) {
-  if (!probe || probe.tests !== 'fail' || probe.typecheck === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail') return false
+  if (!probe || probe.tests !== 'fail' || probe.typecheck === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail' || probe.depValidate === 'fail') return false
   const paths = testFailPaths(probe.testFailFiles)
   if (!paths.length || typeof probe.testFilesFailed !== 'number' || testFailExpectedCount(probe.testFailFiles) !== probe.testFilesFailed) return false
   const withDirs = (allLayers || []).filter((l) => (l.dirs || []).length || effectiveDirs(l).length)
@@ -1895,7 +1926,7 @@ function testsRedIsLaterLayers(probe, layer, allLayers) {
 // runnera, a człowiek widzi tylko BLOCKED_BY_PRIOR (juz-ide-api-3 TS-GEO-DISTANCE-BUCKETS-001, e2e-services:
 // zgłoszenie bez liczb, nieodtwarzalne na przykładowym wyjściu vitest). Zwraca opis rozjazdu albo null.
 function testDeferralMismatch(probe) {
-  if (!probe || probe.tests !== 'fail' || probe.typecheck === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail') return null
+  if (!probe || probe.tests !== 'fail' || probe.typecheck === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail' || probe.depValidate === 'fail') return null
   if (typeof probe.testFilesFailed !== 'number') return null
   const listed = testFailExpectedCount(probe.testFailFiles)
   if (listed === probe.testFilesFailed) return null
@@ -1909,7 +1940,7 @@ function testDeferralMismatch(probe) {
 // nie ma ścieżki (juz-ide-api-3 TS-GEO-QUICK-JOB-POINT-001: `tsErrors` puste → BLOCKED_BY_PRIOR bez powodu w raporcie).
 // Warunek jak w `typecheckRedIsLaterLayers`. Zwraca opis albo null.
 function typecheckDeferralMismatch(probe) {
-  if (!probe || probe.typecheck !== 'fail' || probe.tests === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail') return null
+  if (!probe || probe.typecheck !== 'fail' || probe.tests === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail' || probe.depValidate === 'fail') return null
   const { total, paths } = typecheckErrorPaths(probe.tsErrors || probe.tail)
   if (total === 0) return '`tsErrors` puste i `tail` bez linii błędów kompilatora — sonda nie przekazała błędów, więc nie wiadomo, czyje to pliki'
   if (!paths.length) return total + ' błęd(ów) kompilatora bez rozpoznanej ścieżki pliku'
@@ -1921,7 +1952,7 @@ function typecheckDeferralMismatch(probe) {
 // (niestabilne pod obciążeniem). Warunki: typecheck i lint nie są czerwone, sonda wyłapała pliki, a ich
 // liczba zgadza się z podsumowaniem runnera (niepełna lista = nie wiemy, co jeszcze padło).
 function testsFlakyUnderLoad(probe) {
-  if (!probe || probe.tests !== 'fail' || probe.typecheck === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail') return false
+  if (!probe || probe.tests !== 'fail' || probe.typecheck === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail' || probe.depValidate === 'fail') return false
   if (probe.testsRerunPassed !== true) return false
   const paths = testFailPaths(probe.testFailFiles)
   return paths.length > 0 && typeof probe.testFilesFailed === 'number' && testFailExpectedCount(probe.testFailFiles) === probe.testFilesFailed
@@ -2263,6 +2294,9 @@ const CHECKS_SCHEMA = {
     // TASK-ORC-LINT-DELEGATION-001: kontrola `lint-ratchet` (skrypt ratchet projektu) — własne pole; `fail` cofa warstwę do implementera
     projectLint: { type: 'string', enum: ['pass', 'fail', 'skipped'] },
     projectLintReport: { type: 'string' },
+    // TASK-ORC-DEPVALIDATE-PROBE-001 (ORC-180): kontrola `dep:validate` (dependency-cruiser) — własne pole; `fail` cofa warstwę do implementera
+    depValidate: { type: 'string', enum: ['pass', 'fail', 'skipped'] },
+    depValidateReport: { type: 'string' },
     newTestBlocks: { type: 'number' },
     tail: { type: 'string' },
     tsErrors: { type: 'string' },
@@ -2742,6 +2776,11 @@ for (const step of plan) {
       probe = null
     }
 
+    // ORC-180: `skipped` z `dep:validate` (brak skryptu w package.json, ORC-017) albo brak pola znaczy, że granice warstw NIE zostały sprawdzone
+    // kodem; to nie jest zieleń, więc zawsze w raporcie (wcześniej takie wyjście znikało bez śladu).
+    if (probe && (layer.checks || []).some(isDepValidateCheck) && (probe.depValidate === 'skipped' || probe.depValidate == null)) {
+      report.warnings = (report.warnings || []).concat(layer.id + ': kontrola dep:validate ' + (probe.depValidate == null ? 'nie zwróciła pola' : 'zwróciła skipped (brak skryptu w package.json)') + ' — granice warstw NIE zostały sprawdzone kodem (ORC-017, ORC-180)')
+    }
     // TASK-ORC-LINT-DELEGATION-001: `skipped` z lint-ratchet (brak plików w zakresie, brak skryptu, błąd narzędzia projektu) znaczy,
     // że lint NIE sprawdził tej warstwy — nie jest zielenią, więc w raporcie, a delegowanie reguł z weryfikatora nie wchodzi w grę.
     if (probe && (layer.checks || []).some(isLintRatchetCheck) && (probe.projectLint === 'skipped' || probe.projectLint == null)) {
@@ -2813,7 +2852,8 @@ for (const step of plan) {
         ', testy: ' + probe.tests + (probe.lint != null ? ', lint: ' + probe.lint : '') +
         (probe.conformance != null ? ', conformance: ' + probe.conformance : '') + ')\n' + (probe.tail || '') +
         (probe.conformance === 'fail' ? '\n' + conformanceFixText(probe) : '') +
-        (probe.projectLint === 'fail' ? '\n' + lintRatchetFixText(probe) : '')
+        (probe.projectLint === 'fail' ? '\n' + lintRatchetFixText(probe) : '') +
+        (probe.depValidate === 'fail' ? '\n' + depValidateFixText(probe) : '')
       log(layer.id + ': sonda NO_GO — bez analizy kodu, prosto do poprawki')
       probeRed = violations
       probeRedFacts = probe
@@ -3288,9 +3328,18 @@ if (!finalAgent) {
     })
     if (!staleFinalReason) report.finalGate.cause = undefined
   }
+  // ORC-180: i czerwony `depValidate` (granice warstw, dependency-cruiser) z sondy bramki: NO_GO z naruszeniami, cause=code, także przy GO LLM
+  if (finalProbe && finalProbe.depValidate === 'fail') {
+    if (isGoVerdict(report.finalGate)) noteGateOverride(report, 'depValidate', round)
+    report.finalGate = Object.assign({}, report.finalGate, {
+      verdict: 'NO_GO',
+      violations: (report.finalGate.violations || []).concat(depValidateViolations(finalProbe)),
+    })
+    if (!staleFinalReason) report.finalGate.cause = undefined
+  }
   // ORC-087: brak werdyktu przy wszystkich warstwach GO — pliki idą do stagingu z flagą przeglądu.
   // ORC-139: nieaktualne GO to NO_GO bez wiarygodnej oceny tego drzewa — nic nie idzie do `git add`
-  if (!final && !staleFinalReason && !(finalProbe && (finalProbe.conformance === 'fail' || finalProbe.projectLint === 'fail'))) report.stageForReview = stageableFiles(finalFiles, a.dirtyAtStart, allChangedFiles, deletedAll)
+  if (!final && !staleFinalReason && !(finalProbe && (finalProbe.conformance === 'fail' || finalProbe.projectLint === 'fail' || finalProbe.depValidate === 'fail'))) report.stageForReview = stageableFiles(finalFiles, a.dirtyAtStart, allChangedFiles, deletedAll)
   // Bramka końcowa nie ma pętli retry (jeden strzał) — GO z niepustym unverified_scope nie może
   // więc "skonsumować próby" jak w decideVerdict(); jedyna bezpieczna reakcja to potraktować to
   // jak NO_GO, żeby uczciwie przyznana luka trafiła do człowieka zamiast do cichego stage'owania.

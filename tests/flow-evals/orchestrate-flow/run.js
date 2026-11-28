@@ -41,7 +41,11 @@ const ARGS = {
 // round1: 'NO_GO' (domyślnie) albo 'GO'. Zwraca { report, calls, unknown }.
 // implNote / verifyNote: `deviation_note` zwracane przez implementera i weryfikatora warstwy (nie bramki końcowej).
 // layerNoGoOnce: pierwszy werdykt weryfikatora warstwy to NO_GO (druga próba implementera).
-async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, implNote = null, verifyNote = null, layerNoGoOnce = false, probeRedOnce = false } = {}) {
+// layerProbes / finalProbes (ORC-180): kolejne wyniki sondy warstwy (`<warstwa>-checks-N`) i sondy bramki końcowej (`final-checks[-r2]`),
+// ostatni powtarza się bez końca; domyślnie null = dotychczasowe zachowanie atrapy.
+async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, implNote = null, verifyNote = null, layerNoGoOnce = false, probeRedOnce = false, layerProbes = null, finalProbes = null } = {}) {
+  let layerProbeIdx = 0;
+  let finalProbeIdx = 0;
   let layerNoGoLeft = layerNoGoOnce ? 1 : 0;
   let probeRedLeft = probeRedOnce ? 1 : 0; // pierwsza sonda warstwy czerwona (typecheck), kolejne zielone
   const calls = [];
@@ -63,6 +67,8 @@ async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, impl
       return { verdict: 'GO', violations: [], rationale: 'r', ...(verifyNote && !label.startsWith('final-gate') ? { deviation_note: verifyNote } : {}) };
     }
     if ('typecheck' in props) {
+      if (finalProbes && label.startsWith('final-checks')) return finalProbes[Math.min(finalProbeIdx++, finalProbes.length - 1)];
+      if (layerProbes && /-checks-\d+$/.test(label)) return layerProbes[Math.min(layerProbeIdx++, layerProbes.length - 1)];
       if (probeRedLeft && label.endsWith('-checks-1')) { probeRedLeft--; return { typecheck: 'fail', tests: 'pass', lint: 'pass', tail: 'TS2322: x' }; }
       return { typecheck: 'pass', tests: 'pass', lint: 'pass' };
     }
@@ -476,6 +482,55 @@ const CASES = [
       return JSON.stringify(a.report.verifySample) === JSON.stringify(b.report.verifySample) ? null : 'dwa przebiegi tego samego zadania wybrały różne warstwy';
     },
   },
+  // ── TASK-ORC-DEPVALIDATE-PROBE-001 (ORC-180): `dep:validate` ma własne pole sondy, od sondy do poprawki i bramki ──────
+  {
+    name: 'dep-validate-red-sends-the-layer-back-to-the-implementer-with-the-verbatim-report',
+    async run() { return depRedLayerScenario(TEMPLATE); },
+  },
+  {
+    name: 'dep-validate-red-on-every-attempt-halts-the-layer-as-code-with-the-report',
+    async run() {
+      const r = await runFlow(DEP_ARGS, { round1: 'GO', layerProbes: [DEP_RED] });
+      const lay = r.report.layers.find((l) => l.id === 'infrastructure') || {};
+      if (lay.status !== 'ESCALATE_AND_HALT' || lay.cause !== 'code') return `warstwa po czerwonym dep:validate w każdej próbie: ${JSON.stringify({ status: lay.status, cause: lay.cause })}`;
+      return String(lay.reason).includes(DEP_REPORT) ? null : 'powód zatrzymania bez raportu dep:validate: ' + String(lay.reason).slice(0, 200);
+    },
+  },
+  {
+    name: 'dep-validate-skipped-or-missing-field-is-reported-not-green',
+    async run() { return depSkippedScenario(TEMPLATE); },
+  },
+  {
+    name: 'dep-validate-red-in-the-final-gate-probe-overrides-a-go-verdict',
+    async run() { return depRedFinalScenario(TEMPLATE); },
+  },
+  {
+    // projekt bez `dep:validate` w checks: ten sam przebieg co dotąd, bez śladu kontroli w żadnym prompcie ani w raporcie
+    // (schemat sondy jest statyczny i zawsze zna pole, jak `projectLint`; tu liczy się to, co widzi model i człowiek)
+    name: 'project-without-dep-validate-leaves-every-prompt-and-the-report-without-any-trace',
+    async run() {
+      for (const opts of [{ round1: 'GO' }, { round1: 'NO_GO' }, { round1: 'GO', probeRedOnce: true }]) {
+        const r = await runFlow({}, opts);
+        if (!r.calls.some((x) => /-checks-1$/.test(x.label))) return 'przebieg bez sondy warstwy (atrapa się rozjechała, test nic nie dowodzi)';
+        for (const x of r.calls) if (/depValidate|dep:validate/.test(x.prompt)) return `prompt ${x.label} bez dep:validate ma ślad kontroli`;
+        if (/depValidate|dep:validate/.test(JSON.stringify(r.report))) return 'raport bez dep:validate ma ślad kontroli';
+      }
+      return null;
+    },
+  },
+  {
+    // usunięcie któregokolwiek kawałka nowego pola z szablonu musi zaczerwienić scenariusz, który go pilnuje
+    name: 'removing-any-dep-validate-piece-from-the-template-turns-a-scenario-red',
+    async run() {
+      for (const [desc, from, to, times, scenario] of DEP_MUTATIONS) {
+        const n = TEMPLATE.split(from).length - 1;
+        if (n !== times) return `mutacja „${desc}": fragment występuje ${n}× zamiast ${times}× (szablon się zmienił, popraw mutację)`;
+        const got = await scenario(TEMPLATE.split(from).join(to));
+        if (got === null) return `mutacja „${desc}" nie zaczerwieniła scenariusza`;
+      }
+      return null;
+    },
+  },
 ];
 
 // FNV-1a jak `delegationHash` w szablonie: wybiera p tak, żeby warstwa `infrastructure` z ARGS dostała ustalony wynik losowania
@@ -487,6 +542,66 @@ function pFor(outcome) {
   const x = h / 4294967296;
   return outcome === 'skip' ? x / 2 : (1 + x) / 2;
 }
+
+// ── ORC-180: scenariusze `dep:validate` jako funkcje szablonu → null (OK) albo opis błędu; ten sam kod służy mutacjom ─────────
+const DEP_ARGS = { layers: [{ ...ARGS.layers[0], checks: ['typecheck', 'dep:validate'] }], checks: { byLayer: {}, finalGate: ['typecheck', 'dep:validate'] } };
+const GREEN = { typecheck: 'pass', tests: 'pass', lint: 'pass' };
+const DEP_REPORT = 'error no-domain-to-infra: src/infrastructure/a.ts → src/api/b.ts';
+const DEP_RED = { ...GREEN, depValidate: 'fail', depValidateReport: DEP_REPORT };
+const DEP_GREEN = { ...GREEN, depValidate: 'pass' };
+
+// czerwone dep:validate w 1. próbie cofa warstwę do implementera z dosłownym raportem; 2. próba zielona kończy GO
+async function depRedLayerScenario(template) {
+  const r = await runFlow(DEP_ARGS, { round1: 'GO', template, layerProbes: [DEP_RED, DEP_GREEN], finalProbes: [DEP_GREEN] });
+  const impl = r.calls.filter((x) => x.label.startsWith('infrastructure-impl'));
+  if (impl.length !== 2) return `czerwone dep:validate nie cofnęło warstwy do implementera (wywołań implementera: ${impl.length}, oczekiwano 2)`;
+  if (!impl[1].prompt.includes(DEP_REPORT) || !/GRANICE WARSTW/.test(impl[1].prompt)) return 'poprawka implementera bez dosłownego raportu dep:validate';
+  const probe1 = r.calls.find((x) => x.label === 'infrastructure-checks-1');
+  const props = (probe1 && probe1.schema && probe1.schema.properties) || {};
+  if (!('depValidate' in props) || !('depValidateReport' in props)) return 'schemat sondy bez pól depValidate / depValidateReport';
+  if (!/pole `depValidate`/.test(probe1.prompt)) return 'prompt sondy nie wskazuje pola depValidate po nazwie skryptu';
+  const ver = r.calls.find((x) => x.label.startsWith('infrastructure-verify'));
+  if (!ver || !/checks\.depValidate: pass/.test(ver.prompt)) return 'weryfikator warstwy nie dostał faktu checks.depValidate';
+  const gate = r.calls.find((x) => x.label === 'final-gate');
+  if (!gate || !/checks\.depValidate: pass/.test(gate.prompt)) return 'bramka końcowa nie dostała faktu checks.depValidate';
+  const lay = r.report.layers.find((l) => l.id === 'infrastructure') || {};
+  return lay.status === 'GO' ? null : `warstwa po poprawce: ${lay.status}`;
+}
+
+// `skipped` i brak pola przy zadeklarowanej kontroli: warstwa idzie dalej, ale ostrzeżenie jest w raporcie (warstwy i bramki)
+async function depSkippedScenario(template) {
+  for (const [dep, want] of [['skipped', /kontrola dep:validate zwróciła skipped \(brak skryptu w package\.json\)/], [undefined, /kontrola dep:validate nie zwróciła pola/]]) {
+    const r = await runFlow(DEP_ARGS, { round1: 'GO', template, layerProbes: [{ ...GREEN, ...(dep ? { depValidate: dep } : {}) }] });
+    const w = (r.report.warnings || []).join('\n');
+    if (!want.test(w)) return `dep:validate=${dep}: brak ostrzeżenia warstwy w raporcie: ${w.slice(0, 200)}`;
+    if (!/sonda bramki końcowej: depValidate = skipped/.test(w)) return `dep:validate=${dep}: brak ostrzeżenia ORC-116 o ślepej sondzie bramki`;
+    const lay = r.report.layers.find((l) => l.id === 'infrastructure') || {};
+    if (lay.status !== 'GO') return `dep:validate=${dep}: skipped nie może zatrzymać warstwy (${lay.status})`;
+  }
+  return null;
+}
+
+// czerwone dep:validate w sondzie bramki końcowej = NO_GO z naruszeniami także przy GO modelu; po poprawce runda 2 kończy GO
+async function depRedFinalScenario(template) {
+  const r = await runFlow(DEP_ARGS, { round1: 'GO', template, layerProbes: [DEP_GREEN], finalProbes: [DEP_RED, DEP_GREEN] });
+  if (!(r.report.finalGateOverrides || []).includes('depValidate@1')) return `bramka nie zapisała nadpisania werdyktu: finalGateOverrides=${JSON.stringify(r.report.finalGateOverrides)}`;
+  if (!r.calls.some((x) => x.label === 'final-gate-r2')) return 'czerwone dep:validate w bramce nie uruchomiło rundy naprawczej (brak final-gate-r2)';
+  const g1 = r.calls.find((x) => x.label === 'final-gate');
+  if (!g1 || !/checks\.depValidate: fail/.test(g1.prompt)) return 'bramka rundy 1 nie dostała faktu checks.depValidate: fail';
+  return r.report.finalGate && r.report.finalGate.verdict === 'GO' ? null : `werdykt po rundzie 2: ${JSON.stringify(r.report.finalGate)}`;
+}
+
+// [opis, fragment szablonu, zamiennik, ile razy występuje, scenariusz, który musi się zaczerwienić]
+const DEP_MUTATIONS = [
+  ['probeIsRed ignoruje depValidate', "probe.projectLint === 'fail' || probe.depValidate === 'fail')\n}", "probe.projectLint === 'fail')\n}", 1, depRedLayerScenario],
+  ['pętla warstwy nie dokleja treści poprawki', "(probe.depValidate === 'fail' ? '\\n' + depValidateFixText(probe) : '')", "''", 1, depRedLayerScenario],
+  ['prompt sondy bez instrukcji pola', 'depValidateInstruction + shadowInstruction +', 'shadowInstruction +', 1, depRedLayerScenario],
+  ['schemat sondy bez pola depValidate', "depValidate: { type: 'string', enum: ['pass', 'fail', 'skipped'] },", '', 1, depRedLayerScenario],
+  ['brak faktu checks.depValidate dla weryfikatora i bramki', "(probe.depValidate != null ? '\\n  checks.depValidate: ' + probe.depValidate : '')", "''", 2, depRedLayerScenario],
+  ['brak ostrzeżenia o skipped i braku pola', "isDepValidateCheck) && (probe.depValidate === 'skipped' || probe.depValidate == null)", 'isDepValidateCheck) && false', 1, depSkippedScenario],
+  ['brak ślepoty sondy bramki (ORC-116)', 'depValidate: /^\\s*dep:validate\\s*$/ }', 'depValidate: /^$/ }', 1, depSkippedScenario],
+  ['bramka nie nadpisuje GO czerwonym depValidate', "noteGateOverride(report, 'depValidate', round)", 'void 0', 1, depRedFinalScenario],
+];
 
 (async () => {
   let failed = 0;

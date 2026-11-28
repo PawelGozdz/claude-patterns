@@ -591,6 +591,20 @@ const tests = [
     },
   },
   {
+    // ORC-180: czerwone `dep:validate` zapisuje się pod własną nazwą, a nie jako `lint`/`typecheck` albo cisza
+    name: 'probe-checks-carry-dep-validate-through-the-whitelist-and-the-schema',
+    run(t, L, R) {
+      const norm = R.normalizeProbeChecks({ typecheck: 'pass', tests: 'pass', depValidate: 'fail', depValidateReport: 'error x: a → b' });
+      if (JSON.stringify(norm) !== JSON.stringify({ typecheck: 'pass', tests: 'pass', depValidate: 'fail' })) return 'normalizeProbeChecks gubi depValidate albo przepuszcza raport: ' + JSON.stringify(norm);
+      if (R.normalizeProbeChecks({ depValidate: 'green' }) !== null) return 'wartość spoza pass|fail|skipped przeszła przez normalizeProbeChecks';
+      const mk = (checks) => t.buildEvent({ kind: 'step.end', process: 'orchestrate', project: 'demo', runId: 'wf_dv', outcome: 'ok', step: { id: 'domain:u:probe#1', role: 'probe', checks } });
+      const ok = t.validateEvent(mk({ typecheck: 'pass', tests: 'pass', depValidate: 'fail' }));
+      if (ok.length) return 'checks.depValidate odrzucone przez schemat: ' + ok.join('; ');
+      if (!t.validateEvent(mk({ depValidate: 'green' })).length) return 'schemat przyjął depValidate spoza pass|fail|skipped';
+      return null;
+    },
+  },
+  {
     name: 'probe-checks-only-in-probe-steps-and-pair-with-verifier-by-unit-and-attempt',
     run(t, L) {
       // TASK-OBS-018: wynik sondy w zdarzeniu (inaczej `ok` jest nieodróżnialne od zielonego) i parowanie z werdyktem.

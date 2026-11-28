@@ -249,6 +249,7 @@ Zmiana addytywna schematu v1 (`v` zostaje 1), tylko w bloku `step`:
   tylko gdy werdykt niósł `ruleHits`) — wyłącznie rola `verifier`. Brak pola znaczy „delegowanie wyłączone dla tej warstwy". `lintMisses` liczy
   kod z `ruleId` ustaleń, nie deklaracja modelu. To konfiguracja projektu i liczba, nie treść ustaleń.
 - `checks.projectLint` (`pass|fail|skipped`) w kroku `probe`.
+- `checks.depValidate` (`pass|fail|skipped`) w kroku `probe`: kontrola `dep:validate` (dependency-cruiser, blok `dep-cruiser`), 2026-11-29, ORC-180. Addytywne, `v` zostaje 1.
 - `ruleHits[].ruleId` z kartą ma postać `<karta>:<id>` (np. `command-handler:ch5`); `#` z promptu zamienia `normalizeRuleId`, bo `#` nie przechodzi
   `SAFE_KEY`. Stary, goły format (`n1`) nadal przechodzi i jest liczony osobno.
 - Rollup (bloki leniwe): `roles.verifier.delegation.<tryb>` = `{n, noGo, lintMisses, costUsd}` i `rules.<agent>.qualified` (ile ustaleń niesie kartę).
