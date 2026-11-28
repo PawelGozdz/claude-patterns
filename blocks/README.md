@@ -212,6 +212,11 @@ wzorcach — uniwersalne dopiero po drugim realnym użyciu.
 - Brak `.claude/config/runtime.yml` = silniki odmawiają startu.
 - Projekt bez żadnego bloku z `orchestrate.layers` dostaje jedną generyczną warstwę
   implement→verify.
+- `project.verifier_scope: full | completeness` w `project.yml` (ORC-181) nie jest blokiem ani `block_params`,
+  tylko kluczem projektu jak `knowledge_collection`: materializator przenosi go do klucza najwyższego poziomu
+  `runtime.yml`. `completeness` = weryfikator warstwy sprawdza wyłącznie kompletność zadania i nie dostaje kart
+  reguł (kod sprawdzają sondy i bramka końcowa, która zostaje bez zmian). Brak klucza = `full`; inna wartość to
+  twardy błąd materializacji. Szczegóły i kryterium wycofania: `docs/tasks/TASK-ORC-VERIFIER-COMPLETENESS-001.md`.
 
 ## Konwencje zapisu
 

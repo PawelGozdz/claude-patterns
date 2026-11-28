@@ -59,6 +59,9 @@ Powody werdyktów (ORC-167; tylko identyfikatory i krótkie kody, stare rekordy 
 - `run.start.run.flags.verifySample` (opcja próbkowania weryfikatora włączona, wartość = udział warstw weryfikowanych; brak pola =
   wyłączona) i `run.start.run.verifySkipped` (id warstw, w których weryfikatora pominęło próbkowanie; pole obecne, nawet puste,
   tylko przy włączonej opcji, ORC-179). Warstwa zweryfikowana ma krok `verifier`, pominięta go nie ma.
+- `run.start.run.flags.verifierScope` (`completeness`, tylko w tym trybie, ORC-181): weryfikator warstwy sprawdza wyłącznie kompletność zadania,
+  bez kart reguł; brak pola = pełny zakres. Kohorta pilota to przebiegi z tą flagą. Ustalenia kompletności mają `ruleId` `completeness-*`, a ustalenie
+  kroku weryfikatora z innym `ruleId` w tej kohorcie (albo `rules_checked` różne od 6) to przeciek oceny kodu do weryfikatora.
 - `run.endedAt` (`final-gate` | `layer` | `complete` | `no-result`), `run.haltLayer`, `run.haltCause` — wyjaśniają
   `finalVerdict: null`: przebieg zatrzymał się na warstwie, zanim bramka końcowa mogła się odbyć.
 - Przebieg wznowiony pod tym samym `runId` rośnie po zebraniu; kolektor dopisuje wtedy nowszy rekord `run`
