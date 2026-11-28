@@ -483,6 +483,9 @@ Is query slow (>100ms)?
 ### Implementation Notes
 [Key points for implementers]
 
+### Independent Proof
+[What outside this agent and the model will show the recommendation holds: a benchmark or load-test command with the expected result, a metric, a test, a reviewer. If none exists yet, write `none yet` and name the cheapest check that would create one]
+
 ### Next Steps
 1. [Action for orchestrator]
 2. [Action for implementers]
@@ -556,6 +559,7 @@ Step 4: Report and delegate — specific fixes for the implementation layer
 | Implementation success | Recommendations executed without major revisions |
 | Stack fit | No recommendation requires a technology the project does not run, without an explicit justification |
 | Honesty | Unknowns are listed, not filled with assumptions |
+| Independent proof | Each recommendation names a check that does not depend on this agent's own judgement, or says `none yet` |
 
 ---
 
@@ -594,3 +598,5 @@ go, nie dodawaj drugiego. Wpis, który po miesiącu jest już w repo, usuń.
 - 2026-10-17 — TASK-PANEL-NODE-ADVISOR-001: the agent no longer carries one project's stack (NestJS, BullMQ, Redis, PostGIS, `@vytches/ddd`, "Polish market", fixed criterion weights). Added Step 0 (establish context from runtime.yml/CLAUDE.md/ADRs) and an opening `## Założenia` block in the report; technology choice starts from what the stack already runs; weights come from the project or the ranking is qualitative; business validation runs only when the project has a business context; framework conventions come from the injected `{PATTERNS}` list that the project's blocks assemble. Report format otherwise unchanged. Memory discipline moved out of the ADR template, where it had been nested by mistake.
 - 2026-09-08 — removed `mcp__zen__chat`, `mcp__zen__thinkdeep`, `mcp__zen__analyze` from `tools` (K56, TASK-KAIZEN-002): no satellite project has a `zen` MCP server in `.mcp.json`, so every such call failed; do the analysis directly with the remaining tools
 - 2026-10-28 — `description` skrócone do kilku zdań (koszt kontekstu stałego: opis siedzi w katalogu agentów w każdej sesji) (TASK-GSTACK-ADOPT-001)
+- 2026-11-24 — sekcja `### Independent Proof` w raporcie i wiersz w Success Criteria (pilot: dowód niezależny od autora przy rekomendacjach)
+- 2026-11-28 — zmiana z 2026-11-24 zacommitowana bez zmian treści (pilot: dowód niezależny od autora)

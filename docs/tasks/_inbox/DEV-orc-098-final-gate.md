@@ -13,12 +13,13 @@ sources:
   - orchestrate
 rule_ref: ORC-098
 first_seen: 2026-10-10
-last_seen: 2026-11-06
-occurrences: 3
+last_seen: 2026-11-28
+occurrences: 4
 projects:
   - marketing-hub
   - grant-flow
   - vytches-ddd
+  - juz-ide-api-8
 reopened_at: 2026-11-06
 reopened_from_status: promoted
 ---
@@ -27,6 +28,7 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-11-28 juz-ide-api-8 (TS-SEC-SESSION-LOGOUT-AUDIT-001) run `wf_85d008f4-982` warstwa `final-gate` — Prompt bramki końcowej dostał checks.typecheck: fail bez listy błędów tsc (tsErrors); weryfikator znalazł jedyny błąd w /tmp/check-final-1.log, a /tmp jest wspólny między worktree, więc atrybucja zależy od mtime. Prompt bramki powinien zawierać probe.tsErrors.
 - 2026-11-06 vytches-ddd (VF-043-eslint-plugin-ddd-agent-feedback-lane) run `wf_bc1f5799-b1e` warstwa `final-gate` — final gate NO_GO machine: probe blind (tests/lint/typecheck skipped; .claude/test-guard.json missing so scoped-tests skipped 26 files; .eslintrc.json rejected by ESLint 9) so unverified_scope could not be lowered to GO-with-gaps
 - 2026-10-12 grant-flow (TS-UI-006) run `wf_f4a4221d-7a0` warstwa `final-gate` — Bramka końcowa NO_GO machine z samego unverified_scope (checks.tests=fail z flaky testu DoS security-vulnerability-tests.spec.ts, zero własnych naruszeń); finalGapsAcceptable nie przepuścił, bo sonda testów czerwona — ten sam brak co testsRerunPassed/testFailPaths
 - 2026-10-10 marketing-hub (TS-MH-007) run `wf_95e444a9-329` warstwa `final-gate` — Bramka końcowa NO_GO cause=machine: sonda czerwona, ręczne powtórki zielone; sonda ślepa na --prefix apps/api/tools (pretest przebudowuje contracts równolegle)

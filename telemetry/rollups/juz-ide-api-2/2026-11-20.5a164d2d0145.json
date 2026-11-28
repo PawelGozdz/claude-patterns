@@ -11,9 +11,14 @@
       "cause": "config",
       "n": 1,
       "trigger": "setup_drift"
+    },
+    "DEV-orc-153": {
+      "cause": "infra",
+      "n": 1,
+      "trigger": "agent_note"
     }
   },
-  "events": 12,
+  "events": 13,
   "host": "5a164d2d0145",
   "processes": {
     "audit": {

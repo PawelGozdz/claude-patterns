@@ -94,4 +94,6 @@ export const {
   DIFF_PROBE_SCHEMA,
   IMPL_SCHEMA,
   VERDICT_SCHEMA,
+  leanCards,
+  leanCardText,
 } = core;

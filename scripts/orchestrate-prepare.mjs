@@ -70,6 +70,7 @@ import { loadResolveConfig } from './lib/resolve-config.mjs';
 import { checkLoop } from './lib/orchestrate-loop-guard.mjs';
 import { minifyScript, APPROVAL_LIMIT, APPROVAL_MARGIN, APPROVAL_LINE_LIMIT } from './lib/script-minify.mjs';
 import { applyOffload, OFFLOAD_STEPS } from './lib/script-offload.mjs';
+import { leanCardText } from './workflow/orchestrate-core.mjs';
 import { jsLiteral, longestLine } from './lib/script-literal.mjs';
 import { scopeCardsToLayers } from './lib/card-scope.mjs';
 import { loadExperiments } from './lib/experiments.mjs';
@@ -121,7 +122,21 @@ function delegationConfig(runtime, patterns, warnings) {
   }
   if (!rules.length) return null;
   const h = v && typeof v.holdout === 'number' && v.holdout >= 0 && v.holdout <= 0.5 ? v.holdout : 0.2;
-  return { rules, holdout: h };
+  // TASK-ORC-LINT-DELEGATION-002 (F1): karty, w których WSZYSTKIE reguły sprawdził lint, wypadają z promptu w trybie `on`. W trybie
+  // pliku skrypt nie ma treści kart, więc tę decyzję niesie args (`leanDrop`), a okrojoną treść osobny plik `...:lean` (script-offload).
+  const byCard = new Map();
+  for (const r of rules) {
+    const k = r.indexOf('#');
+    byCard.set(r.slice(0, k), [...(byCard.get(r.slice(0, k)) ?? []), r.slice(k + 1)]);
+  }
+  const leanDrop = [];
+  for (const [name, ids] of byCard) {
+    const text = cardText.get(name);
+    if (typeof text !== 'string') continue;
+    const lean = leanCardText(text, ids);
+    if (lean.cut > 0 && lean.kept === 0) leanDrop.push(name);
+  }
+  return { rules, holdout: h, ...(leanDrop.length ? { leanDrop } : {}) };
 }
 
 function die(code, msg) {

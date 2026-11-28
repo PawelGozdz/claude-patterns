@@ -964,6 +964,17 @@ not that nobody looked.
   `domain/repositories/`, joins the ambient `@Transactional` via `TransactionHost.tx`, throws on
   failure, no logger, `// RP2-EXCEPTION:` annotation above the class.
 
+- `ImmuneSignalsErasureKyselyRepository` (RP2, juz-ide `reputation` context,
+  TS-REP-IMMUNE-CONSOLIDATION-001, D5/D7) — bulk GDPR Art.17 deletion of a deleted account's
+  immune-signals data: `trust_signals`, `risk_flags`, `trust_signals_aggregate_versions` (no FK to
+  users) and the `UserSignalProfile` rows of `domain_events`, in one transaction. No aggregate is
+  loaded or saved and no domain event is emitted, so `BaseKyselyRepository` dispatch/locking does
+  not apply (the port is deliberately NOT part of `IUserSignalProfileCommandRepository`, which
+  extends it). Sibling of `BehaviorSignalSubjectErasureKyselyRepository`. Checked before accepting:
+  port `IImmuneSignalsErasureRepository` in `domain/repositories/`, joins the ambient
+  `@Transactional` via `TransactionHost.tx`, idempotent (DELETEs only, returns counts), no logger,
+  `// RP2-EXCEPTION:` annotation above the class.
+
 - `BlockCleanupKyselyRepository` (RP2, juz-ide `community-communication` context,
   TS-SEC-BLOCK-CACHE-001) — bulk deletion of `user_blocks` rows after account anonymization
   (GDPR Art.17 / Art.5(1)(e)), in both directions (`blocker_id` or `blocked_id`): no aggregate is

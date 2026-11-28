@@ -134,7 +134,8 @@ export function collectRun({ wfPath, wf: wfParsed, runDir, fallbackAgentsDir, pr
     const verdictFields = stepVerdictFields(verdictObj);
     if (outcome === 'NO_GO' && reason === null && !verdictFields.ruleIds) reason = verdictFields.violationCount ? 'violations-without-rule-id' : 'no-findings';
 
-    const dq = typeof a.label === 'string' && a.label.endsWith('-verify') ? delegationQueue.get(a.label) : null;
+    // E2b: wpisy bramki mają etykiety jej wywołań (`final-gate`, `-r2`, `-retry`, `-restale`); sondy `final-checks` ich nie dostają.
+    const dq = typeof a.label === 'string' && (a.label.endsWith('-verify') || a.label.startsWith('final-gate')) ? delegationQueue.get(a.label) : null;
     const delegationFields = dq && dq.length ? stepDelegationFields(dq.shift(), ruleHits) : {};
 
     const partial = !a.cached && !usage;

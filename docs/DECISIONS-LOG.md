@@ -15,6 +15,18 @@
 
 ---
 
+## 2026-11-27 — Okrojone karty w trybie `on` i delegowanie w bramce końcowej (TASK-ORC-LINT-DELEGATION-002, ORC-175)
+
+**Zmiana:** w trybie `on` weryfikator warstwy i bramka końcowa dostają karty bez treści reguł sprawdzonych przez lint (skrót ok. 80 znaków
+z `[lint]`, karta w całości delegowana wypada); bramka ma własny tryb `on|holdout|fallback`, wpis w `report.delegation` i pola telemetrii w roli `gate`.
+**Dlaczego:** sama lista „nie powtarzaj" nie skracała promptu, a bramka to ok. 59% kosztu weryfikacji. Lint zastąpi tylko część reguł (z 47 NO_GO
+tylko 2 były wyłącznie mechaniczne), więc zysk to krótszy prompt, nie rezygnacja z agenta.
+**Decyzje właściciela:** skrót zamiast całkowitego wycięcia (weryfikator może zgłosić jawne złamanie); holdout 30% jednym parametrem dla warstwy
+i bramki; próg przecieku najwyżej 1 `lint_miss` na 30 bramek w trybie `on`; E2b od razu, bez czekania na 30 kroków E2a (zmienia decyzję z ORC-174).
+**Odrzucone:** całkowite wycięcie reguły (przeciek widać wtedy tylko w holdoucie); osobny parametr holdoutu bramki (dublowałby konfigurację);
+jeden plik kart w trybie pliku (tryb `on` zapada w czasie przebiegu, prepare go nie zna, stąd dwa pliki).
+**Status:** zaimplementowane, niezacommitowane; pilot juz-ide-api-5 (13 reguł, holdout 30%), reszta instancji po pomiarze.
+
 ## 2026-11-20 — Delegowanie reguł z weryfikatora warstwy do lintu projektu (TASK-ORC-LINT-DELEGATION-001, ORC-174)
 
 **Zmiana:** wbudowana kontrola `lint-ratchet` w `checks:`, blok `lint-delegation` z listą reguł sprawdzonych kodem, ID reguł z kartą

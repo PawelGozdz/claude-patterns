@@ -256,6 +256,17 @@ Zmiana addytywna schematu v1 (`v` zostaje 1), tylko w bloku `step`:
 - Źródło po stronie silnika: `report.delegation` (wpis tuż przed każdym wywołaniem weryfikatora warstwy, tryb `off` nie zostawia śladu); kolektor
   łączy wpisy z krokami po etykiecie i kolejności wywołań.
 
+### Aneks: delegowanie reguł do lintu w bramce końcowej (TASK-ORC-LINT-DELEGATION-002, 2026-11-27)
+
+Bez zmiany schematu poza jedną regułą `if/then` (addytywnie, `v` zostaje 1):
+
+- `delegation`, `delegatedRules` i `lintMisses` mogą występować także w kroku roli `gate` (wywołania bramki: `final-gate`, `-r2`, `-retry`,
+  `-restale`); sondy `final-checks` ich nie niosą. Znaczenie pól jak w roli `verifier`.
+- Rollup bez zmian w kodzie: blok `delegation` jest już per rola, więc dane bramki leżą w `roles.gate.delegation.<tryb>`. Eksport przez tę samą
+  białą listę (`DELEGATION_FIELDS`).
+- Źródło po stronie silnika: `report.delegation` dostaje wpis tuż przed każdym wywołaniem bramki z etykietą tego wywołania; kolektor łączy go z
+  krokiem po etykiecie i kolejności wywołań.
+
 ## Kolejność wdrożenia
 
 1. **(2026-10-10)** Schemat v1, `scripts/lib/telemetry-events.mjs`, `scripts/telemetry-emit.mjs`,

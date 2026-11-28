@@ -16,11 +16,12 @@ sources:
   - orchestrate
 rule_ref: ORC-116
 first_seen: 2026-10-21
-last_seen: 2026-11-11
-occurrences: 2
+last_seen: 2026-11-21
+occurrences: 3
 projects:
   - juz-ide-blog
   - my-intelligence
+  - juz-ide-api-5
 reopened_at: 2026-11-11
 reopened_from_status: promoted
 ---
@@ -29,5 +30,6 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-11-21 juz-ide-api-5 (TS-TOOLING-LINT-ZERO-ORG-PAY-CATALOG-001) run `wf_b3acb40c-78b` warstwa `final-gate` — Sonda bramki końcowej zwróciła lint=skipped mimo zadeklarowanych checks.finalGate; kryterium zadania zero trafień (lint-files.mjs) nie ma mechanicznej bramki w sondzie, 9 trafień wyszło dopiero z ręcznego polecenia bramki.
 - 2026-11-11 my-intelligence (TS-072) run `wf_59a7e6b4-a3d` warstwa `final-gate` — Sonda bramki końcowej zwróciła tests/typecheck/conformance jako skipped, choć jej tail pokazywał EXIT:0 dla sześciu komend (pytest -k vuln, migrate --dry-run, flake8, py_compile); NO_GO machine z samego unverified_scope. Obejście: --overrides checks.finalGate zawężone do pytest + flake8, nowy przebieg.
 - 2026-10-21 juz-ide-blog (BLOG-HOWTO-001) run `wf_fa3ceca1-1b7` warstwa `final-gate` — Bramka koncowa NO_GO cause=machine wylacznie z unverified_scope (zero wlasnych naruszen); sonda checks.finalGate=build zwrocila skipped, a reczny npm run build konczy sie EXIT:0. Wczesniejsza bramka (wf_cac36de4-1c6) dala typecheck:fail mimo ze astro check=0 bledow, a realna przyczyna to astro build (glob public/* parsowal public/_headers jako JS)

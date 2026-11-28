@@ -38,8 +38,8 @@ sources:
   - analyze
 rule_ref: ANZ-PATTERN-MISMATCH
 first_seen: 2026-10-10
-last_seen: 2026-11-15
-occurrences: 28
+last_seen: 2026-11-27
+occurrences: 30
 projects:
   - aegis-flow
   - ai-os-bot
@@ -63,6 +63,8 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-11-27 juz-ide-api-8 (TS-SEC-SESSION-LOGOUT-AUDIT-001) — Karta audit-handler-pattern: AH1/AH2/AH3 każą dziedziczyć po BaseAuditHandler, a N6 każe audyt krytyczny puszczać przez outbox; brak osobnej reguły dla cienkiego handlera + outbox, który jest precedensem w docs/security/rules/audit.md (blokady, sprawy ze zgłoszeń, flagi ryzyka). Weryfikator warstwy application da fałszywe VETO na AH1.
+- 2026-11-25 juz-ide-api-3 (TS-LS-COMMENTS-GATE-001) — Brak kart dla: ACL w query handlerze i zbiorczy licznik cross-context (QH4 dopuszcza tylko IQueryRepository), DTO odpowiedzi zapytań (dto-mapper DM1-DM5 obejmuje tylko odpowiedzi komend), klucz ACL per-capability (ACL6). Regex slotu tech-analysis-specialist nie zna słów licznik i count (ryzyko N+1 przy liczniku listy).
 - 2026-11-15 juz-ide-api-3 (TS-ARCH-RP12-SHARED-JOBS-001) — Karta repository.md (N7/RP12) nie mowi, ze przeniesienie adaptera wlasnej tabeli do infrastructure/**/repositories|persistence jest legalnym wyjsciem z N7, ani ze wylaczenie pojedynczych plikow infrastruktury bazy (reguła zakresu w lint) jest dozwolone; to rozstrzyga tylko lint (eslint.ddd.config.mjs ignores). Repozytoria nieagregatowe (feedback, media, audit) tez nie sa opisane jako zwolnione z eventMap i mappera agregatu. Zrodlo: analiza TS-ARCH-RP12-SHARED-JOBS-001, decyzje D1, D5-D8.
 - 2026-11-15 juz-ide-api-3 (TS-ARCH-RP12-SHARED-JOBS-001) — Karta rules/nestjs-ddd/repository.md i wzorzec repository-pattern.md twierdza, ze poza transakcja getDb() spada na zwykle Kysely (autocommit); kod BaseKyselyRepository.getDb() (juz-ide-api src/shared/infrastructure/repositories/base-kysely.repository.ts:162-172) rzuca Error, a runInJobContext nie otwiera transakcji. Analiza TS-ARCH-RP12-SHARED-JOBS-001 musiala odrzucic wariant metody w porcie komend z tego powodu.
 - 2026-11-14 juz-ide-api-2 (TS-TOOLING-AUTH-DOMAIN-PURITY-001) — Karty domain-service i application-handlers milcza o miejscu portu usługi infrastrukturalnej wołanej tylko z application (hashowanie: port w domain/services; nowe porty zapisu prób, OAuth i secure-token: application/ports); w repo wzorzec rozbieżny (BetaSeedCodeHashing w domain, sms-otp-delivery w application/ports)

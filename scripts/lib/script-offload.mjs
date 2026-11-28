@@ -13,7 +13,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cardsFor, cardsForVerifier, baseId } from '../workflow/orchestrate-core.mjs';
+import { cardsFor, cardsForVerifier, baseId, leanCards } from '../workflow/orchestrate-core.mjs';
 
 export const OFFLOAD_STEPS = ['patterns', 'canon-refs'];
 
@@ -39,6 +39,18 @@ export function offloadPatterns(out, dir) {
     write(`verify-${key}`, cardsForVerifier(out, key), `verify:${key}`);
   }
   write('__all', out.patterns ?? []);
+  // TASK-ORC-LINT-DELEGATION-002 (D5): tryb `on` zapada w czasie przebiegu, więc obok pełnego pliku powstaje okrojony (`...:lean`:
+  // reguły delegowane do lintu jako skróty, karty w całości delegowane pominięte). Skrypt wybiera plik po trybie delegacji kroku.
+  // Bez zmian względem pełnego (nic do wycięcia) albo bez kart po filtrze plik nie powstaje; skrypt radzi sobie z oboma przypadkami.
+  const rules = out.delegation?.rules ?? [];
+  if (rules.length) {
+    const writeLean = (name, cards, mapKey) => {
+      const lean = leanCards(out, cards, rules);
+      if (lean.changed) write(`${name}.lean`, lean.cards, mapKey);
+    };
+    for (const key of keys) writeLean(`verify-${key}`, cardsForVerifier(out, key), `verify:${key}:lean`);
+    writeLean('__all', out.patterns ?? [], '__all:lean');
+  }
   return {
     ...out,
     cardBundles: bundles,

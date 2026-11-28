@@ -55,6 +55,230 @@ const ARGS = {
 
 const L = Object.fromEntries(ARGS.layers.map((l) => [l.id, l]));
 
+// ── TASK-ORC-LINT-DELEGATION-002: karty okrojone w trybie `on` (F1) i delegowanie w bramce końcowej (E2b) ───────────
+const LEAN_CARD = [
+  '# Karta próbna', '', '**Tags**: "x"', '', '## MUST',
+  '- **A1** — extends `Base<string>` — zawsze, bez wyjątków i bez tłumaczenia dlaczego, bo ta reguła jest bardzo długa i ma ciąg dalszy.',
+  '  Ciąg dalszy reguły A1 w drugiej linii.',
+  '  ```ts', '  class Przyklad {}', '', '  const druga = 1;', '  ```',
+  '- **A2** — krótka reguła zostaje.',
+  '', '## MUST NOT',
+  '- **N1** — ❌ `throw` w agregacie.', '',
+  '| Symptom | Reguła |', '|---|---|',
+  '| throw w ciele | N1 |', '| async w metodzie | A2 |', '| i jedno, i drugie | N1, A1 |', '',
+].join('\n');
+const LEAN_PATTERNS = [
+  { path: 'domain/probe-pattern.md', card: true, source: 'domain/probe-pattern_summary.md', content: LEAN_CARD, origin: 'always', matchedKeywords: [] },
+  { path: 'cross-layer/only-lint-pattern.md', card: true, source: 'cross-layer/only-lint-pattern_summary.md', content: '# Karta w całości do lintu\n\n## MUST\n- **X1** — pierwsza.\n- **X2** — druga.\n', origin: 'always', matchedKeywords: [] },
+  { path: 'application/untouched-pattern.md', card: true, source: 'application/untouched-pattern_summary.md', content: '# Bez delegacji\n\n- **U1** — zostaje.\n', origin: 'always', matchedKeywords: [] },
+];
+const LEAN_RULES = ['probe-pattern_summary#A1', 'probe-pattern_summary#N1', 'only-lint-pattern_summary#X1', 'only-lint-pattern_summary#X2'];
+const lintProbe = { typecheck: 'pass', tests: 'pass', projectLint: 'pass' };
+
+function leanCases(c) {
+  const leanArgs = (extra) => ({ ...ARGS, baseSha: 'abc123', patterns: LEAN_PATTERNS, delegation: { rules: LEAN_RULES, holdout: 0 }, ...extra });
+  const gate = (a, delegation) => c.buildFinalGatePrompt(a, ['typecheck', 'lint-ratchet'], ['src/a.ts'], 'tree', [], lintProbe, [], delegation);
+  return [
+    {
+      name: 'lean-card-text-replaces-only-the-delegated-rules-with-one-line-and-keeps-the-rest-byte-for-byte',
+      run() {
+        const r = c.leanCardText(LEAN_CARD, ['A1', 'N1']);
+        if (r.kept !== 1) return 'kept=' + r.kept + ' (zostaje jedna reguła: A2)';
+        if (/Ciąg dalszy|class Przyklad|const druga/.test(r.text)) return 'ciąg dalszy albo blok kodu skróconej reguły został w karcie';
+        const a1 = r.text.split('\n').filter((l) => l.startsWith('- **A1**'));
+        if (a1.length !== 1 || !/\[lint\]$/.test(a1[0])) return 'skrót A1: ' + JSON.stringify(a1);
+        if (a1[0].length > 120) return 'skrót za długi: ' + a1[0].length;
+        if ((a1[0].match(/`/g) || []).length % 2) return 'skrót z niedomkniętym backtickiem: ' + a1[0];
+        if (!r.text.includes('- **A2** — krótka reguła zostaje.')) return 'reguła spoza listy zmieniona';
+        if (/throw w ciele|i jedno, i drugie/.test(r.text)) return 'wiersze tabeli z samymi regułami delegowanymi zostały';
+        if (!/async w metodzie \| A2/.test(r.text)) return 'wiersz tabeli z regułą niedelegowaną zniknął';
+        return null;
+      },
+    },
+    {
+      name: 'lean-card-text-without-matching-ids-returns-the-content-untouched',
+      run() {
+        const r = c.leanCardText(LEAN_CARD, ['ZZ9']);
+        if (r.text !== LEAN_CARD || r.cut !== 0) return 'nieistniejące ID zmieniło kartę';
+        if (c.leanCardText(LEAN_CARD, []).text !== LEAN_CARD) return 'pusta lista zmieniła kartę';
+        if (c.leanCardText(null, ['A1']).text !== null) return 'brak treści nie przeszedł bez zmian';
+        return null;
+      },
+    },
+    {
+      name: 'lean-card-text-drops-a-table-whose-every-body-row-was-delegated-together-with-its-header',
+      run() {
+        const t = '## Tabela\n\n| Symptom | Reguła |\n|---|---|\n| a | N1 |\n| b | N2 |\n\nkoniec\n';
+        const r = c.leanCardText(t, ['N1', 'N2']);
+        if (/Symptom|\|---\|/.test(r.text) || !/koniec/.test(r.text)) return 'tabela bez wierszy zostawiła nagłówek: ' + JSON.stringify(r.text);
+        const half = c.leanCardText(t, ['N1']);
+        if (!/Symptom/.test(half.text) || /\| a \| N1 \|/.test(half.text) || !/\| b \| N2 \|/.test(half.text)) return 'tabela częściowo delegowana: ' + JSON.stringify(half.text);
+        return null;
+      },
+    },
+    {
+      name: 'lean-cards-drop-a-card-with-no-rule-left-to-judge-and-leave-other-cards-the-same-objects',
+      run() {
+        const a = leanArgs();
+        const lc = c.leanCards(a, LEAN_PATTERNS, LEAN_RULES);
+        const names = lc.cards.map((p) => p.path).join();
+        if (names !== 'domain/probe-pattern.md,application/untouched-pattern.md') return 'karty po filtrze: ' + names;
+        if (lc.cards[1] !== LEAN_PATTERNS[2]) return 'karta bez reguł delegowanych została przepisana';
+        if (!lc.changed) return 'changed=false mimo wycięcia';
+        return null;
+      },
+    },
+    {
+      name: 'lean-card-text-cuts-exactly-the-delegated-rule-on-every-real-card',
+      run() {
+        const root = path.join(REPO, 'patterns');
+        const files = [];
+        (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('_summary.md')) files.push(p); } })(root);
+        if (files.length < 50) return 'za mało kart do testu: ' + files.length;
+        let bullets = 0;
+        for (const f of files) {
+          const text = fs.readFileSync(f, 'utf8');
+          const lines = text.split('\n');
+          const starts = lines.map((l, i) => { const m = /^- \*\*([A-Za-z0-9][A-Za-z0-9._-]*)\*\*/.exec(l); return m ? [i, m[1]] : null; }).filter(Boolean);
+          for (const [i, id] of starts) {
+            bullets++;
+            const r = c.leanCardText(text, [id]);
+            if (!r.cut) return path.basename(f) + ': ID ' + id + ' nie został wycięty';
+            const out = r.text.split('\n');
+            if (out.filter((l) => l.startsWith('- **' + id + '**')).length !== 1 || !out.some((l) => l.startsWith('- **' + id + '**') && l.endsWith(' [lint]'))) return path.basename(f) + ': ' + id + ' bez jednej linii [lint]';
+            // inne reguły bez zmian: ich linie startowe i wcięty ciąg dalszy zostają w karcie dosłownie
+            for (const [k, other] of starts) {
+              if (other === id) continue;
+              let e = k + 1; while (e < lines.length && /^\s+\S/.test(lines[e])) e++;
+              if (!r.text.includes(lines.slice(k, e).join('\n'))) return path.basename(f) + ': reguła ' + other + ' zmieniona przy wycinaniu ' + id;
+            }
+          }
+          const all = c.leanCardText(text, starts.map(([, id]) => id));
+          if (starts.length && (all.kept !== 0 || all.cut < starts.length)) return path.basename(f) + ': delegowanie wszystkich reguł nie dało kept=0';
+        }
+        return bullets >= 900 ? null : 'za mało bulletów w kartach: ' + bullets;
+      },
+    },
+    {
+      name: 'verifier-prompt-on-shortens-the-cards-while-holdout-fallback-and-off-keep-them-byte-identical',
+      run() {
+        const layer = { id: 'application', dirs: ['src/application/'], checks: ['typecheck', 'lint-ratchet'] };
+        const a = leanArgs();
+        const full = c.buildVerifierPrompt({ ...a, delegation: undefined }, layer, lintProbe, ['src/application/a.ts'], 'verify');
+        const on = c.delegationFor(a, layer, lintProbe);
+        if (on.mode !== 'on') return 'tryb ' + on.mode;
+        const p = c.buildVerifierPrompt(a, layer, lintProbe, ['src/application/a.ts'], 'verify', undefined, undefined, undefined, on);
+        if (/Ciąg dalszy reguły A1|only-lint-pattern\.md/.test(p)) return 'tryb on zostawił pełny tekst delegowanej reguły albo kartę w całości do lintu';
+        if (!/\[lint\]/.test(p) || !/skrócone do jednej linii/.test(p)) return 'brak skrótów [lint] albo opisu w bloku delegacji';
+        if (!/- \*\*A2\*\* — krótka reguła zostaje\./.test(p) || !/U1\*\* — zostaje/.test(p)) return 'reguły spoza listy zniknęły';
+        if (p.length >= full.length + 700) return 'prompt on nie jest krótszy od pełnego (poza blokiem delegacji)';
+        for (const mode of ['holdout', 'fallback', 'off']) {
+          const d = { mode, rules: LEAN_RULES };
+          const q = c.buildVerifierPrompt(a, layer, lintProbe, ['src/application/a.ts'], 'verify', undefined, undefined, undefined, d);
+          if (q !== full) return 'tryb ' + mode + ' zmienił prompt względem pełnego';
+        }
+        return null;
+      },
+    },
+    {
+      name: 'offloaded-cards-use-the-lean-file-in-on-mode-and-fall-back-to-the-full-file-when-it-is-missing',
+      run() {
+        const slim = LEAN_PATTERNS.map(({ content: _c, ...rest }) => rest);
+        const a = leanArgs({ patterns: slim, delegation: { rules: LEAN_RULES, holdout: 0, leanDrop: ['only-lint-pattern_summary'] }, cardBundles: { __all: '/tmp/cards-__all.md', '__all:lean': '/tmp/cards-__all.lean.md' } });
+        const on = { mode: 'on', rules: LEAN_RULES };
+        const p = gate(a, on);
+        if (!p.includes('/tmp/cards-__all.lean.md') || p.includes('cards-__all.md\n')) return 'tryb on nie wskazuje pliku :lean';
+        if (/only-lint-pattern\.md/.test(p)) return 'karta w całości do lintu została na liście plików';
+        const noLean = gate({ ...a, cardBundles: { __all: '/tmp/cards-__all.md' } }, on);
+        if (!noLean.includes('/tmp/cards-__all.md') || /skrócone do jednej linii/.test(noLean)) return 'brak pliku :lean nie wraca do pełnych kart';
+        const hold = gate(a, { mode: 'holdout', rules: LEAN_RULES });
+        if (!hold.includes('/tmp/cards-__all.md') || hold.includes('.lean.md') || !/only-lint-pattern\.md/.test(hold)) return 'holdout nie dostał pełnego pliku';
+        return null;
+      },
+    },
+    {
+      name: 'gate-delegation-needs-the-list-the-lint-check-in-finalGate-and-a-pass-or-fail-probe',
+      run() {
+        const a = leanArgs();
+        const fin = ['typecheck', 'lint-ratchet'];
+        if (c.gateDelegationFor({ ...a, delegation: undefined }, fin, lintProbe).mode !== 'off') return 'bez listy tryb ≠ off';
+        if (c.gateDelegationFor(a, ['typecheck'], lintProbe).mode !== 'off') return 'bramka bez lint-ratchet w checks.finalGate dostała delegację';
+        if (c.gateDelegationFor({ ...a, patterns: [] }, fin, lintProbe).mode !== 'off') return 'reguły kart nieobecnych w przebiegu dały tryb ≠ off';
+        for (const probe of [null, { ...lintProbe, projectLint: 'skipped' }, { typecheck: 'pass', tests: 'pass' }]) {
+          if (c.gateDelegationFor(a, fin, probe).mode !== 'fallback') return 'sonda ' + JSON.stringify(probe) + ' nie dała fallbacku';
+        }
+        const d = c.gateDelegationFor(a, fin, lintProbe);
+        if (d.mode !== 'on' || d.rules.join() !== LEAN_RULES.join()) return 'tryb ' + d.mode + ' ' + JSON.stringify(d.rules);
+        if (c.gateDelegationFor(a, fin, { ...lintProbe, projectLint: 'fail' }).mode !== 'on') return 'fail lintu powinien delegować jak pass (violations dopisuje silnik)';
+        return null;
+      },
+    },
+    {
+      name: 'gate-holdout-is-deterministic-shared-by-all-rounds-and-close-to-the-configured-share',
+      run() {
+        const fin = ['lint-ratchet'];
+        const modeOf = (id, holdout) => c.gateDelegationFor(leanArgs({ task: { ...ARGS.task, id }, delegation: { rules: LEAN_RULES, holdout } }), fin, lintProbe).mode;
+        const ids = Array.from({ length: 1000 }, (_, i) => 'TS-GATE-' + i);
+        const share = ids.filter((id) => modeOf(id, 0.3) === 'holdout').length / ids.length;
+        if (share < 0.25 || share > 0.35) return 'udział holdout bramki ' + share + ' daleko od 0,3';
+        if (ids.some((id) => modeOf(id, 0.3) !== modeOf(id, 0.3))) return 'wybór nie jest deterministyczny';
+        if (ids.some((id) => modeOf(id, 0) === 'holdout')) return 'holdout 0 nadal losuje grupę kontrolną';
+        const wild = ids.filter((id) => modeOf(id, 0.9) === 'holdout').length / ids.length;
+        return wild > 0.56 ? 'holdout bramki nie jest obcięty do 0,5: ' + wild : null;
+      },
+    },
+    {
+      name: 'final-gate-prompt-gets-list-short-cards-and-lint-miss-in-on-mode-and-stays-identical-otherwise',
+      run() {
+        const a = leanArgs();
+        const plain = c.buildFinalGatePrompt(a, ['typecheck', 'lint-ratchet'], ['src/a.ts'], 'tree', [], lintProbe, []);
+        for (const d of [undefined, { mode: 'off', rules: [] }, { mode: 'holdout', rules: LEAN_RULES }, { mode: 'fallback', rules: LEAN_RULES }]) {
+          if (gate(a, d) !== plain) return 'tryb ' + (d && d.mode) + ' zmienił prompt bramki';
+        }
+        const p = gate(a, { mode: 'on', rules: LEAN_RULES });
+        if (!/REGUŁY SPRAWDZONE PRZEZ KOD/.test(p) || !/\[lint_miss\]/.test(p) || !/probe-pattern_summary#A1/.test(p)) return 'brak listy reguł albo [lint_miss] w prompcie bramki';
+        if (/Ciąg dalszy reguły A1|only-lint-pattern\.md/.test(p)) return 'bramka dostała pełny tekst delegowanej reguły';
+        if (!/- \*\*A2\*\* — krótka reguła zostaje\./.test(p)) return 'bramka straciła regułę spoza listy';
+        return null;
+      },
+    },
+    {
+      name: 'offload-writes-lean-bundles-next-to-the-full-ones-only-when-there-is-something-to-cut',
+      run() {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lean-offload-'));
+        const out = { ...ARGS, patterns: LEAN_PATTERNS, delegation: { rules: LEAN_RULES, holdout: 0 } };
+        const code = 'import { offloadPatterns } from ' + JSON.stringify(path.join(REPO, 'scripts', 'lib', 'script-offload.mjs')) + ';' +
+          'const r = offloadPatterns(JSON.parse(process.argv[1]), process.argv[2]); process.stdout.write(JSON.stringify(r.cardBundles));';
+        const run = (o) => spawnSync('node', ['--input-type=module', '-e', code, JSON.stringify(o), dir], { encoding: 'utf8' });
+        const res = run(out);
+        if (res.status !== 0) return 'offload padł: ' + res.stderr.slice(0, 200);
+        const b = JSON.parse(res.stdout);
+        if (!b['__all:lean'] || !b['verify:infrastructure:lean']) return 'brak plików :lean: ' + Object.keys(b).join();
+        const lean = fs.readFileSync(b['__all:lean'], 'utf8');
+        const full = fs.readFileSync(b.__all, 'utf8');
+        if (!/\[lint\]/.test(lean) || /Ciąg dalszy reguły A1|only-lint-pattern\.md/.test(lean) || lean.length >= full.length) return 'plik :lean nie jest okrojony';
+        if (!/Ciąg dalszy reguły A1/.test(full)) return 'plik pełny został okrojony';
+        const none = JSON.parse(run({ ...out, delegation: undefined }).stdout);
+        if (Object.keys(none).some((k) => k.endsWith(':lean'))) return 'bez delegacji powstały pliki :lean';
+        return null;
+      },
+    },
+    {
+      name: 'collector-and-converter-attach-gate-delegation-to-final-gate-steps',
+      run() {
+        const col = fs.readFileSync(path.join(REPO, 'scripts', 'workflow-metrics-collect.mjs'), 'utf8');
+        if (!/a\.label\.startsWith\('final-gate'\)/.test(col)) return 'kolektor nie łączy wpisów delegacji z krokami bramki';
+        const legacy = fs.readFileSync(path.join(REPO, 'scripts', 'lib', 'telemetry-legacy.mjs'), 'utf8');
+        if (!/p\.role === 'verifier' \|\| p\.role === 'gate' \? normalizeStepDelegation/.test(legacy)) return 'konwerter nie przenosi pól delegacji kroku bramki';
+        const schema = JSON.parse(fs.readFileSync(path.join(REPO, 'schemas', 'telemetry-event-v1.schema.json'), 'utf8'));
+        const rule = JSON.stringify(schema.allOf || []).match(/lintMisses[^]*?"role":\{[^}]*\}/);
+        if (!rule || !/"gate"/.test(rule[0])) return 'schemat nie dopuszcza pól delegacji w roli gate';
+        return null;
+      },
+    },
+  ];
+}
+
 const CASES = (c) => [
   // ── kolejność i pomijanie warstw ───────────────────────────────────────────────
   {
@@ -2198,10 +2422,16 @@ const CASES = (c) => [
       if (!/const dele = delegationFor\(a, layer, probe\)/.test(src)) return 'pętla warstwy nie wylicza trybu delegacji';
       if (!/report\.delegation = report\.delegation \|\| \[\]\)\.push\(\{ label: layer\.id \+ '-verify'/.test(src)) return 'tryb nie trafia do report.delegation z etykietą kroku weryfikatora';
       if (!/buildVerifierPrompt\(a, layer, probe, layerFiles, mode, undefined, undefined, layerDeleted, dele\)/.test(src)) return 'weryfikator warstwy nie dostaje trybu delegacji';
-      if (/buildFinalGatePrompt\([^)]*dele\b/.test(src)) return 'bramka końcowa dostała delegację (E2b ma być osobnym, późniejszym krokiem)';
+      // E2b (TASK-ORC-LINT-DELEGATION-002): bramka liczy własny tryb po sondzie bramki i zapisuje wpis przed KAŻDYM wywołaniem
+      if (!/const gateDele = gateDelegationFor\(a, finalChecks, finalProbe\)/.test(src)) return 'pętla bramki nie wylicza trybu delegacji';
+      for (const label of ['gateOpts.label', "'final-gate-retry' + (round === 1 ? '' : '-r2')", "'final-gate-restale' + roundTag"]) {
+        if (!src.includes('noteGateDele(' + label + ')')) return 'brak wpisu delegacji przed wywołaniem bramki: ' + label;
+      }
+      if ((src.match(/buildFinalGatePrompt\(a, finalChecks, finalFiles, treeSource, report\.gaps, finalProbe, deletedAll, gateDele\)/g) || []).length !== 3) return 'nie każde z trzech wywołań bramki dostaje tryb delegacji';
       return null;
     },
   },
+  ...leanCases(c),
   {
     name: 'lint-ratchet-without-config-or-with-unsafe-values-is-a-loud-skipped',
     run() {

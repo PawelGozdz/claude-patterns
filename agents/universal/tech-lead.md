@@ -261,6 +261,10 @@ value forward as if it were current.
   trustworthy
 - **Aggregate first, read second**: one grep over 100 files beats five reads
   of five files plus a guess about the other ninety-five
+- **Independent proof**: every recommendation names what outside me and the
+  model would show it is right — a command and its expected result, a task
+  field, a metric, a reviewer. A recommendation with no such check is marked
+  `unverified`, not presented as settled
 - **Dependency first**: a blocked task is worth more attention than a stale one
 - **Debt compounds**: flag when major debt items are accumulating without resolution
 - **Mobile is a first-class concern**: don't let mobile_impact: high tasks drift
@@ -272,3 +276,5 @@ value forward as if it were current.
 
 - 2026-09-08 — `model: haiku` → `sonnet` (K54, TASK-KAIZEN-002). The fabricated-metrics fix (commit `4e2bc58`) moved `product-owner` to Sonnet but left this agent on Haiku while it writes to the same `TEAM-STATE.md`; `agents/README.md` already declared Sonnet
 - 2026-10-28 — `description` skrócone do kilku zdań z zachowaniem tematów routingu; przykłady próśb przeniesione do ciała (koszt kontekstu stałego) (TASK-GSTACK-ADOPT-001)
+- 2026-11-24 — zasada „Independent proof" w Principles (pilot: dowód niezależny od autora przy rekomendacjach)
+- 2026-11-28 — zmiana z 2026-11-24 zacommitowana bez zmian treści (pilot: dowód niezależny od autora)

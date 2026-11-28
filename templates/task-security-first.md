@@ -134,11 +134,14 @@ To opt out of auto-augmentation: add `# security: skip` at top of task file.
 
 ## ✅ Acceptance Criteria
 
-- [ ] <!-- functional criterion -->
-- [ ] <!-- functional criterion -->
-- [ ] All checklist items above checked
-- [ ] /security-review src/contexts/{context}/ run with PASS verdict (no VETO)
-- [ ] Tests pass at L1 (unit), L2 (integration), L3 (E2E)
+<!-- Każde kryterium kończ `— dowód:` = co poza autorem i modelem pokaże, że jest spełnione
+     (komenda i oczekiwany wynik, test, metryka, recenzent). „Wygląda dobrze" nie jest dowodem. -->
+
+- [ ] <!-- functional criterion --> — dowód: <!-- komenda → oczekiwany wynik | test | metryka | recenzent -->
+- [ ] <!-- functional criterion --> — dowód: <!-- komenda → oczekiwany wynik | test | metryka | recenzent -->
+- [ ] All checklist items above checked — dowód: <!-- kto lub co to potwierdza -->
+- [ ] /security-review src/contexts/{context}/ run with PASS verdict (no VETO) — dowód: raport `/security-review` w `docs/security/`
+- [ ] Tests pass at L1 (unit), L2 (integration), L3 (E2E) — dowód: <!-- komendy testów → exit 0 -->
 
 ---
 

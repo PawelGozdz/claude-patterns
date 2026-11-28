@@ -1,6 +1,6 @@
 ---
 id: DEV-orc-069-final-gate
-status: promoted
+status: proposed
 resolution: >
   Reopen (marketing-hub TS-MH-009, 2026-09-29) — nowy wariant: unverified_scope
   wymieniał "karty/README/render-with-refine" (dokumentacja pokryta zielonymi
@@ -26,29 +26,34 @@ resolution: >
   przebiegu" - do rozważenia, jeśli się powtórzy. Occurrence #1 (pnpm-lock.yaml
   nie sprawdzony ręcznie, brak deps:circular/madge) to INNY, wciąż realny
   problem — brakujące tooling w feature-flags, nie coś do zamaskowania decyzją.
-  Zostaje do naprawienia w tamtym projekcie.
-  Aktualizacja 2026-10-04: wariant NO_GO bramki końcowej z samego unverified_scope przy zerze
-  naruszeń i zielonych checks pokrywa ORC-098 (sonda silnika + GO z lukami). Wystąpienie z
+  Zostaje do naprawienia w tamtym projekcie. Aktualizacja 2026-10-04: wariant
+  NO_GO bramki końcowej z samego unverified_scope przy zerze naruszeń i
+  zielonych checks pokrywa ORC-098 (sonda silnika + GO z lukami). Wystąpienie z
   juz-ide-api-1 (brak L2 w final_gate.checks) pozostaje sprawą configu projektu.
 trigger: no_go
 rule_ref: ORC-069
 first_seen: 2026-09-27
-last_seen: 2026-10-02
-occurrences: 6
+last_seen: 2026-11-21
+occurrences: 7
 projects:
   - feature-flags
   - marketing-hub
   - juz-ide-api-1
   - ai-os-bot
   - ai-gateway
-reopened_at: 2026-09-30
-reopened_from_status: dismissed
+  - juz-ide-api-2
+reopened_at: 2026-11-21
+reopened_from_status: promoted
+sources:
+  - orchestrate
+category: plan
 ---
 
 # DEV-orc-069-final-gate
 
 ## Occurrences
 
+- 2026-11-21 juz-ide-api-2 (TS-TOOLING-LINT-ZERO-NE-B-001) run `wf_8e280cb2-80e` warstwa `final-gate` — D4 analizy zakłada kod u wszystkich 12 klas *RepositoryError, a 4 sa w HEAD bez code; przepiecie na PersistenceFailureError zmienia HTTP 500->422 (BDR-201 pkt 2); regula repository-error-persistence-base bez withExceptions, wiec 4 trafienia zostaja do TS-TOOLING-LINT-ZERO-TOOL-001
 - 2026-10-02 ai-gateway (TS-AIG-042) run `wf_0894943d-43a` warstwa `final-gate` — Bramka końcowa NO_GO (cause machine) wymuszona samym unverified_scope; weryfikator nie czytał 4 plików usage/ ani TM/analizy. Wcześniej warstwa testing:usage-tests stanęła, bo scope.dirs=src/usage/ obejmował kod innej warstwy (layerTouches po podciągu) — obejście przez --overrides scope.
 - 2026-10-02 ai-os-bot (BOT-023) run `wf_d2fa907c-705` warstwa `final_gate` — Bramka końcowa NO_GO (cause: machine) wymuszone wyłącznie przez unverified_scope przy zielonym typecheck/lint/439 testach; warstwa testing GO_WITH_GAPS
 - 2026-09-30 juz-ide-api-1 (TS-REP-DISCLOSURE-POLICY-001) run `wf_6e32b591-791` warstwa `final_gate` — Bramka końcowa: typecheck 0 błędów, 12347 testów zielonych, security bez VETO, ale GO z niepustym unverified_scope (test L2 integration nieuruchomiony przez heavy-test lock; treść dokumentów sprawdzona tylko obecnością) => wymuszone NO_GO wg ORC-069. Bramka nie ma L2 w checks.

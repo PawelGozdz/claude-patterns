@@ -13,8 +13,8 @@ sources:
   - analyze
 rule_ref: ANZ-AGENT-MISSING
 first_seen: 2026-10-14
-last_seen: 2026-11-08
-occurrences: 10
+last_seen: 2026-11-24
+occurrences: 12
 projects:
   - ai-os-bot
   - aegis-flow
@@ -24,12 +24,15 @@ projects:
   - vytches-ddd
   - juz-ide-api-7
   - juz-ide-api-8
+  - juz-ide-api
 ---
 
 # DEV-anz-agent-missing
 
 ## Occurrences
 
+- 2026-11-24 juz-ide-api (TS-SEC-FAIL-CLOSED-INFRA-5XX-001) — slot ddd-modeling wskazuje agenta ddd-application-expert, którego nie ma na liście typów Agent w sesji (juz-ide-api-test); zastąpiony ecc:code-explorer
+- 2026-11-21 juz-ide-api (TS-ARCH-OUTBOX-RECOVERY-001) — agent ddd-application-expert niedostępny (slot ddd-modeling)
 - 2026-11-08 juz-ide-api-1 (TS-AUTH-DEACTIVATION-MAIL-OUTBOX-001) — slot tech-analysis-specialist (backend-technology-expert, tylko Read/WebFetch/WebSearch) nie zwrócił wyniku w ciągu całego przebiegu, gdy pozostałe 5 liści i bramka zwróciły w ~2 min
 - 2026-11-07 juz-ide-api-8 (TS-INFRA-TRUST-PROXY-RAW-XFF-001) — slot threat-model (agent '/threat-model'): wywołanie Skill zwróciło tylko opis komendy z poleceniem ponownego wywołania skilla (pętla), bez wyniku; TM napisano ręcznie wg skills/security/threat-model/SKILL.md
 - 2026-11-07 juz-ide-api-7 (TS-ARCH-OUTBOX-ERASE-FIELDS-001) — decision-gate (state-reader/haiku, budget 12 wywołań, bez Bash) dwukrotnie zwrócił wynik częściowy na decisions-index.json 240 KB; blokująca bramka nie domknęła kontroli (BDR-093, ADR-0123/0124, scope, open-questions)

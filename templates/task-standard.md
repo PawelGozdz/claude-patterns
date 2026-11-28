@@ -73,9 +73,12 @@ e.g., "no critical issues; 1 medium (rate limit not currently fail-closed — fi
 
 ## ✅ Acceptance Criteria
 
-- [ ] <!-- functional criterion -->
-- [ ] All checklist items in Security Pre-Analysis verified
-- [ ] Tests pass at L1 (unit) and L2 (integration)
+<!-- Każde kryterium kończ `— dowód:` = co poza autorem i modelem pokaże, że jest spełnione
+     (komenda i oczekiwany wynik, test, metryka, recenzent). „Wygląda dobrze" nie jest dowodem. -->
+
+- [ ] <!-- functional criterion --> — dowód: <!-- komenda → oczekiwany wynik | test | metryka | recenzent -->
+- [ ] All checklist items in Security Pre-Analysis verified — dowód: <!-- kto lub co to potwierdza -->
+- [ ] Tests pass at L1 (unit) and L2 (integration) — dowód: <!-- komendy testów → exit 0 -->
 
 ---
 

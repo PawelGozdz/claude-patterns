@@ -156,8 +156,8 @@ export function legacyRunToEvents({ steps = [], run = null, project }) {
     const ruleHits = verdictStep ? normalizeRuleHits(s.ruleHits) : null;
     const rulesChecked = verdictStep ? normalizeRulesChecked(s.rulesChecked) : null;
     const checks = p.role === 'probe' ? normalizeProbeChecks(s.checks) : null;
-    // E2a: tryb delegacji reguł do lintu niesie wyłącznie krok weryfikatora warstwy.
-    const delegationFields = p.role === 'verifier' ? normalizeStepDelegation(s) : {};
+    // E2a/E2b: tryb delegacji reguł do lintu niesie krok weryfikatora warstwy i krok bramki końcowej (sondy mają inną rolę albo brak pól).
+    const delegationFields = p.role === 'verifier' || p.role === 'gate' ? normalizeStepDelegation(s) : {};
     events.push({
       id: deterministicId(`${runId}::${s.agentId || `${s.label}#${i}`}`),
       ts, kind: 'step.end', ...base,

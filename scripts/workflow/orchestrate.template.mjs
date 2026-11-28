@@ -854,26 +854,158 @@ function cardNameOf(p) {
   return String((p && (p.source || p.path)) || '').split('/').pop().replace(/\.md$/, '')
 }
 
-function delegationFor(a, layer, probe) {
+function delegationRulesOf(a) {
   const d = a && a.delegation
-  const rules = d && Array.isArray(d.rules) ? d.rules.filter((r) => typeof r === 'string' && r.indexOf('#') > 0) : []
+  return d && Array.isArray(d.rules) ? d.rules.filter((r) => typeof r === 'string' && r.indexOf('#') > 0) : []
+}
+
+// Tryb kroku po wyniku sondy i haszu: `fallback` (kontrola lintu nie dała pass|fail), `holdout` (grupa kontrolna) albo `on`.
+// `scope` = id warstwy albo `final-gate`; ziarno bez runId (zadanie + SHA startu + zakres), więc ten sam wybór przy wznowieniu,
+// kolejnych próbach warstwy i rundach bramki.
+function delegationModeFor(a, own, probe, scope) {
+  if (!probe || (probe.projectLint !== 'pass' && probe.projectLint !== 'fail')) return { mode: 'fallback', rules: own }
+  const d = a.delegation
+  const holdout = typeof d.holdout === 'number' && d.holdout >= 0 ? Math.min(d.holdout, 0.5) : 0.2
+  const seed = [a.task && a.task.id, a.baseSha, scope].join('|')
+  return { mode: delegationHash(seed) < holdout ? 'holdout' : 'on', rules: own }
+}
+
+function delegationFor(a, layer, probe) {
+  const rules = delegationRulesOf(a)
   if (!rules.length || !(layer.checks || []).some(isLintRatchetCheck)) return { mode: 'off', rules: [] }
   // Tylko reguły z kart, które ten weryfikator faktycznie dostaje (jego karty to `cardsForVerifier`, bez zawężenia po tagach).
   const present = new Set(cardsForVerifier(a, baseId(layer)).filter((p) => p.card).map(cardNameOf))
   const own = rules.filter((r) => present.has(r.slice(0, r.indexOf('#'))))
   if (!own.length) return { mode: 'off', rules: [] }
-  if (!probe || (probe.projectLint !== 'pass' && probe.projectLint !== 'fail')) return { mode: 'fallback', rules: own }
-  const holdout = typeof d.holdout === 'number' && d.holdout >= 0 ? Math.min(d.holdout, 0.5) : 0.2
-  // Bez runId w skrypcie: zadanie + SHA startu + warstwa. Ten sam wybór przy wznowieniu i przy kolejnych próbach warstwy.
-  const seed = [a.task && a.task.id, a.baseSha, layer.id].join('|')
-  return { mode: delegationHash(seed) < holdout ? 'holdout' : 'on', rules: own }
+  return delegationModeFor(a, own, probe, layer.id)
 }
 
-function delegationBlock(d) {
+// TASK-ORC-LINT-DELEGATION-002 (E2b): to samo dla bramki końcowej. Karty bramki to `a.patterns` (wszystkie karty przebiegu), a
+// kontrola lintu to wpis w `checks.finalGate`; wynik bierze z sondy bramki (`finalProbe.projectLint`).
+function gateDelegationFor(a, finalChecks, probe) {
+  const rules = delegationRulesOf(a)
+  if (!rules.length || !(finalChecks || []).some(isLintRatchetCheck)) return { mode: 'off', rules: [] }
+  const present = new Set((a.patterns || []).filter((p) => p.card).map(cardNameOf))
+  const own = rules.filter((r) => present.has(r.slice(0, r.indexOf('#'))))
+  if (!own.length) return { mode: 'off', rules: [] }
+  return delegationModeFor(a, own, probe, 'final-gate')
+}
+
+// TASK-ORC-LINT-DELEGATION-002 (F1): reguła sprawdzona przez lint nie wchodzi do promptu w całości. W trybie `on` bullet
+// `- **ID** — treść` (z wciętym ciągiem dalszym) zostaje jedną linią `[lint]` (ok. 80 znaków, Q1), wiersz tabeli z samymi ID
+// delegowanymi znika, a karta bez żadnej reguły do oceny wypada w całości. Inne tryby dostają karty bez zmian.
+function leanLine(id, rest) {
+  let t = String(rest).replace(/^\s*[—–:-]+\s*/, '').replace(/\s+/g, ' ').trim()
+  if (t.length > 80) {
+    t = t.slice(0, 80)
+    const sp = t.lastIndexOf(' ')
+    if (sp > 40) t = t.slice(0, sp)
+    if ((t.match(/`/g) || []).length % 2) t = t.slice(0, t.lastIndexOf('`')).trim()
+    t += '…'
+  }
+  return '- **' + id + '** — ' + t + ' [lint]'
+}
+
+function leanRowIds(row) {
+  const found = []
+  for (const cell of row.split('|')) {
+    const t = cell.replace(/[`*]/g, '').trim()
+    if (/^[A-Z][A-Za-z0-9._-]*\d(\s*[,/+&]\s*[A-Z][A-Za-z0-9._-]*\d)*$/.test(t)) t.split(/\s*[,/+&]\s*/).forEach((x) => found.push(x))
+  }
+  return found
+}
+
+function leanCardText(content, ids) {
+  if (typeof content !== 'string' || !ids || !ids.length) return { text: content, kept: 0, cut: 0 }
+  const del = new Set(ids)
+  const lines = content.split('\n')
+  const out = []
+  let kept = 0
+  let cut = 0
+  let fence = false
+  let i = 0
+  while (i < lines.length) {
+    const ln = lines[i]
+    if (/^\s*```/.test(ln)) { fence = !fence; out.push(ln); i++; continue }
+    if (fence) { out.push(ln); i++; continue }
+    const b = /^- \*\*([A-Za-z0-9][A-Za-z0-9._-]*)\*\*(.*)$/.exec(ln)
+    if (b) {
+      // ciąg dalszy bulletu = linie wcięte (także blok kodu z pustymi liniami w środku)
+      let j = i + 1
+      let code = false
+      while (j < lines.length) {
+        if (/^\s+```/.test(lines[j])) { code = !code; j++; continue }
+        if (code || /^\s+\S/.test(lines[j])) { j++; continue }
+        break
+      }
+      if (del.has(b[1])) { out.push(leanLine(b[1], b[2])); cut++ } else { kept++; for (let k = i; k < j; k++) out.push(lines[k]) }
+      i = j
+      continue
+    }
+    if (/^\s*\|/.test(ln)) {
+      let j = i
+      while (j < lines.length && /^\s*\|/.test(lines[j])) j++
+      const block = lines.slice(i, j)
+      const sep = block.length > 1 && /^\s*\|[\s:|-]+\|?\s*$/.test(block[1])
+      const head = sep ? block.slice(0, 2) : []
+      const body = sep ? block.slice(2) : block
+      const keep = body.filter((r) => { const f = leanRowIds(r); return !(f.length && f.every((x) => del.has(x))) })
+      cut += body.length - keep.length
+      if (keep.length || !body.length) head.concat(keep).forEach((r) => out.push(r))
+      i = j
+      continue
+    }
+    out.push(ln)
+    i++
+  }
+  return { text: out.join('\n'), kept, cut }
+}
+
+// Karty po filtrze. Karta bez treści w skrypcie (tryb pliku) wypada tylko wtedy, gdy prepare zapisał ją w `delegation.leanDrop`
+// (treść okrojoną niesie wtedy osobny plik `...:lean`).
+function leanCards(a, cards, rules) {
+  const byCard = {}
+  for (const r of rules) { const k = r.indexOf('#'); (byCard[r.slice(0, k)] = byCard[r.slice(0, k)] || []).push(r.slice(k + 1)) }
+  const drop = (a && a.delegation && Array.isArray(a.delegation.leanDrop)) ? a.delegation.leanDrop : []
+  const out = []
+  let changed = false
+  for (const p of cards) {
+    const ids = p.card ? byCard[cardNameOf(p)] : null
+    if (!ids) { out.push(p); continue }
+    if (typeof p.content !== 'string') {
+      if (drop.indexOf(cardNameOf(p)) >= 0) { changed = true; continue }
+      out.push(p)
+      continue
+    }
+    const r = leanCardText(p.content, ids)
+    if (!r.cut) { out.push(p); continue }
+    changed = true
+    if (r.kept) out.push(Object.assign({}, p, { content: r.text }))
+  }
+  return { cards: out, changed: changed }
+}
+
+// Karty do promptu: pełne, a w trybie `on` okrojone. `leaned` mówi blokowi delegacji, czy weryfikator widzi skróty `[lint]`.
+function delegatedCards(a, cards, heading, bundleKey, d) {
+  const full = cardBundle(a, bundleKey)
+  if (!d || d.mode !== 'on' || !d.rules || !d.rules.length) return { text: renderCards(cards, heading, full), leaned: false }
+  const lc = leanCards(a, cards, d.rules)
+  const offloaded = cards.some((p) => typeof p.content !== 'string')
+  const leanFile = offloaded ? cardBundle(a, bundleKey + ':lean') : null
+  const leaned = offloaded ? !!leanFile || (lc.changed && !lc.cards.length) : lc.changed
+  if (!leaned) return { text: renderCards(cards, heading, full), leaned: false }
+  return { text: renderCards(lc.cards, heading, leanFile || full), leaned: true }
+}
+
+function delegationBlock(d, leaned) {
   if (!d || d.mode !== 'on' || !d.rules.length) return ''
   return '\nREGUŁY SPRAWDZONE PRZEZ KOD (lint z ratchetem projektu wykonał się na zmienionych plikach: `checks.projectLint` ' +
     'wyżej):\n  ' + d.rules.join('\n  ') + '\nNie sprawdzaj ich i nie powtarzaj: kod już to zrobił. Oceniasz pozostałe reguły z kart oraz to, ' +
-    'czego lint nie widzi (zgodność z zadaniem, sens zmiany, luki). Karty zostają w prompcie, bo opisują całą regułę. ' +
+    'czego lint nie widzi (zgodność z zadaniem, sens zmiany, luki). ' +
+    (leaned
+      ? 'W kartach powyżej te reguły są skrócone do jednej linii z oznaczeniem `[lint]` (karty, w których wszystkie reguły sprawdził kod, pominięto): ' +
+        'pełnej treści ich nie masz i nie jest Ci potrzebna. '
+      : 'Karty zostają w prompcie, bo opisują całą regułę. ') +
     'WYJĄTEK: jeśli mimo zielonego lintu widzisz JAWNE naruszenie jednej z tych reguł (lint ją przepuścił), zgłoś je normalnie ' +
     'w `violations` i `findings`, a wpis w `violations` zacznij od `[lint_miss]`. Takie naruszenie blokuje jak każde inne; ' +
     '`rules_checked` nie wlicza reguł z tej listy.\n'
@@ -951,9 +1083,11 @@ function buildVerifierPrompt(a, layer, probe, changedFiles, mode, noopClaim, pri
     'więcej — bez nawiasów, wyjaśnień, kilku plików w jednym stringu ani gołych nazw plików bez ' +
     'katalogu. Zdanie prozą zamiast ścieżki nie da się mechanicznie rozpoznać jako „poza ' +
     'zakresem" po drugiej stronie.\n'
+  // E2a + F1: w trybie `on` karty idą okrojone (reguły sprawdzone przez lint jako skróty `[lint]`), w pozostałych bez zmian
+  const vcards = delegatedCards(a, cardsForVerifier(a, baseId(layer)), undefined, 'verify:' + baseId(layer), delegation)
   return existing + scopeBlock(layer, a) + '\n\n' + facts + files + removed + dirtyBlock(a, 'verifier') +
-    renderCards(cardsForVerifier(a, baseId(layer)), undefined, cardBundle(a, 'verify:' + baseId(layer))) +
-    delegationBlock(delegation) +
+    vcards.text +
+    delegationBlock(delegation, vcards.leaned) +
     '\nOceń zgodność zmiany z regułami powyżej. Zwróć werdykt GO albo NO_GO i listę naruszeń ' +
     '(plik, linia, reguła, co poprawić).\n' + scopeReminder + (a.autoFixMinor !== false ? MINOR_REMINDER : '') + CARD_PRECEDENCE + FINDINGS_FIELD +
     'CZYTAJ TYLKO zmienione pliki z listy (Read z offset/limit, gdy plik > 300 linii); plik spoza ' +
@@ -1016,8 +1150,10 @@ function gateDiffBlock(base) {
     'konsumenci zmienionych kontraktów, testy) i nie czytaj od początku do końca plików, które diff już pokazuje. Zakres oceny bez zmian: lista zmian wyżej.\n'
 }
 
-function buildFinalGatePrompt(a, checks, changedFiles, treeSource, knownGaps, probe, deletedFiles) {
+function buildFinalGatePrompt(a, checks, changedFiles, treeSource, knownGaps, probe, deletedFiles, delegation) {
   const calls = scaledBudget(a, 'final-gate', (changedFiles || []).length)
+  // E2b: bramka dostaje to samo co weryfikator warstwy (okrojone karty w trybie `on`, lista reguł, `[lint_miss]`)
+  const gcards = delegatedCards(a, a.patterns || [], 'wszystkie wzorce tego przebiegu', '__all', delegation)
   // ORC-084: luki, które warstwy już zapisały jako GO_WITH_GAPS — bramka nie wymusza za nie NO_GO
   // (filterKnownLayerGaps), ale ma je sprawdzić celowanym odczytem, jeśli starczy budżetu.
   const gapsBlock = (knownGaps || []).length
@@ -1067,7 +1203,7 @@ function buildFinalGatePrompt(a, checks, changedFiles, treeSource, knownGaps, pr
     // ORC-135: usunięte celowo krokiem mechanicznym — bramka nie szuka ich na dysku
     ((deletedFiles || []).length ? 'Pliki USUNIĘTE celowo (`git rm`, nie ma ich na dysku — nie zgłaszaj braku):\n  ' + deletedFiles.join('\n  ') + '\n' : '') +
     source + (a.gateDiff === true && changedFiles.length ? gateDiffBlock(a.baseSha) : '') + dirty + decisions + gapsBlock + renderCanon(a.canon) +
-    renderCards(a.patterns || [], 'wszystkie wzorce tego przebiegu', cardBundle(a, '__all')) +
+    gcards.text + delegationBlock(delegation, gcards.leaned) +
     '\nZwróć werdykt GO albo NO_GO i listę naruszeń.\n' +
     (a.autoFixMinor !== false ? MINOR_REMINDER : '') + CARD_PRECEDENCE + FINDINGS_FIELD +
     // ORC-097: bramka oddawała średnio 27 tys. tokenów wyjścia na werdykt (najwięcej ze wszystkich
@@ -2891,13 +3027,22 @@ if (!finalAgent) {
     if (!finalProbe) report.warnings = (report.warnings || []).concat('sonda checks bramki końcowej bez wyniku — bramka uruchamia je sama, luki nie będą obniżane do GO (ORC-098)')
     report.finalProbe = finalProbe
   }
+  // E2b: tryb delegacji reguł do lintu w bramce. Ziarno (zadanie + SHA startu + `final-gate`) daje ten sam tryb w obu rundach
+  // i przy ponowieniach; `off` nie zostawia śladu. Wpis idzie do `report.delegation` tuż przed KAŻDYM wywołaniem bramki
+  // (kolektor łączy wpisy z krokami po etykiecie, w kolejności wywołań).
+  const gateDele = gateDelegationFor(a, finalChecks, finalProbe)
+  const noteGateDele = (label) => {
+    if (gateDele.mode !== 'off') (report.delegation = report.delegation || []).push({ label: label, attempt: round, mode: gateDele.mode, rules: gateDele.rules })
+  }
+  if (gateDele.mode !== 'off') log('bramka: delegacja reguł do lintu — ' + gateDele.mode + ' (' + gateDele.rules.length + ' reguł)')
   let forcedGaps = null
   let final = null
   // ORC-139: hash drzewa tuż przed bramką końcową (po sondzie checks) i tuż po werdykcie.
   const roundTag = round === 1 ? '' : '-r2'
   const gatePre = await treeHash('final-tree-pre' + roundTag)
   try {
-    final = await ask(buildFinalGatePrompt(a, finalChecks, finalFiles, treeSource, report.gaps, finalProbe, deletedAll) + roundExtra, gateOpts)
+    noteGateDele(gateOpts.label)
+    final = await ask(buildFinalGatePrompt(a, finalChecks, finalFiles, treeSource, report.gaps, finalProbe, deletedAll, gateDele) + roundExtra, gateOpts)
   } catch (e) {
     final = null
   }
@@ -2910,8 +3055,9 @@ if (!finalAgent) {
     const retryCalls = scaledBudget(a, 'final-gate', finalFiles.length)
     log('bramka końcowa bez wyniku — ponawiam raz z werdyktem po ~70% budżetu (ORC-087)')
     try {
+      noteGateDele('final-gate-retry' + (round === 1 ? '' : '-r2'))
       final = await ask(
-        buildFinalGatePrompt(a, finalChecks, finalFiles, treeSource, report.gaps, finalProbe, deletedAll) + roundExtra +
+        buildFinalGatePrompt(a, finalChecks, finalFiles, treeSource, report.gaps, finalProbe, deletedAll, gateDele) + roundExtra +
           '\n\nPOPRZEDNIE WYWOŁANIE NIE ZWRÓCIŁO WYNIKU (budżet wyczerpany bez werdyktu). Wydaj werdykt ' +
           'NAJPÓŹNIEJ po ' + Math.floor(retryCalls * 0.7) + ' wywołaniach: najpierw deterministyczne bramki, ' +
           'potem pliki najwyższego ryzyka (migracje, auth, kontrakty, publiczne API); resztę wpisz do ' +
@@ -2936,8 +3082,9 @@ if (!finalAgent) {
       const gatePre2 = await treeHash('final-tree-pre-restale' + roundTag)
       let final2 = null
       try {
+        noteGateDele('final-gate-restale' + roundTag)
         final2 = await ask(
-          buildFinalGatePrompt(a, finalChecks, finalFiles, treeSource, report.gaps, finalProbe, deletedAll) + roundExtra +
+          buildFinalGatePrompt(a, finalChecks, finalFiles, treeSource, report.gaps, finalProbe, deletedAll, gateDele) + roundExtra +
             '\n\nPOPRZEDNIA OCENA BYŁA NIEAKTUALNA: drzewo robocze zmieniło się w trakcie bramki. Oceń je w stanie obecnym ' +
             'i NIE edytuj żadnych plików — każda zmiana w trakcie oceny unieważnia werdykt.',
           Object.assign({}, finalOpts, { label: 'final-gate-restale' + roundTag }),

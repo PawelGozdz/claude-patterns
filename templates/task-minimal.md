@@ -19,8 +19,11 @@ labels: []
 
 ## ✅ Acceptance Criteria
 
-- [ ] <!-- criterion -->
-- [ ] Tests pass
+<!-- Każde kryterium kończ `— dowód:` = co poza autorem i modelem pokaże, że jest spełnione
+     (komenda i oczekiwany wynik, test, metryka, recenzent). „Wygląda dobrze" nie jest dowodem. -->
+
+- [ ] <!-- criterion --> — dowód: <!-- komenda → oczekiwany wynik | test | metryka | recenzent -->
+- [ ] Tests pass — dowód: <!-- komenda testów → exit 0 -->
 
 ---
 

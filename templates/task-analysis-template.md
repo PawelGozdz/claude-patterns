@@ -12,6 +12,12 @@ rag: "skipped (powód)"          # ANL-010: lista zapytań z liczbą trafień al
 stack_blocks: [ddd/core]        # ANL-028: bloki z runtime.yml; ta sama zasada cytowania
 
 threat_model: null              # link do docs/security/threat-models/TM-{TASK-ID}.md (lub null jeśli nie-security)
+
+# Dowód sukcesu (OPCJONALNE, pilot) — co poza autorem i modelem pokaże, że wynik jest dobry.
+# Jeden wpis na kryterium akceptacji z taska; `proof` to coś, co da się uruchomić lub sprawdzić bez opinii autora
+# (komenda, test, metryka, recenzent). Samoocena („przejrzałem, jest OK") nie jest dowodem.
+# success_evidence:
+#   - { criterion: "<kryterium z taska>", proof: "<komenda | test | metryka | recenzent>", expected: "<obserwowalny wynik>" }
 # Security (STRIDE/DREAD/LINDDUN) NIE tutaj — żyje w threat-models/. Tu tylko link + krótkie "Ryzyka".
 
 open_questions:                 # człowiek wypełnia answer; null = blokuje implementację

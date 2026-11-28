@@ -16,8 +16,8 @@ sources:
   - audit
 rule_ref: AUD-PROJECT-ORCHESTRATION-ANALYSIS
 first_seen: 2026-10-14
-last_seen: 2026-11-09
-occurrences: 25
+last_seen: 2026-11-25
+occurrences: 35
 projects:
   - juz-ide-blog
   - personal-blog
@@ -41,6 +41,16 @@ projects:
   - platform
   - vytches-ddd
   - marketing-hub-ds-0.10
+  - juz-ide-api-5
+  - juz-ide-api-6
+  - juz-ide-api-7
+  - juz-ide-api-8
+  - juz-ide-api-develop
+  - juz-ide-api-test
+  - juz-ide-mobile-app-1
+  - juz-ide-mobile-app-2
+  - juz-ide-mobile-app-3
+  - juz-ide-mobile-app-develop
 reopened_at: 2026-11-09
 reopened_from_status: dismissed
 previous_dismissed_reason: >
@@ -57,6 +67,16 @@ previous_dismissed_reason: >
 
 ## Occurrences
 
+- 2026-11-25 juz-ide-mobile-app-develop — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-11-25 juz-ide-mobile-app-3 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-11-25 juz-ide-mobile-app-2 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-11-25 juz-ide-mobile-app-1 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-11-25 juz-ide-api-test — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-11-25 juz-ide-api-develop — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-11-25 juz-ide-api-8 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-11-25 juz-ide-api-7 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-11-25 juz-ide-api-6 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-11-25 juz-ide-api-5 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
 - 2026-11-09 marketing-hub-ds-0.10 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
 - 2026-11-09 auth — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
 - 2026-10-30 auth — project-orchestration/analysis/TEMPLATE.md odbiega od centrali

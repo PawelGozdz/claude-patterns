@@ -48,9 +48,9 @@
       "then": { "properties": { "step": { "required": ["role"], "properties": { "role": { "enum": ["verifier", "gate"] } } } } }
     },
     {
-      "description": "step.delegation, step.delegatedRules i step.lintMisses (TASK-ORC-LINT-DELEGATION-001) istnieją wyłącznie w krokach roli verifier.",
+      "description": "step.delegation, step.delegatedRules i step.lintMisses (TASK-ORC-LINT-DELEGATION-001, bramka od TASK-ORC-LINT-DELEGATION-002) istnieją wyłącznie w krokach roli verifier i gate.",
       "if": { "required": ["step"], "properties": { "step": { "anyOf": [{ "required": ["delegation"] }, { "required": ["delegatedRules"] }, { "required": ["lintMisses"] }] } } },
-      "then": { "properties": { "step": { "required": ["role"], "properties": { "role": { "const": "verifier" } } } } }
+      "then": { "properties": { "step": { "required": ["role"], "properties": { "role": { "enum": ["verifier", "gate"] } } } } }
     },
     {
       "description": "step.checks (TASK-OBS-018) istnieje wyłącznie w krokach roli probe.",

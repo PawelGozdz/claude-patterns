@@ -458,14 +458,15 @@ const tests = [
     },
   },
   {
-    name: 'delegation-fields-only-in-verifier-steps-with-closed-values',
+    name: 'delegation-fields-only-in-verifier-and-gate-steps-with-closed-values',
     run(t) {
-      // TASK-ORC-LINT-DELEGATION-001 (E2a): tryb delegacji, reguły z listy i licznik przecieku — tylko krok weryfikatora.
+      // TASK-ORC-LINT-DELEGATION-001 (E2a) i -002 (E2b): tryb delegacji, reguły z listy i licznik przecieku — kroki weryfikatora i bramki.
       const mk = (step) => t.buildEvent({ kind: 'step.end', process: 'orchestrate', project: 'demo', runId: 'wf_dl', outcome: 'go', step });
       const good = {
         'on z regułami i lintMisses': { id: 'a:u:verifier#1', role: 'verifier', delegation: 'on', delegatedRules: ['command-handler:ch5'], lintMisses: 0 },
         'holdout': { id: 'a:u:verifier#1', role: 'verifier', delegation: 'holdout', delegatedRules: ['command-handler:ch5'], lintMisses: 2 },
         'fallback bez reguł': { id: 'a:u:verifier#1', role: 'verifier', delegation: 'fallback' },
+        'bramka końcowa (E2b)': { id: 'final:final:gate#1', role: 'gate', delegation: 'on', delegatedRules: ['command-handler:ch5'], lintMisses: 1 },
       };
       for (const [name, step] of Object.entries(good)) {
         const e = t.validateEvent(mk(step));
@@ -473,7 +474,7 @@ const tests = [
       }
       const bad = {
         'delegation w implementerze': { id: 'x', role: 'implementer', delegation: 'on' },
-        'delegatedRules w bramce': { id: 'x', role: 'gate', delegatedRules: ['a:b'] },
+        'delegatedRules w sondzie bramki': { id: 'x', role: 'probe', delegatedRules: ['a:b'] },
         'lintMisses w sondzie': { id: 'x', role: 'probe', lintMisses: 1 },
         'delegation bez roli': { id: 'x', delegation: 'on' },
         'zły tryb': { id: 'x', role: 'verifier', delegation: 'all' },
