@@ -64,10 +64,13 @@ telemetry collector), lenient detection (right line, or the rule named in free t
 count (kept out of the denominator) and cost. Part 2 gives cost, run and attempt counts per role, gate verdicts, and file- and
 test-level agreement with the merged diff.
 
-Cost per case (verifier + Sonnet gate + Opus gate) measured on 2026-11-28: about 0.53 to 0.73 USD, so the full 46-case corpus
-costs roughly 25 to 34 USD. Opus as the gate is 2 to 2.5 times the price of Sonnet per call.
+Cost measured on 2026-11-28: a gate call costs about 0.175 USD on Sonnet and 0.351 USD on Opus (2x), a verifier call about
+0.16 USD. The full 46-case corpus with both gates cost about 24 USD (verifier ran only on 6 cases, about 1 USD); adding the verifier everywhere would be about 31 USD.
+Full result: `results/seeded-bugs-full.json` (merged from five chunks with `--allow-engine-drift`; chunk 1 ran on engine
+`2e6d8d0`, the rest on `be1f11d`, the prompts differ by one footer wording).
 
-Part 2 is blocked in headless mode: the first step of `/orchestrate` writes `.claude/run-state/orchestrating.json`, and the harness
+**Part 2 (full `/orchestrate` replay) is blocked and out of scope.** The owner decided not to change the runner's permissions, so
+the part-2 acceptance criterion stays undone for this reason. The runner and corpus are kept but unused. Why it is blocked, in headless mode: the first step of `/orchestrate` writes `.claude/run-state/orchestrating.json`, and the harness
 protects `.claude/` paths independently of workspace trust. A trusted replay directory loads the project's settings but does not
 lift that check; only an explicit `Write(.claude/run-state/*)` allow rule would (not tried, it widens permissions).
 

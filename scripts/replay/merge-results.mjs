@@ -16,6 +16,7 @@ const argv = process.argv.slice(2);
 const oi = argv.indexOf('--out');
 const out = oi >= 0 ? argv[oi + 1] : null;
 const inputs = argv.filter((a, i) => !a.startsWith('--') && i !== oi + 1);
+// Użycie: … [--allow-engine-drift]
 const die = (msg) => { process.stderr.write(`✘ merge-results: ${msg}\n`); process.exit(1); };
 if (!out || inputs.length < 1) die('użycie: --out <plik> <porcja.json> [<porcja.json> …]');
 
@@ -29,8 +30,11 @@ const parts = inputs.map((f) => {
 
 const [{ r: first }] = parts;
 const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// `--allow-engine-drift`: jawna zgoda na scalenie porcji z różnych wersji silnika (np. po scaleniu niepowiązanej zmiany, która nie
+// dotyka reguł ani kart). Wersje trafiają do `engine.mergedVersions`; flagi silnika nadal muszą się zgadzać.
+const allowDrift = argv.includes('--allow-engine-drift');
 for (const { f, r } of parts) {
-  if (r.engine.version !== first.engine.version) die(`${f}: wersja silnika ${r.engine.version} ≠ ${first.engine.version}`);
+  if (!allowDrift && r.engine.version !== first.engine.version) die(`${f}: wersja silnika ${r.engine.version} ≠ ${first.engine.version} (świadomy wyjątek: --allow-engine-drift)`);
   if (!sameJson(r.engine.flags, first.engine.flags)) die(`${f}: flagi silnika różnią się od pierwszej porcji`);
   if (r.corpus.id !== first.corpus.id || r.corpus.sha !== first.corpus.sha) die(`${f}: inny korpus`);
 }
@@ -49,7 +53,7 @@ for (const { f, r } of parts) {
 const pairs = [...new Set(parts.flatMap(({ r }) => r.config.pairs))];
 const result = buildResult({
   kind: 'seeded-bugs',
-  engine: first.engine,
+  engine: allowDrift ? { ...parts[parts.length - 1].r.engine, mergedVersions: [...new Set(parts.map(({ r }) => r.engine.version))] } : first.engine,
   corpus: { ...first.corpus, sampled: new Set(runs.map((r) => r.caseId)).size },
   config: { ...first.config, pairs, roles: [...new Set(pairs.map((p) => p.split(':')[0]))], models: [...new Set(pairs.map((p) => p.split(':')[1]))],
     merged: parts.map(({ f, r }) => ({ file: f.split('/').pop(), runs: r.runs.length, costUsd: r.cost.totalUsd })) },

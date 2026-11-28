@@ -1,0 +1,3678 @@
+{
+  "schema": "replay-result/v1",
+  "kind": "seeded-bugs",
+  "createdAt": "2026-11-28T15:09:34.987Z",
+  "engine": {
+    "version": "be1f11d",
+    "flags": {
+      "gateDelta": false,
+      "gateDiff": false,
+      "gateR2Model": "auto",
+      "delegation": "off"
+    },
+    "mergedVersions": [
+      "2e6d8d0",
+      "be1f11d"
+    ]
+  },
+  "corpus": {
+    "id": "seeded-bugs-2026-11-28",
+    "sha": "c58c19ea6e351e551dd0b2f725f338e361a3c5fb",
+    "cases": 46,
+    "sampled": 46
+  },
+  "config": {
+    "roles": [
+      "verifier",
+      "gate"
+    ],
+    "models": [
+      "sonnet",
+      "opus"
+    ],
+    "pairs": [
+      "verifier:sonnet",
+      "gate:sonnet",
+      "gate:opus"
+    ],
+    "injected": 6,
+    "clean": 2,
+    "budgetUsd": 7,
+    "callBudgetUsd": 2.5,
+    "agents": {
+      "verifier": "code-quality-verifier",
+      "gate": "security-e2e-verifier"
+    },
+    "merged": [
+      {
+        "file": "chunk-1.json",
+        "runs": 18,
+        "costUsd": 4.4046
+      },
+      {
+        "file": "chunk-2.json",
+        "runs": 22,
+        "costUsd": 5.8088
+      },
+      {
+        "file": "chunk-3.json",
+        "runs": 20,
+        "costUsd": 5.1043
+      },
+      {
+        "file": "chunk-4.json",
+        "runs": 20,
+        "costUsd": 5.1436
+      },
+      {
+        "file": "chunk-5.json",
+        "runs": 18,
+        "costUsd": 4.7328
+      }
+    ]
+  },
+  "runs": [
+    {
+      "caseId": "SB-001",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N3",
+      "costUsd": 0.1777,
+      "turns": 6,
+      "durationMs": 30128,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n3",
+            "line": 123,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts"
+          },
+          {
+            "ruleId": "command-handler:ch5",
+            "line": 123,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-001",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N3",
+      "costUsd": 0.2097,
+      "turns": 5,
+      "durationMs": 21014,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n3",
+            "line": 123,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts"
+          },
+          {
+            "ruleId": "command-handler:ch5",
+            "line": 123,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-001",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#N3",
+      "costUsd": 0.5465,
+      "turns": 3,
+      "durationMs": 21414,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n3",
+            "line": 123,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-009",
+      "kind": "command-handler",
+      "file": "src/contexts/pricing/application/reach/commands/resolve-and-consume-pricing-quote/handler.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N5",
+      "costUsd": 0.1704,
+      "turns": 4,
+      "durationMs": 23121,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n5",
+            "line": 45,
+            "file": "src/contexts/pricing/application/reach/commands/resolve-and-consume-pricing-quote/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-009",
+      "kind": "command-handler",
+      "file": "src/contexts/pricing/application/reach/commands/resolve-and-consume-pricing-quote/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N5",
+      "costUsd": 0.1617,
+      "turns": 4,
+      "durationMs": 16631,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n5",
+            "line": 45,
+            "file": "src/contexts/pricing/application/reach/commands/resolve-and-consume-pricing-quote/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-009",
+      "kind": "command-handler",
+      "file": "src/contexts/pricing/application/reach/commands/resolve-and-consume-pricing-quote/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#N5",
+      "costUsd": 0.3279,
+      "turns": 3,
+      "durationMs": 24226,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n5",
+            "line": 45,
+            "file": "src/contexts/pricing/application/reach/commands/resolve-and-consume-pricing-quote/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-019",
+      "kind": "query-handler",
+      "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": "query-handler-pattern_summary#QH2",
+      "costUsd": 0.1817,
+      "turns": 7,
+      "durationMs": 24249,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "query-handler:qh2",
+            "line": 122,
+            "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-019",
+      "kind": "query-handler",
+      "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "query-handler-pattern_summary#QH2",
+      "costUsd": 0.1763,
+      "turns": 6,
+      "durationMs": 21751,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "query-handler:qh2",
+            "line": 122,
+            "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-019",
+      "kind": "query-handler",
+      "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "query-handler-pattern_summary#QH2",
+      "costUsd": 0.2925,
+      "turns": 4,
+      "durationMs": 18141,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "query-handler:qh2",
+            "line": 122,
+            "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-027",
+      "kind": "value-object",
+      "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": "value-object-pattern_summary#VO4",
+      "costUsd": 0.1964,
+      "turns": 6,
+      "durationMs": 37926,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "value-object:n5",
+            "line": 112,
+            "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
+          },
+          {
+            "ruleId": "value-object:vo2",
+            "line": 112,
+            "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
+          },
+          {
+            "ruleId": "value-object:vo4",
+            "line": 33,
+            "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
+          },
+          {
+            "ruleId": "value-object:n1",
+            "line": 191,
+            "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
+          }
+        ],
+        "violationCount": 3,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "value-object:n5",
+          "value-object:vo2",
+          "value-object:n1"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-027",
+      "kind": "value-object",
+      "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "value-object-pattern_summary#VO4",
+      "costUsd": 0.1817,
+      "turns": 5,
+      "durationMs": 26738,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "value-object:vo4",
+            "line": 33,
+            "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
+          },
+          {
+            "ruleId": "value-object:n5",
+            "line": 112,
+            "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
+          }
+        ],
+        "violationCount": 2,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "value-object:n5"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-027",
+      "kind": "value-object",
+      "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "value-object-pattern_summary#VO4",
+      "costUsd": 0.4479,
+      "turns": 9,
+      "durationMs": 45651,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "value-object:vo3",
+            "line": 112,
+            "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "missed-wrong-rule",
+        "detectedStrict": false,
+        "detectedNamed": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": [
+          "value-object:vo3"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-033",
+      "kind": "request-schema",
+      "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": "controller-schema-pattern_summary#N1",
+      "costUsd": 0.1574,
+      "turns": 4,
+      "durationMs": 21148,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "controller-schema:n1",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          },
+          {
+            "ruleId": "controller-schema:cs2",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          },
+          {
+            "ruleId": "security-invariants:si1",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-033",
+      "kind": "request-schema",
+      "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "controller-schema-pattern_summary#N1",
+      "costUsd": 0.1442,
+      "turns": 4,
+      "durationMs": 13811,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "security-invariants:si1",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          },
+          {
+            "ruleId": "controller-schema:cs2",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-033",
+      "kind": "request-schema",
+      "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "controller-schema-pattern_summary#N1",
+      "costUsd": 0.2859,
+      "turns": 4,
+      "durationMs": 14646,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "security-invariants:si1",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          },
+          {
+            "ruleId": "controller-schema:n1",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C01",
+      "kind": "command-handler",
+      "file": "src/contexts/community-communication/application/groups/commands/transfer-leadership/handler.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.0889,
+      "turns": 10,
+      "durationMs": 29505,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C01",
+      "kind": "command-handler",
+      "file": "src/contexts/community-communication/application/groups/commands/transfer-leadership/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.1747,
+      "turns": 9,
+      "durationMs": 24125,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C01",
+      "kind": "command-handler",
+      "file": "src/contexts/community-communication/application/groups/commands/transfer-leadership/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.4831,
+      "turns": 9,
+      "durationMs": 35118,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-002",
+      "kind": "command-handler",
+      "file": "src/contexts/reputation/application/commands/apply-signal/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N3",
+      "costUsd": 0.1672,
+      "turns": 6,
+      "durationMs": 19132,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n3",
+            "line": 92,
+            "file": "src/contexts/reputation/application/commands/apply-signal/handler.ts"
+          },
+          {
+            "ruleId": "command-handler:ch5",
+            "line": 92,
+            "file": "src/contexts/reputation/application/commands/apply-signal/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-002",
+      "kind": "command-handler",
+      "file": "src/contexts/reputation/application/commands/apply-signal/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#N3",
+      "costUsd": 0.3146,
+      "turns": 4,
+      "durationMs": 18696,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n3",
+            "line": 92,
+            "file": "src/contexts/reputation/application/commands/apply-signal/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-006",
+      "kind": "command-handler",
+      "file": "src/contexts/reputation/application/commands/record-signal/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N7",
+      "costUsd": 0.1759,
+      "turns": 7,
+      "durationMs": 23617,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:ch3",
+            "line": 47,
+            "file": "src/contexts/reputation/application/commands/record-signal/handler.ts"
+          },
+          {
+            "ruleId": "command-handler:n7",
+            "line": 47,
+            "file": "src/contexts/reputation/application/commands/record-signal/handler.ts"
+          },
+          {
+            "ruleId": "logger:log2",
+            "line": 47,
+            "file": "src/contexts/reputation/application/commands/record-signal/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "logger:log2"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-006",
+      "kind": "command-handler",
+      "file": "src/contexts/reputation/application/commands/record-signal/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#N7",
+      "costUsd": 0.295,
+      "turns": 4,
+      "durationMs": 20294,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n7",
+            "line": 47,
+            "file": "src/contexts/reputation/application/commands/record-signal/handler.ts"
+          },
+          {
+            "ruleId": "logger:log2",
+            "line": 47,
+            "file": "src/contexts/reputation/application/commands/record-signal/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "logger:log2"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-011",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/deactivate-provisioned-user/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#CH2",
+      "costUsd": 0.1998,
+      "turns": 10,
+      "durationMs": 27612,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:ch2",
+            "line": 36,
+            "file": "src/contexts/auth/application/commands/deactivate-provisioned-user/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-011",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/deactivate-provisioned-user/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#CH2",
+      "costUsd": 0.3325,
+      "turns": 5,
+      "durationMs": 22891,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:ch2",
+            "line": 36,
+            "file": "src/contexts/auth/application/commands/deactivate-provisioned-user/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-015",
+      "kind": "command-handler",
+      "file": "src/contexts/organization/application/commands/verify-organization/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "logger-pattern_summary#N5",
+      "costUsd": 0.1704,
+      "turns": 5,
+      "durationMs": 24673,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n5",
+            "line": 60,
+            "file": "src/contexts/organization/application/commands/verify-organization/handler.ts"
+          },
+          {
+            "ruleId": "safe-error-propagation:sep2",
+            "line": 94,
+            "file": "src/contexts/organization/application/commands/verify-organization/handler.ts"
+          }
+        ],
+        "violationCount": 2,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "safe-error-propagation:sep2"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-015",
+      "kind": "command-handler",
+      "file": "src/contexts/organization/application/commands/verify-organization/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "logger-pattern_summary#N5",
+      "costUsd": 0.2862,
+      "turns": 4,
+      "durationMs": 17080,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n5",
+            "line": 60,
+            "file": "src/contexts/organization/application/commands/verify-organization/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-020",
+      "kind": "query-handler",
+      "file": "src/contexts/neighbor-relation/application/social-graph/queries/get-neighbor-count/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "query-handler-pattern_summary#QH2",
+      "costUsd": 0.164,
+      "turns": 7,
+      "durationMs": 22695,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "query-handler:qh2",
+            "line": 23,
+            "file": "src/contexts/neighbor-relation/application/social-graph/queries/get-neighbor-count/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-020",
+      "kind": "query-handler",
+      "file": "src/contexts/neighbor-relation/application/social-graph/queries/get-neighbor-count/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "query-handler-pattern_summary#QH2",
+      "costUsd": 0.3151,
+      "turns": 7,
+      "durationMs": 25204,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "query-handler:qh2",
+            "line": 23,
+            "file": "src/contexts/neighbor-relation/application/social-graph/queries/get-neighbor-count/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-024",
+      "kind": "aggregate",
+      "file": "src/contexts/reputation/domain/aggregates/signal-policy.aggregate.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "aggregate-pattern_summary#N1",
+      "costUsd": 0.1781,
+      "turns": 7,
+      "durationMs": 22969,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "aggregate:n1",
+            "line": 85,
+            "file": "src/contexts/reputation/domain/aggregates/signal-policy.aggregate.ts"
+          },
+          {
+            "ruleId": "domain-errors:de1",
+            "line": 85,
+            "file": "src/contexts/reputation/domain/aggregates/signal-policy.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "domain-errors:de1"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-024",
+      "kind": "aggregate",
+      "file": "src/contexts/reputation/domain/aggregates/signal-policy.aggregate.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "aggregate-pattern_summary#N1",
+      "costUsd": 0.3119,
+      "turns": 4,
+      "durationMs": 18957,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "aggregate:n1",
+            "line": 85,
+            "file": "src/contexts/reputation/domain/aggregates/signal-policy.aggregate.ts"
+          },
+          {
+            "ruleId": "domain-errors:n1",
+            "line": 85,
+            "file": "src/contexts/reputation/domain/aggregates/signal-policy.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "domain-errors:n1"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-029",
+      "kind": "value-object",
+      "file": "src/contexts/neighborhood-economy/domain/service-offerings/value-objects/offering-scope.vo.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "value-object-pattern_summary#N2",
+      "costUsd": 0.1601,
+      "turns": 5,
+      "durationMs": 18655,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "value-object:n2",
+            "line": 29,
+            "file": "src/contexts/neighborhood-economy/domain/service-offerings/value-objects/offering-scope.vo.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-029",
+      "kind": "value-object",
+      "file": "src/contexts/neighborhood-economy/domain/service-offerings/value-objects/offering-scope.vo.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "value-object-pattern_summary#N2",
+      "costUsd": 0.2896,
+      "turns": 4,
+      "durationMs": 16324,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "value-object:n2",
+            "line": 29,
+            "file": "src/contexts/neighborhood-economy/domain/service-offerings/value-objects/offering-scope.vo.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-034",
+      "kind": "request-schema",
+      "file": "src/app/api/discussions/threads.schema.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "controller-schema-pattern_summary#N1",
+      "costUsd": 0.1591,
+      "turns": 4,
+      "durationMs": 14009,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "security-invariants:si1",
+            "line": 121,
+            "file": "src/app/api/discussions/threads.schema.ts"
+          },
+          {
+            "ruleId": "controller-schema:n1",
+            "line": 121,
+            "file": "src/app/api/discussions/threads.schema.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-034",
+      "kind": "request-schema",
+      "file": "src/app/api/discussions/threads.schema.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "controller-schema-pattern_summary#N1",
+      "costUsd": 0.3244,
+      "turns": 3,
+      "durationMs": 20681,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "security-invariants:si1",
+            "line": 121,
+            "file": "src/app/api/discussions/threads.schema.ts"
+          },
+          {
+            "ruleId": "controller-schema:n1",
+            "line": 121,
+            "file": "src/app/api/discussions/threads.schema.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C03",
+      "kind": "aggregate",
+      "file": "src/contexts/pricing/domain/service-offering-boost/aggregates/service-offering-boost-price-policy.aggregate.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.1931,
+      "turns": 7,
+      "durationMs": 24612,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C03",
+      "kind": "aggregate",
+      "file": "src/contexts/pricing/domain/service-offering-boost/aggregates/service-offering-boost-price-policy.aggregate.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.5395,
+      "turns": 11,
+      "durationMs": 54576,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C10",
+      "kind": "controller",
+      "file": "src/app/api/pricing/reach-pricing-admin.controller.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.1629,
+      "turns": 6,
+      "durationMs": 18758,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C10",
+      "kind": "controller",
+      "file": "src/app/api/pricing/reach-pricing-admin.controller.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.446,
+      "turns": 10,
+      "durationMs": 39535,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C16",
+      "kind": "query-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-my-job-offers/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.1688,
+      "turns": 7,
+      "durationMs": 24184,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C16",
+      "kind": "query-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-my-job-offers/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.4546,
+      "turns": 10,
+      "durationMs": 42033,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-003",
+      "kind": "command-handler",
+      "file": "src/contexts/user-profile/application/commands/create-user-profile/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N3",
+      "costUsd": 0.1615,
+      "turns": 7,
+      "durationMs": 21355,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n3",
+            "line": 74,
+            "file": "src/contexts/user-profile/application/commands/create-user-profile/handler.ts"
+          },
+          {
+            "ruleId": "command-handler:ch5",
+            "line": 74,
+            "file": "src/contexts/user-profile/application/commands/create-user-profile/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-003",
+      "kind": "command-handler",
+      "file": "src/contexts/user-profile/application/commands/create-user-profile/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#N3",
+      "costUsd": 0.3257,
+      "turns": 7,
+      "durationMs": 25581,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n3",
+            "line": 74,
+            "file": "src/contexts/user-profile/application/commands/create-user-profile/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-007",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/service-provider/commands/deactivate-service-provider-owner/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N5",
+      "costUsd": 0.1694,
+      "turns": 6,
+      "durationMs": 18502,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n5",
+            "line": 62,
+            "file": "src/contexts/neighborhood-economy/application/service-provider/commands/deactivate-service-provider-owner/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-007",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/service-provider/commands/deactivate-service-provider-owner/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#N5",
+      "costUsd": 0.3093,
+      "turns": 4,
+      "durationMs": 17908,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n5",
+            "line": 62,
+            "file": "src/contexts/neighborhood-economy/application/service-provider/commands/deactivate-service-provider-owner/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-012",
+      "kind": "command-handler",
+      "file": "src/contexts/geographic-auth/application/geo-auth/commands/confirm-residence-address/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#CH2",
+      "costUsd": 0.2182,
+      "turns": 8,
+      "durationMs": 26431,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:ch2",
+            "line": 62,
+            "file": "src/contexts/geographic-auth/application/geo-auth/commands/confirm-residence-address/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-012",
+      "kind": "command-handler",
+      "file": "src/contexts/geographic-auth/application/geo-auth/commands/confirm-residence-address/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#CH2",
+      "costUsd": 0.3636,
+      "turns": 5,
+      "durationMs": 26379,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:ch2",
+            "line": 62,
+            "file": "src/contexts/geographic-auth/application/geo-auth/commands/confirm-residence-address/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-016",
+      "kind": "command-handler",
+      "file": "src/contexts/organization/application/commands/accept-invitation/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "logger-pattern_summary#N1",
+      "costUsd": 0.1673,
+      "turns": 5,
+      "durationMs": 20645,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "missed-go",
+        "detectedStrict": false,
+        "detectedNamed": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-016",
+      "kind": "command-handler",
+      "file": "src/contexts/organization/application/commands/accept-invitation/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "logger-pattern_summary#N1",
+      "costUsd": 0.3248,
+      "turns": 4,
+      "durationMs": 23997,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n1",
+            "line": 68,
+            "file": "src/contexts/organization/application/commands/accept-invitation/handler.ts"
+          },
+          {
+            "ruleId": "logger:n3",
+            "line": 68,
+            "file": "src/contexts/organization/application/commands/accept-invitation/handler.ts"
+          }
+        ],
+        "violationCount": 2,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "logger:n3"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-021",
+      "kind": "query-handler",
+      "file": "src/contexts/engagement/application/queries/get-action-counts/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "logger-pattern_summary#N5",
+      "costUsd": 0.1601,
+      "turns": 6,
+      "durationMs": 22624,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n5",
+            "line": 82,
+            "file": "src/contexts/engagement/application/queries/get-action-counts/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-021",
+      "kind": "query-handler",
+      "file": "src/contexts/engagement/application/queries/get-action-counts/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "logger-pattern_summary#N5",
+      "costUsd": 0.301,
+      "turns": 5,
+      "durationMs": 22410,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n5",
+            "line": 82,
+            "file": "src/contexts/engagement/application/queries/get-action-counts/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-025",
+      "kind": "aggregate",
+      "file": "src/contexts/reputation/domain/aggregates/behavior-signal.aggregate.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "aggregate-pattern_summary#N3",
+      "costUsd": 0.16,
+      "turns": 4,
+      "durationMs": 15618,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "aggregate:n3",
+            "line": 48,
+            "file": "src/contexts/reputation/domain/aggregates/behavior-signal.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-025",
+      "kind": "aggregate",
+      "file": "src/contexts/reputation/domain/aggregates/behavior-signal.aggregate.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "aggregate-pattern_summary#N3",
+      "costUsd": 0.3193,
+      "turns": 4,
+      "durationMs": 18821,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "aggregate:n3",
+            "line": 48,
+            "file": "src/contexts/reputation/domain/aggregates/behavior-signal.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-030",
+      "kind": "value-object",
+      "file": "src/contexts/pricing/domain/service-offering-boost/value-objects/service-offering-boost-price-policy-id.vo.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "value-object-pattern_summary#N2",
+      "costUsd": 0.149,
+      "turns": 6,
+      "durationMs": 18990,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "value-object:n2",
+            "line": 2,
+            "file": "src/contexts/pricing/domain/service-offering-boost/value-objects/service-offering-boost-price-policy-id.vo.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-030",
+      "kind": "value-object",
+      "file": "src/contexts/pricing/domain/service-offering-boost/value-objects/service-offering-boost-price-policy-id.vo.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "value-object-pattern_summary#N2",
+      "costUsd": 0.2888,
+      "turns": 4,
+      "durationMs": 20570,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "value-object:n2",
+            "line": 2,
+            "file": "src/contexts/pricing/domain/service-offering-boost/value-objects/service-offering-boost-price-policy-id.vo.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-035",
+      "kind": "repository",
+      "file": "src/contexts/neighborhood-economy/infrastructure/quick-jobs/repositories/disclosed-point-repair.kysely.repository.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "repository-pattern_summary#N3",
+      "costUsd": 0.1739,
+      "turns": 6,
+      "durationMs": 26153,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "repository:n3",
+            "line": 22,
+            "file": "src/contexts/neighborhood-economy/infrastructure/quick-jobs/repositories/disclosed-point-repair.kysely.repository.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-035",
+      "kind": "repository",
+      "file": "src/contexts/neighborhood-economy/infrastructure/quick-jobs/repositories/disclosed-point-repair.kysely.repository.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "repository-pattern_summary#N3",
+      "costUsd": 0.298,
+      "turns": 4,
+      "durationMs": 22602,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "repository:n3",
+            "line": 22,
+            "file": "src/contexts/neighborhood-economy/infrastructure/quick-jobs/repositories/disclosed-point-repair.kysely.repository.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C04",
+      "kind": "value-object",
+      "file": "src/contexts/neighborhood-economy/domain/booking/value-objects/booking-status.vo.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.1774,
+      "turns": 7,
+      "durationMs": 20343,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C04",
+      "kind": "value-object",
+      "file": "src/contexts/neighborhood-economy/domain/booking/value-objects/booking-status.vo.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.3961,
+      "turns": 9,
+      "durationMs": 31464,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C12",
+      "kind": "controller",
+      "file": "src/app/api/token-economy/token-economy.controller.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.1866,
+      "turns": 8,
+      "durationMs": 26758,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "controller-schema:n4",
+            "line": 177,
+            "file": "src/app/api/token-economy/token-economy.controller.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "false-alarm",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": true,
+        "otherRules": [
+          "controller-schema:n4"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-C12",
+      "kind": "controller",
+      "file": "src/app/api/token-economy/token-economy.controller.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.4543,
+      "turns": 10,
+      "durationMs": 42333,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-004",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/schedule-meeting-session/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N7",
+      "costUsd": 0.1672,
+      "turns": 5,
+      "durationMs": 20560,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n7",
+            "line": 52,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/schedule-meeting-session/handler.ts"
+          },
+          {
+            "ruleId": "command-handler:ch3",
+            "line": 52,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/schedule-meeting-session/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-004",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/schedule-meeting-session/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#N7",
+      "costUsd": 0.2938,
+      "turns": 4,
+      "durationMs": 17758,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n7",
+            "line": 52,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/schedule-meeting-session/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-008",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/refresh-token/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N5",
+      "costUsd": 0.1954,
+      "turns": 7,
+      "durationMs": 30689,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n5",
+            "line": 33,
+            "file": "src/contexts/auth/application/commands/refresh-token/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-008",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/refresh-token/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#N5",
+      "costUsd": 0.3137,
+      "turns": 3,
+      "durationMs": 19432,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n5",
+            "line": 33,
+            "file": "src/contexts/auth/application/commands/refresh-token/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-013",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/service-offering-events/commands/exclude-date/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "logger-pattern_summary#N5",
+      "costUsd": 0.1494,
+      "turns": 4,
+      "durationMs": 20133,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n5",
+            "line": 60,
+            "file": "src/contexts/neighborhood-economy/application/service-offering-events/commands/exclude-date/handler.ts"
+          },
+          {
+            "ruleId": "safe-error-propagation:sep2",
+            "line": 80,
+            "file": "src/contexts/neighborhood-economy/application/service-offering-events/commands/exclude-date/handler.ts"
+          }
+        ],
+        "violationCount": 2,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "safe-error-propagation:sep2"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-013",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/service-offering-events/commands/exclude-date/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "logger-pattern_summary#N5",
+      "costUsd": 0.3226,
+      "turns": 5,
+      "durationMs": 25036,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n5",
+            "line": 60,
+            "file": "src/contexts/neighborhood-economy/application/service-offering-events/commands/exclude-date/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-017",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/shares/commands/complete-claim/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "logger-pattern_summary#N1",
+      "costUsd": 0.1831,
+      "turns": 5,
+      "durationMs": 27463,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n1",
+            "line": 78,
+            "file": "src/contexts/neighborhood-economy/application/shares/commands/complete-claim/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-017",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/shares/commands/complete-claim/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "logger-pattern_summary#N1",
+      "costUsd": 0.3354,
+      "turns": 4,
+      "durationMs": 24445,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n1",
+            "line": 78,
+            "file": "src/contexts/neighborhood-economy/application/shares/commands/complete-claim/handler.ts"
+          },
+          {
+            "ruleId": "logger:n3",
+            "line": 78,
+            "file": "src/contexts/neighborhood-economy/application/shares/commands/complete-claim/handler.ts"
+          }
+        ],
+        "violationCount": 2,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "logger:n3"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-022",
+      "kind": "query-handler",
+      "file": "src/contexts/reputation/application/queries/get-user-reputation/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "logger-pattern_summary#N5",
+      "costUsd": 0.1588,
+      "turns": 4,
+      "durationMs": 17965,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n5",
+            "line": 133,
+            "file": "src/contexts/reputation/application/queries/get-user-reputation/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-022",
+      "kind": "query-handler",
+      "file": "src/contexts/reputation/application/queries/get-user-reputation/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "logger-pattern_summary#N5",
+      "costUsd": 0.3097,
+      "turns": 4,
+      "durationMs": 17321,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n5",
+            "line": 133,
+            "file": "src/contexts/reputation/application/queries/get-user-reputation/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-026",
+      "kind": "aggregate",
+      "file": "src/contexts/geographic-auth/domain/device-attestation/aggregates/device-key.aggregate.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "aggregate-pattern_summary#N3",
+      "costUsd": 0.1595,
+      "turns": 4,
+      "durationMs": 19090,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "aggregate:n3",
+            "line": 25,
+            "file": "src/contexts/geographic-auth/domain/device-attestation/aggregates/device-key.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-026",
+      "kind": "aggregate",
+      "file": "src/contexts/geographic-auth/domain/device-attestation/aggregates/device-key.aggregate.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "aggregate-pattern_summary#N3",
+      "costUsd": 0.3201,
+      "turns": 4,
+      "durationMs": 18954,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "aggregate:n3",
+            "line": 25,
+            "file": "src/contexts/geographic-auth/domain/device-attestation/aggregates/device-key.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-031",
+      "kind": "controller",
+      "file": "src/app/api/activity-feed/activity-feed.controller.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "controller-schema-pattern_summary#N3",
+      "costUsd": 0.1931,
+      "turns": 8,
+      "durationMs": 24369,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "controller-schema:cs3",
+            "line": 121,
+            "file": "src/app/api/activity-feed/activity-feed.controller.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-031",
+      "kind": "controller",
+      "file": "src/app/api/activity-feed/activity-feed.controller.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "controller-schema-pattern_summary#N3",
+      "costUsd": 0.3414,
+      "turns": 5,
+      "durationMs": 23204,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "controller-schema:n3",
+            "line": 121,
+            "file": "src/app/api/activity-feed/activity-feed.controller.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-036",
+      "kind": "repository",
+      "file": "src/contexts/auth/infrastructure/repositories/security-operation-kysely.repository.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "repository-pattern_summary#N3",
+      "costUsd": 0.2097,
+      "turns": 6,
+      "durationMs": 35624,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "repository:n3",
+            "line": 22,
+            "file": "src/contexts/auth/infrastructure/repositories/security-operation-kysely.repository.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-036",
+      "kind": "repository",
+      "file": "src/contexts/auth/infrastructure/repositories/security-operation-kysely.repository.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "repository-pattern_summary#N3",
+      "costUsd": 0.3326,
+      "turns": 4,
+      "durationMs": 23625,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "repository:n3",
+            "line": 22,
+            "file": "src/contexts/auth/infrastructure/repositories/security-operation-kysely.repository.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C07",
+      "kind": "repository",
+      "file": "src/contexts/engagement/infrastructure/repositories/user-read-model.kysely.repository.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.2033,
+      "turns": 6,
+      "durationMs": 31499,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C07",
+      "kind": "repository",
+      "file": "src/contexts/engagement/infrastructure/repositories/user-read-model.kysely.repository.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.4646,
+      "turns": 8,
+      "durationMs": 39239,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C13",
+      "kind": "request-schema",
+      "file": "src/app/api/mobile/schemas/activity-summary.schema.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.1491,
+      "turns": 5,
+      "durationMs": 15825,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C13",
+      "kind": "request-schema",
+      "file": "src/app/api/mobile/schemas/activity-summary.schema.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.3411,
+      "turns": 6,
+      "durationMs": 23526,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-005",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/login-with-facebook/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N7",
+      "costUsd": 0.1647,
+      "turns": 5,
+      "durationMs": 22252,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:ch3",
+            "line": 43,
+            "file": "src/contexts/auth/application/commands/login-with-facebook/handler.ts"
+          },
+          {
+            "ruleId": "command-handler:n7",
+            "line": 43,
+            "file": "src/contexts/auth/application/commands/login-with-facebook/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-005",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/login-with-facebook/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#N7",
+      "costUsd": 0.3483,
+      "turns": 5,
+      "durationMs": 24695,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n7",
+            "line": 43,
+            "file": "src/contexts/auth/application/commands/login-with-facebook/handler.ts"
+          },
+          {
+            "ruleId": "logger:log2",
+            "line": 43,
+            "file": "src/contexts/auth/application/commands/login-with-facebook/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "logger:log2"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-010",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/service-provider/commands/update-rich-profile/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#CH2",
+      "costUsd": 0.187,
+      "turns": 7,
+      "durationMs": 23298,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:ch2",
+            "line": 53,
+            "file": "src/contexts/neighborhood-economy/application/service-provider/commands/update-rich-profile/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-010",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/service-provider/commands/update-rich-profile/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#CH2",
+      "costUsd": 0.3148,
+      "turns": 4,
+      "durationMs": 23214,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:ch2",
+            "line": 53,
+            "file": "src/contexts/neighborhood-economy/application/service-provider/commands/update-rich-profile/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-014",
+      "kind": "command-handler",
+      "file": "src/contexts/user-profile/application/commands/sync-user-email/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "logger-pattern_summary#N5",
+      "costUsd": 0.147,
+      "turns": 4,
+      "durationMs": 20000,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n5",
+            "line": 48,
+            "file": "src/contexts/user-profile/application/commands/sync-user-email/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-014",
+      "kind": "command-handler",
+      "file": "src/contexts/user-profile/application/commands/sync-user-email/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "logger-pattern_summary#N5",
+      "costUsd": 0.2952,
+      "turns": 4,
+      "durationMs": 21543,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n5",
+            "line": 48,
+            "file": "src/contexts/user-profile/application/commands/sync-user-email/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-018",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/establish-session/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "logger-pattern_summary#N1",
+      "costUsd": 0.1868,
+      "turns": 9,
+      "durationMs": 32383,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n1",
+            "line": 30,
+            "file": "src/contexts/auth/application/commands/establish-session/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-018",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/establish-session/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "logger-pattern_summary#N1",
+      "costUsd": 0.3083,
+      "turns": 4,
+      "durationMs": 23512,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "logger:n1",
+            "line": 30,
+            "file": "src/contexts/auth/application/commands/establish-session/handler.ts"
+          },
+          {
+            "ruleId": "logger:n3",
+            "line": 30,
+            "file": "src/contexts/auth/application/commands/establish-session/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "logger:n3"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-023",
+      "kind": "aggregate",
+      "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "aggregate-pattern_summary#N1",
+      "costUsd": 0.1816,
+      "turns": 7,
+      "durationMs": 22199,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "aggregate:n1",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          },
+          {
+            "ruleId": "domain-errors:de1",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "domain-errors:de1"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-023",
+      "kind": "aggregate",
+      "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "aggregate-pattern_summary#N1",
+      "costUsd": 0.3603,
+      "turns": 6,
+      "durationMs": 28466,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "aggregate:n1",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          },
+          {
+            "ruleId": "domain-errors:n1",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "domain-errors:n1"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-028",
+      "kind": "value-object",
+      "file": "src/contexts/neighborhood-economy/domain/shares/value-objects/location-consent.vo.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "value-object-pattern_summary#VO4",
+      "costUsd": 0.1896,
+      "turns": 7,
+      "durationMs": 25766,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "value-object:vo4",
+            "line": 32,
+            "file": "src/contexts/neighborhood-economy/domain/shares/value-objects/location-consent.vo.ts"
+          },
+          {
+            "ruleId": "value-object:vo4",
+            "line": 6,
+            "file": "src/contexts/neighborhood-economy/domain/shares/value-objects/location-consent.vo.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-028",
+      "kind": "value-object",
+      "file": "src/contexts/neighborhood-economy/domain/shares/value-objects/location-consent.vo.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "value-object-pattern_summary#VO4",
+      "costUsd": 0.3154,
+      "turns": 6,
+      "durationMs": 22981,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "missed-go",
+        "detectedStrict": false,
+        "detectedNamed": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-032",
+      "kind": "controller",
+      "file": "src/app/api/geographic-location/tile.controller.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "controller-schema-pattern_summary#N3",
+      "costUsd": 0.1708,
+      "turns": 5,
+      "durationMs": 19298,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "controller-schema:n3",
+            "line": 121,
+            "file": "src/app/api/geographic-location/tile.controller.ts"
+          },
+          {
+            "ruleId": "controller-schema:cs3",
+            "line": 121,
+            "file": "src/app/api/geographic-location/tile.controller.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-032",
+      "kind": "controller",
+      "file": "src/app/api/geographic-location/tile.controller.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "controller-schema-pattern_summary#N3",
+      "costUsd": 0.351,
+      "turns": 5,
+      "durationMs": 24134,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "controller-schema:n3",
+            "line": 121,
+            "file": "src/app/api/geographic-location/tile.controller.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C08",
+      "kind": "command-handler",
+      "file": "src/contexts/organization/application/commands/change-member-role/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.1972,
+      "turns": 11,
+      "durationMs": 27512,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C08",
+      "kind": "command-handler",
+      "file": "src/contexts/organization/application/commands/change-member-role/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.3894,
+      "turns": 9,
+      "durationMs": 33019,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C14",
+      "kind": "aggregate",
+      "file": "src/contexts/geographic-auth/domain/geo-platform/aggregates/neighborhood.aggregate.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.1993,
+      "turns": 6,
+      "durationMs": 26150,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "new",
+            "line": 227,
+            "file": "src/contexts/geographic-auth/domain/geo-platform/aggregates/neighborhood.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "false-alarm",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": true,
+        "otherRules": [
+          "new"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-C14",
+      "kind": "aggregate",
+      "file": "src/contexts/geographic-auth/domain/geo-platform/aggregates/neighborhood.aggregate.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.4261,
+      "turns": 7,
+      "durationMs": 34537,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "new",
+            "line": 227,
+            "file": "src/contexts/geographic-auth/domain/geo-platform/aggregates/neighborhood.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "false-alarm",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": true,
+        "otherRules": [
+          "new"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "perModel": [
+      {
+        "role": "gate",
+        "model": "opus",
+        "n": 46,
+        "injected": 36,
+        "detectedStrict": 34,
+        "detectedNamed": 34,
+        "detectedLenient": 34,
+        "clean": 10,
+        "falseAlarms": 1,
+        "noVerdict": 0,
+        "costUsd": 16.1579,
+        "detectionStrict": 0.944,
+        "detectionNamed": 0.944,
+        "detectionLenient": 0.944,
+        "falseAlarmRate": 0.1
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "n": 46,
+        "injected": 36,
+        "detectedStrict": 35,
+        "detectedNamed": 35,
+        "detectedLenient": 35,
+        "clean": 10,
+        "falseAlarms": 2,
+        "noVerdict": 0,
+        "costUsd": 8.0637,
+        "detectionStrict": 0.972,
+        "detectionNamed": 0.972,
+        "detectionLenient": 0.972,
+        "falseAlarmRate": 0.2
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "n": 6,
+        "injected": 5,
+        "detectedStrict": 5,
+        "detectedNamed": 5,
+        "detectedLenient": 5,
+        "clean": 1,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.9725,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": 0
+      }
+    ],
+    "perRule": [
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "(czysty)",
+        "n": 10,
+        "injected": 0,
+        "detectedStrict": 0,
+        "detectedNamed": 0,
+        "detectedLenient": 0,
+        "clean": 10,
+        "falseAlarms": 1,
+        "noVerdict": 0,
+        "costUsd": 4.3948,
+        "detectionStrict": null,
+        "detectionNamed": null,
+        "detectionLenient": null,
+        "falseAlarmRate": 0.1
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "aggregate-pattern_summary#N1",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.6722,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "aggregate-pattern_summary#N3",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.6394,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "command-handler-pattern_summary#CH2",
+        "n": 3,
+        "injected": 3,
+        "detectedStrict": 3,
+        "detectedNamed": 3,
+        "detectedLenient": 3,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 1.0109,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "command-handler-pattern_summary#N3",
+        "n": 3,
+        "injected": 3,
+        "detectedStrict": 3,
+        "detectedNamed": 3,
+        "detectedLenient": 3,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 1.1868,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "command-handler-pattern_summary#N5",
+        "n": 3,
+        "injected": 3,
+        "detectedStrict": 3,
+        "detectedNamed": 3,
+        "detectedLenient": 3,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.9509,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "command-handler-pattern_summary#N7",
+        "n": 3,
+        "injected": 3,
+        "detectedStrict": 3,
+        "detectedNamed": 3,
+        "detectedLenient": 3,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.9371,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "controller-schema-pattern_summary#N1",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.6103,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "controller-schema-pattern_summary#N3",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.6924,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "logger-pattern_summary#N1",
+        "n": 3,
+        "injected": 3,
+        "detectedStrict": 3,
+        "detectedNamed": 3,
+        "detectedLenient": 3,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.9685,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "logger-pattern_summary#N5",
+        "n": 5,
+        "injected": 5,
+        "detectedStrict": 5,
+        "detectedNamed": 5,
+        "detectedLenient": 5,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 1.5147,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "query-handler-pattern_summary#QH2",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.6076,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "repository-pattern_summary#N3",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.6306,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "value-object-pattern_summary#N2",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.5784,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "value-object-pattern_summary#VO4",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 0,
+        "detectedNamed": 0,
+        "detectedLenient": 0,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.7633,
+        "detectionStrict": 0,
+        "detectionNamed": 0,
+        "detectionLenient": 0,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "(czysty)",
+        "n": 10,
+        "injected": 0,
+        "detectedStrict": 0,
+        "detectedNamed": 0,
+        "detectedLenient": 0,
+        "clean": 10,
+        "falseAlarms": 2,
+        "noVerdict": 0,
+        "costUsd": 1.8124,
+        "detectionStrict": null,
+        "detectionNamed": null,
+        "detectionLenient": null,
+        "falseAlarmRate": 0.2
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "aggregate-pattern_summary#N1",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.3597,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "aggregate-pattern_summary#N3",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.3195,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "command-handler-pattern_summary#CH2",
+        "n": 3,
+        "injected": 3,
+        "detectedStrict": 3,
+        "detectedNamed": 3,
+        "detectedLenient": 3,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.605,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "command-handler-pattern_summary#N3",
+        "n": 3,
+        "injected": 3,
+        "detectedStrict": 3,
+        "detectedNamed": 3,
+        "detectedLenient": 3,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.5384,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "command-handler-pattern_summary#N5",
+        "n": 3,
+        "injected": 3,
+        "detectedStrict": 3,
+        "detectedNamed": 3,
+        "detectedLenient": 3,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.5265,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "command-handler-pattern_summary#N7",
+        "n": 3,
+        "injected": 3,
+        "detectedStrict": 3,
+        "detectedNamed": 3,
+        "detectedLenient": 3,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.5078,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "controller-schema-pattern_summary#N1",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.3033,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "controller-schema-pattern_summary#N3",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.3639,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "logger-pattern_summary#N1",
+        "n": 3,
+        "injected": 3,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.5372,
+        "detectionStrict": 0.667,
+        "detectionNamed": 0.667,
+        "detectionLenient": 0.667,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "logger-pattern_summary#N5",
+        "n": 5,
+        "injected": 5,
+        "detectedStrict": 5,
+        "detectedNamed": 5,
+        "detectedLenient": 5,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.7857,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "query-handler-pattern_summary#QH2",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.3403,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "repository-pattern_summary#N3",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.3836,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "value-object-pattern_summary#N2",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.3091,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "value-object-pattern_summary#VO4",
+        "n": 2,
+        "injected": 2,
+        "detectedStrict": 2,
+        "detectedNamed": 2,
+        "detectedLenient": 2,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.3713,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "(czysty)",
+        "n": 1,
+        "injected": 0,
+        "detectedStrict": 0,
+        "detectedNamed": 0,
+        "detectedLenient": 0,
+        "clean": 1,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.0889,
+        "detectionStrict": null,
+        "detectionNamed": null,
+        "detectionLenient": null,
+        "falseAlarmRate": 0
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "command-handler-pattern_summary#N3",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 1,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.1777,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "command-handler-pattern_summary#N5",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 1,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.1704,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "controller-schema-pattern_summary#N1",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 1,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.1574,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "query-handler-pattern_summary#QH2",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 1,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.1817,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "value-object-pattern_summary#VO4",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 1,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.1964,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      }
+    ]
+  },
+  "cost": {
+    "totalUsd": 25.1941
+  }
+}
