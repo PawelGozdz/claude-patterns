@@ -50,9 +50,9 @@ Dla porównania, ta sama skrzynka inaczej liczona: tylko rekordy `proposed` 183 
 
 **Kryterium 1 (poniżej 50%) nie jest spełnione i migracja tego nie zmieni.** Stare rekordy mają sygnaturę z prozy i nie mają pól,
 po których dałoby się je połączyć. Ścisłe wydobycie pól z prozy (karta `*.md` z jednym identyfikatorem reguły albo jedna pełna
-ścieżka) daje wynik tylko dla części rekordów, a dwóch z tą samą sygnaturą nie ma ani jednej pary: 0 scaleń. Dodatkowo 316 z 526
-rekordów nie jest `proposed` (decyzje człowieka, ich id są cytowane w taskach), 16 `proposed` jest cytowanych poza skrzynką, a 181
-nie ma pól albo ma regułę silnika. 13 rekordów dałoby się przemianować na sygnaturę z pól, ale przemianowanie nic nie scala,
+ścieżka) daje wynik tylko dla części rekordów i żadne dwa rekordy nie wychodzą z tą samą sygnaturą: 0 scaleń. 316 z 526
+rekordów nie jest `proposed` (to decyzje człowieka, a ich id są cytowane w taskach), 16 `proposed` jest cytowanych poza skrzynką,
+181 nie ma pól albo ma regułę silnika. 13 rekordów dałoby się przemianować na sygnaturę z pól, ale przemianowanie nic nie scala,
 a część wydobytych nazw jest wyraźnie błędna, więc jest za flagą `--rename` i nie zostało zastosowane. Skrzynka nie została zmieniona.
 
 Udział spadnie dopiero od nowych zgłoszeń z polami (część 1 tego zadania). Pomiar po wdrożeniu: ponowić `report-deviation --list`
