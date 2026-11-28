@@ -261,6 +261,11 @@ const CONTROLLER = ['export class C {', '  @RateLimit(Limits.get)', '  @AuthEndp
     && node('scripts/replay/merge-results.mjs', ['--out', path.join(tmp, 'x.json'), pA, pD]).status === 1
     && node('scripts/replay/merge-results.mjs', ['--out', path.join(tmp, 'x.json'), pA, pA]).status === 1);
 
+  const drift = node('scripts/replay/merge-results.mjs', ['--out', path.join(tmp, 'ac.json'), '--allow-engine-drift', pA, pC]);
+  const driftJson = drift.status === 0 ? JSON.parse(fs.readFileSync(path.join(tmp, 'ac.json'), 'utf8')) : null;
+  check('E9.6b --allow-engine-drift scala różne wersje i zapisuje je w engine.mergedVersions; inne flagi nadal odmowa',
+    !!driftJson && driftJson.engine.mergedVersions.join() === 'v1,v2' && node('scripts/replay/merge-results.mjs', ['--out', path.join(tmp, 'x.json'), '--allow-engine-drift', pA, pD]).status === 1, drift.stderr);
+
   // Rescore: zapisane ID ze starego normalizatora (`query-handler-pattern:qh2`) ma po przeliczeniu dać ścisłe wykrycie.
   const qh = m.cases.find((c) => c.injected && /query-handler/.test(c.injected.rule) && /#QH2$/.test(c.injected.rule));
   const old = mkPart(qh.id, 'v1', {});

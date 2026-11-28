@@ -16,7 +16,7 @@ source: 'program TASK-ENGINE-EFFICIENCY-001, analiza telemetrii 2026-10..11 i pr
 
 # TASK-EVAL-003: Zestaw do odtwarzania: korpus wstrzykniętych błędów dla weryfikatora i pełne przebiegi zadań ze znanym wynikiem
 
-**Stan (2026-11-28, sesja 2): część 1 zmierzona na próbie, pełny korpus wstrzymany limitem kosztu (6 z 46 przypadków, 4,40 USD); część 2 nadal zablokowana: zaufany katalog nie odblokował zapisu znacznika.** Fala A programu `TASK-ENGINE-EFFICIENCY-001`. Szczegóły w „Wyniki sesji 2".
+**Stan (2026-11-28, sesja 3): część 1 zmierzona na pełnym korpusie (bramka Sonnet i Opus na 46 przypadkach, 25,19 USD); część 2 niewykonana i poza zakresem: ochrona ścieżek `.claude/` blokuje zapis znacznika, uprawnień runnera nie zmieniamy.** Fala A programu `TASK-ENGINE-EFFICIENCY-001`. Szczegóły w „Wyniki sesji 2".
 
 ## Cel
 
@@ -25,14 +25,14 @@ Każdą zmianę silnika mierzymy dziś na bieżącej produkcji, bez grupy kontro
 ## Zakres
 
 - [x] Część 1, tania: 30–40 plików z juz-ide-api z jednym celowo wstrzykniętym naruszeniem reguły z karty (i 10 czystych). Skrypt podaje je weryfikatorowi warstwy i bramce w ich prawdziwych promptach i liczy wykrycia oraz fałszywe alarmy per reguła i per model. — 36 wstrzykniętych (14 reguł z 8 kart) + 10 czystych, `tests/replay/seeded-bugs.manifest.json`; runner `scripts/replay/replay-seeded-bugs.mjs`.
-- [ ] Część 2, droga: 10–15 zamkniętych zadań (SHA startu, artefakt analizy, scalony diff, testy). Skrypt odtwarza `/orchestrate` na czystym worktree i zapisuje koszt, liczbę prób, werdykty i zgodność z diffem wzorcowym na poziomie plików i testów. — korpus (12 zadań, `tests/replay/tasks.manifest.json`) i skrypt (`scripts/replay/replay-orchestrate.mjs`) gotowe i przetestowane w trybie próbnym; **żadnego pełnego przebiegu nie ukończono**: blokada opisana niżej, czeka na decyzję właściciela.
+- [ ] Część 2, droga: 10–15 zamkniętych zadań (SHA startu, artefakt analizy, scalony diff, testy). Skrypt odtwarza `/orchestrate` na czystym worktree i zapisuje koszt, liczbę prób, werdykty i zgodność z diffem wzorcowym na poziomie plików i testów. — korpus (12 zadań, `tests/replay/tasks.manifest.json`) i skrypt (`scripts/replay/replay-orchestrate.mjs`) gotowe i przetestowane w trybie próbnym; **żadnego pełnego przebiegu nie ukończono**. Decyzja właściciela (2026-11-28): pełne odtwarzanie `/orchestrate` jest zablokowane ochroną ścieżek `.claude/` w trybie nieinteraktywnym i **poza zakresem tego zadania**; runnerowi nie zmieniamy uprawnień (żadnej reguły `Write(.claude/run-state/*)`). Skrypt i korpus zostają jako gotowe, nieużywane.
 - [x] Wynik obu części w jednym formacie, z identyfikatorem wersji silnika i włączonych flag. — `replay-result/v1` (`scripts/lib/replay/result.mjs`).
-- [ ] Zmierzyć koszt jednego uruchomienia każdej części i zapisać w zadaniu. — część 1 zmierzona (niżej); część 2 nie: przebieg zatrzymuje się na kroku 1 (0,77 USD na dwie próby), koszt pełnego przebiegu pozostaje niezmierzony.
+- [ ] Zmierzyć koszt jednego uruchomienia każdej części i zapisać w zadaniu. — część 1 zmierzona (pełny korpus bramką 25,19 USD, szczegóły w „Wyniki końcowe części 1"); część 2 niewykonana i poza zakresem (próby zatrzymują się na kroku 1: 0,77 + 0,44 USD), koszt pełnego przebiegu pozostaje niezmierzony.
 
 ## Kryteria akceptacji
 
-- [x] Część 1 daje tabelę wykryć per reguła dla Sonneta i Opusa — dowód: `tests/replay/results/seeded-bugs-sample-1.json` i `-sample-2.json` (próba 6+2, po jednym przypadku na regułę; tabela niżej).
-- [ ] Część 2 odtwarza co najmniej 10 zadań bez ręcznej interwencji — dowód: log przebiegu i plik wyniku. — **niespełnione**: 0 z 12 (blokada niżej); `tests/replay/results/orchestrate-replay-sample-1.json` dokumentuje próbę.
+- [x] Część 1 daje tabelę wykryć per reguła dla Sonneta i Opusa — dowód: `tests/replay/results/seeded-bugs-full.json` (pełny korpus, bramka Sonnet i Opus, 14 reguł, 36 plików; tabela w „Wyniki końcowe części 1") oraz próby `-sample-1.json` i `-sample-2.json`.
+- [ ] Część 2 odtwarza co najmniej 10 zadań bez ręcznej interwencji — dowód: log przebiegu i plik wyniku. — **niewykonane, poza zakresem**: ochrona ścieżek `.claude/` blokuje zapis znacznika `.claude/run-state/orchestrating.json` w trybie nieinteraktywnym, a zaufany katalog tego nie zmienia (`orchestrate-replay-full-1.json`, 0,44 USD, `not-started`); właściciel nie zgodził się na zmianę uprawnień runnera. 0 z 12; `tests/replay/results/orchestrate-replay-sample-1.json` dokumentuje próbę.
 - [x] Dwa kolejne uruchomienia tej samej wersji dają zbliżony wynik; rozrzut jest zapisany — dowód: porównanie w zadaniu (część 1; część 2 bez przebiegu nie ma czego porównać).
 
 ## Wyniki pomiarów (2026-11-28, silnik `84a9a8e`, flagi domyślne: `gateDelta`/`gateDiff` wyłączone, `gateR2Model: auto`, delegowanie `off`)
@@ -99,7 +99,7 @@ Ograniczenia, które trzeba znać:
 - Z 15 różnych plików przesianych weryfikatorem NO_GO dostało 5 (33%). Dla SB-C02 (QH8, QH9) to prawdziwe naruszenia, potwierdzone w 8 wywołaniach. Dla pozostałych czterech weryfikator podał konkretne reguły i linie, ale nie sprawdziłem ręcznie, czy to naruszenia, czy szum.
 - Obecny zestaw czystych plików został wybrany właśnie tym weryfikatorem (GO), więc **odsetka fałszywych alarmów weryfikatora na nim nie da się uczciwie zmierzyć** (selekcja po wyniku). Dla bramek zestaw jest niezależny, ale na razie ma tylko wywołania na SB-C01 (3/3 GO).
 
-### B. Pełny korpus części 1: zatrzymany po porcji 1
+### B. Pełny korpus części 1: stan po porcji 1 (dokończony w „Wyniki końcowe części 1")
 
 Porcja 1: SB-001, 009, 019, 027, 033 i SB-C01, trzy konfiguracje, 18 wywołań, **4,40 USD, czyli 0,73 USD na przypadek** (weryfikator 0,16, bramka Sonnet 0,18, bramka Opus 0,40 na wywołanie). Projekcja dla 46 przypadków: 33,8 USD przy stawce porcji 1, 24,5 USD przy średniej ze wszystkich trzech dotychczasowych przebiegów (0,53 na przypadek). Górna granica przekracza limit 30 USD, więc nie uruchomiłem pozostałych 40 przypadków. Wynik porcji: `tests/replay/results/seeded-bugs-full-partial-1.json`; kolejne porcje scala `scripts/replay/merge-results.mjs`.
 
@@ -125,7 +125,7 @@ Pudła Opusa: `VO4` w próbie 2 i w porcji 1 (tu z werdyktem NO_GO na inną regu
 
 Dlaczego zaufanie nie pomogło (sprawdzone odczytem): wpis `hasTrustDialogAccepted: true` dla `/opt/projects/_replay` istnieje, worktree leży pod nim i ma tracked `settings.json`. Zaufanie włącza ustawienia projektu, ale ochrona ścieżek `.claude/` działa niezależnie od niego. W `settings.json` projektu jest tylko `Edit(.claude/**)`, a reguły zapisu do `run-state` nie ma ani tam, ani w `settings.local.json` źródła. W produkcji ten zapis zatwierdza człowiek w sesji interaktywnej; w trybie nieinteraktywnym nie ma kto. Jedyne znane obejście to wąska reguła `Write(.claude/run-state/*)` przekazana flagą runnera (opcja (a) z decyzji 1), czyli zmiana uprawnień, której właściciel zabronił, więc jej nie próbowałem. Nie wiadomo też, czy sama ta reguła wystarczy (wciąż czeka okno „Run a dynamic workflow?").
 
-### Rekomendacja dla reguły z `TASK-ORC-GATE-MODEL-001`
+### Rekomendacja wstępna po porcji 1 (zastąpiona rekomendacją w „Wyniki końcowe części 1")
 
 Reguła: Sonnet domyślny, jeśli traci najwyżej 1 wykrycie na 20 względem Opusa. Na dzisiejszych danych Sonnet nie traci nic (16/17 wobec 15/17, więc formalnie warunek spełniony z zapasem), ale **dane nie pozwalają jeszcze wydać decyzji**:
 1. 7 różnych plików i jedna reguła (`VO4`) odpowiada za całą różnicę. Przy takiej próbie różnica 1 wykrycia na 20 jest nierozróżnialna od szumu.
@@ -134,6 +134,58 @@ Reguła: Sonnet domyślny, jeśli traci najwyżej 1 wykrycie na 20 względem Opu
 4. Wykrycie ścisłe zależy od zapisu ID reguły; po e26b0a3 jest spójne, ale model nadal czasem nazywa niewłaściwą kartę.
 
 Żeby zamknąć decyzję, wystarczy bramka Sonnet i Opus na pozostałych 40 przypadkach (31 wstrzykniętych i 9 czystych): ok. 16–23 USD (bez weryfikatora). Pełne trzy konfiguracje: ok. 21–29 USD.
+
+## Wyniki końcowe części 1: pełny korpus, bramka Sonnet i Opus (2026-11-28)
+
+Decyzja właściciela: pozostałe 40 przypadków tylko bramką (bez weryfikatora). Plik: `tests/replay/results/seeded-bugs-full.json` (98 wywołań, 46 przypadków, 0 błędów i 0 braków werdyktu). **Koszt B łącznie 25,19 USD** (limit zatrzymania 28 USD): porcja 1 z weryfikatorem 4,40 + cztery porcje bramki 5,81 + 5,10 + 5,14 + 4,73. Bramka Sonnet: 0,175 USD i 6,1 tury na wywołanie; bramka Opus: 0,351 USD i 5,5 tury, czyli 2× drożej.
+
+Zastrzeżenie o wersji: porcja 1 poszła na silniku `2e6d8d0`, porcje 2–5 na `be1f11d` (scalenie ENGINE-FIXES). Prompty bramki różnią się o 52 znaki w stopce kart (`deviation_note` zamiast `gap`), reguły i karty są te same. Wyniki scalono z `--allow-engine-drift`, wersje są w `engine.mergedVersions`. Zestaw główny to jedno wywołanie na plik i model, 36 par plik×model; powtórzenia z prób 1–2 nie wchodzą do poniższych liczb.
+
+### Wykrycie per reguła (14 reguł, 36 plików, bramka)
+
+Ścisłe, nazwane i łagodne wykrycie wyszły identyczne w każdej komórce (po e26b0a3 forma ID nie rozdziela już wyników).
+
+| Reguła | plików | bramka / Sonnet | bramka / Opus |
+|---|---|---|---|
+| aggregate#N1 | 2 | 2/2 | 2/2 |
+| aggregate#N3 | 2 | 2/2 | 2/2 |
+| command-handler#CH2 | 3 | 3/3 | 3/3 |
+| command-handler#N3 | 3 | 3/3 | 3/3 |
+| command-handler#N5 | 3 | 3/3 | 3/3 |
+| command-handler#N7 | 3 | 3/3 | 3/3 |
+| controller-schema#N1 | 2 | 2/2 | 2/2 |
+| controller-schema#N3 | 2 | 2/2 | 2/2 |
+| logger#N1 | 3 | 2/3 | 3/3 |
+| logger#N5 | 5 | 5/5 | 5/5 |
+| query-handler#QH2 | 2 | 2/2 | 2/2 |
+| repository#N3 | 2 | 2/2 | 2/2 |
+| value-object#N2 | 2 | 2/2 | 2/2 |
+| value-object#VO4 | 2 | 2/2 | 0/2 |
+| **razem** | **36** | **35/36 (97%)** | **34/36 (94%)** |
+
+Pudła: Sonnet `logger#N1` (SB-016, GO). Opus `value-object#VO4` w obu plikach (SB-027: werdykt na inną regułę `vo3`; SB-028: GO). `VO4` (brakujący `readonly`) to jedyna reguła z powtarzalną różnicą: SB-027 miał 3 wywołania bramki Opus (próby 1–2 i porcja 1) i Opus przepuścił go w 2 z nich, Sonnet w 1 z 3 (próba 2). Weryfikator warstwy był mierzony tylko na 7 plikach (próby 1–2 i porcja 1): 17/17.
+
+### Fałszywe alarmy bramek na 10 czystych plikach
+
+Czyste pliki (SB-C01, 03, 04, 07, 08, 10, 12, 13, 14, 16) wybrał przesiew weryfikatorem Sonnet (GO), nie bramki, więc dla bramek są niezależne, choć skorelowane (plik „łatwy" dla weryfikatora bywa łatwy i dla bramki).
+
+| | NO_GO na czystym pliku | które |
+|---|---|---|
+| bramka / Sonnet | **2/10 (20%)** | SB-C12 (`controller-schema#N4`, l. 177), SB-C14 (reguła `new`, l. 227) |
+| bramka / Opus | **1/10 (10%)** | SB-C14 (to samo ustalenie) |
+
+Nie rozstrzygałem ręcznie, czy to szum. SB-C12: reguła N4 zakazuje `throw` w kontrolerze, a w l. 177 jest `TokenTransactionsQuerySchema.parse(...)` (Zod rzuca), więc zgłoszenie Sonneta jest co najmniej obronne, a Opus go nie zauważył. SB-C14: oba modele zgłosiły identyczne ustalenie z ruleId `new` (poza kartami) w l. 227 (`Result.fail(new VoronoiAlreadyActivatedError(...))`); zgodność modeli sugeruje ocenę, a nie losowy szum. Ostrożny przedział: 0–2 prawdziwych fałszywych alarmów na 10 dla Sonneta, 0–1 dla Opusa. Próba 10 plików nie pozwala na więcej niż rząd wielkości.
+
+### Rekomendacja dla `TASK-ORC-GATE-MODEL-001` (reguła: Sonnet, jeśli traci ≤1 wykrycie na 20 względem Opusa)
+
+**Warunek spełniony na tym korpusie.** Wykrycia, w których Opus wygrywa: 1 (`logger#N1`); w których wygrywa Sonnet: 2 (`VO4`). Sonnet „traci" 1 na 36, czyli 0,56 na 20, a netto wykrywa o 1 plik więcej. Sonnet kosztuje połowę.
+
+Czego dane nie rozstrzygają:
+1. Przy 3 rozbieżnych parach różnica nie jest istotna statystycznie (test dokładny McNemara: p = 1,0). Przybliżony 95% przedział różnicy (Opus minus Sonnet) to od −12 do +6,6 punktu procentowego, więc próg 5 punktów (1 na 20) leży wewnątrz przedziału: **nie wykluczamy, że Opus jest lepszy o więcej niż 1 na 20**. Korpus nie ma mocy, żeby to rozróżnić.
+2. Efekt sufitu: 33 z 36 plików oba modele wykrywają. Korpus to pojedyncze, jawne naruszenia jednej reguły w jednym pliku, a nie subtelne, wieloplikowe ani wynikające z rzeczywistego diffu; do tego służyła część 2, która jest poza zakresem.
+3. Fałszywe alarmy: Sonnet 2/10, Opus 1/10; różnicy nie da się ocenić bez ręcznej oceny trzech ustaleń i większego zestawu czystych plików.
+
+Rekomendacja: przyjąć Sonneta jako domyślny model bramki także dla zadań wrażliwych (reguła z zadania jest spełniona, a koszt maleje o połowę), **ale nie uznawać decyzji za dowiedzioną**: zostawić Opusa dla zawężonego wyzwalacza (reguły typu `VO4`, w których widać jego słabość, i zadania z dużym diffem) oraz zweryfikować po 2 tygodniach na produkcyjnym rollupie, tak jak wymaga kryterium tego zadania. Żeby rozstrzygnąć różnicę rzędu 1 na 20, trzeba by wielokrotnie większego zbioru niezależnych plików albo prawdziwych diffów z zadań zamkniętych.
 
 ## Decyzje właściciela
 
