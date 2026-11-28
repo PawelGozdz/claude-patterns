@@ -14,6 +14,12 @@ project:
   # Prefiks `./` = blok lokalny z .claude/blocks/<nazwa>.yml.
   stack_blocks: [nestjs, ddd, kysely]
 
+  # OPCJONALNIE (ORC-181): zakres oceny weryfikatora warstwy w /orchestrate. Domyślnie `full` (karty reguł
+  # i ocena kodu). `completeness` = weryfikator sprawdza WYŁĄCZNIE kompletność zadania, bez kart reguł; kod
+  # sprawdzają sondy (typecheck, testy, conformance, lint-ratchet, dep:validate) i bramka końcowa. Inna
+  # wartość zatrzymuje materializację. Pilot: juz-ide-api-5. Zob. docs/tasks/TASK-ORC-VERIFIER-COMPLETENESS-001.md
+  # verifier_scope: completeness
+
   # SZABLON, nie konfiguracja: `stack_profile` wybiera już tylko sekcje szablonu
   # CLAUDE.md i zestaw hooków w setup-project.sh. Nie steruje doborem wzorców,
   # agentów ani bramek — tym zajmuje się wyłącznie kompozycja powyżej.

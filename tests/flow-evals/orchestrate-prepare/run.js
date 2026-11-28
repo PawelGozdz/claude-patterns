@@ -1267,6 +1267,82 @@ CASES.push({
   },
 });
 
+// ORC-181 (TASK-ORC-VERIFIER-COMPLETENESS-001): zakres oceny weryfikatora warstwy; trwale z runtime.yml (`verifier_scope`), nie tylko z --overrides
+CASES.push({
+  name: 'verifier-scope-is-full-by-default-and-leaves-flags-and-warnings-untouched',
+  build: () => makeProject({ taskId: 'TS-FIX-001', analysis: analysisFm({}), task: taskFile('Cokolwiek.') }),
+  check(r) {
+    if (r.code !== 0) return `exit ${r.code} (${r.stderr.trim().slice(0, 160)})`;
+    if (r.json.verifierScope !== 'full') return `domyślnie verifierScope powinno być "full", jest ${JSON.stringify(r.json.verifierScope)}`;
+    if (r.json.warnings.some((w) => /verifier_scope/.test(w))) return 'ostrzeżenie o verifier_scope bez włączonego trybu';
+    if ('verifierScope' in (r.json.runMeta.flags || {})) return 'runMeta.flags niesie verifierScope bez włączonego trybu: ' + JSON.stringify(r.json.runMeta.flags);
+    return null;
+  },
+});
+CASES.push({
+  name: 'verifier-scope-completeness-comes-from-runtime-yml-every-run-and-reaches-the-run-flags',
+  build: () => makeProject({ taskId: 'TS-FIX-001', runtime: RUNTIME_DDD + '\nverifier_scope: completeness\n', analysis: analysisFm({}), task: taskFile('Cokolwiek.') }),
+  check(r, root) {
+    if (r.code !== 0) return `exit ${r.code} (${r.stderr.trim().slice(0, 160)})`;
+    if (r.json.verifierScope !== 'completeness') return `verifierScope z runtime.yml: ${JSON.stringify(r.json.verifierScope)} (bez --overrides)`;
+    if (r.json.runMeta.flags.verifierScope !== 'completeness') return 'runMeta.flags bez verifierScope: ' + JSON.stringify(r.json.runMeta.flags);
+    if (!r.json.warnings.some((w) => /verifier_scope: completeness.*TYLKO kompletność.*bramka końcowa z pełnymi kartami/.test(w))) return 'brak ostrzeżenia o trybie: ' + r.json.warnings.join(' | ').slice(0, 300);
+    if (r.json.warnings.some((w) => /lint-delegation/.test(w))) return 'ostrzeżenie o delegacji w projekcie bez delegated_rules';
+    // pozostałe opcje i karty bez zmian: tryb nie rusza `patterns[]` (kartami zarządza szablon, bramka dostaje komplet)
+    const base = run(makeProject({ taskId: 'TS-FIX-001', analysis: analysisFm({}), task: taskFile('Cokolwiek.') }), 'TS-FIX-001');
+    if (JSON.stringify(base.json.patterns) !== JSON.stringify(r.json.patterns)) return 'tryb completeness zmienił listę wzorców w args';
+    if (r.json.verifySample !== null || r.json.gateDelta !== false || r.json.finalGateModel !== base.json.finalGateModel) return 'tryb completeness zmienił inne opcje';
+    // `--overrides` zmienia tryb na jeden przebieg w obie strony
+    const ov = path.join(root, 'ov-verifier-scope.json');
+    fs.writeFileSync(ov, JSON.stringify({ verifierScope: 'full' }));
+    const off = run(root, 'TS-FIX-001', ['--overrides', ov]);
+    if (off.code !== 0 || off.json.verifierScope !== 'full' || 'verifierScope' in (off.json.runMeta.flags || {})) return `--overrides {"verifierScope":"full"} nie wyłączyło trybu: ${JSON.stringify({ code: off.code, scope: off.json && off.json.verifierScope })}`;
+    const nul = (() => { fs.writeFileSync(ov, JSON.stringify({ verifierScope: null })); return run(root, 'TS-FIX-001', ['--overrides', ov]); })();
+    return nul.code === 0 && nul.json.verifierScope === 'full' ? null : 'jawne null w overrides nie daje trybu full';
+  },
+});
+CASES.push({
+  name: 'verifier-scope-on-via-overrides-for-one-run-and-unknown-values-are-hard-errors',
+  build: () => makeProject({ taskId: 'TS-FIX-001', analysis: analysisFm({}), task: taskFile('Cokolwiek.') }),
+  check(r, root) {
+    if (r.code !== 0) return `exit ${r.code} (${r.stderr.trim().slice(0, 160)})`;
+    const ov = path.join(root, 'ov-verifier-scope.json');
+    fs.writeFileSync(ov, JSON.stringify({ verifierScope: 'completeness' }));
+    const on = run(root, 'TS-FIX-001', ['--overrides', ov]);
+    if (on.code !== 0 || on.json.verifierScope !== 'completeness' || on.json.runMeta.flags.verifierScope !== 'completeness') return `--overrides {"verifierScope":"completeness"} nie włączyło trybu: exit ${on.code}`;
+    for (const v of ['kompletnosc', 'Completeness', '', true, 1, []]) {
+      fs.writeFileSync(ov, JSON.stringify({ verifierScope: v }));
+      const bad = run(root, 'TS-FIX-001', ['--overrides', ov]);
+      if (bad.code !== 3 || !/--overrides verifierScope: .*dozwolone: full \| completeness/.test(bad.stderr)) return `wartość ${JSON.stringify(v)} w overrides powinna dać exit 3 z listą dozwolonych: exit ${bad.code} ${bad.stderr.slice(0, 160)}`;
+    }
+    fs.writeFileSync(ov, JSON.stringify({ verifierScop: 'completeness' }));
+    const typo = run(root, 'TS-FIX-001', ['--overrides', ov]);
+    return typo.code === 1 && /nieznany klucz/.test(typo.stderr) ? null : `literówka w kluczu powinna dać exit 1: exit ${typo.code}`;
+  },
+});
+CASES.push({
+  name: 'verifier-scope-unknown-value-in-runtime-yml-is-a-hard-error',
+  build: () => makeProject({ taskId: 'TS-FIX-001', runtime: RUNTIME_DDD + '\nverifier_scope: kompletnosc\n', analysis: analysisFm({}), task: taskFile('Cokolwiek.') }),
+  check(r) {
+    return r.code === 3 && /runtime\.yml verifier_scope: "kompletnosc".*dozwolone: full \| completeness/.test(r.stderr)
+      ? null : `zła wartość w runtime.yml powinna dać exit 3: exit ${r.code} ${r.stderr.slice(0, 200)}`;
+  },
+});
+CASES.push({
+  name: 'verifier-scope-completeness-with-lint-delegation-warns-that-delegation-is-now-gate-only',
+  build: () => {
+    const root = makeProject({ taskId: 'TS-FIX-001', runtime: RUNTIME_DELEGATION + 'verifier_scope: completeness\n', analysis: withFm(''), task: taskFile('Dodaj aggregate.') });
+    write(root, '.claude/knowledge/patterns/cross-layer/conventions-pattern_summary.md', '# Karta: konwencje\n\n## Reguły\n- **CV1** — nazwy w camelCase\n');
+    return root;
+  },
+  check(r) {
+    if (r.code !== 0) return `exit ${r.code} (${r.stderr.trim().slice(0, 160)})`;
+    if (!r.json.delegation || r.json.delegation.rules.join() !== 'conventions-pattern_summary#CV1') return 'lista delegowanych reguł zniknęła z args (bramka końcowa jej potrzebuje): ' + JSON.stringify(r.json.delegation);
+    if (!r.json.warnings.some((w) => /verifier_scope: completeness \+ lint-delegation.*tylko bramki końcowej/.test(w))) return 'brak ostrzeżenia o delegacji tylko w bramce: ' + r.json.warnings.join(' | ').slice(0, 300);
+    return r.json.runMeta.flags.delegation === 'on' && r.json.runMeta.flags.verifierScope === 'completeness' ? null : 'flagi: ' + JSON.stringify(r.json.runMeta.flags);
+  },
+});
+
 // ── ORC-178: `securitySensitive` z wartości `threat_model` ───────────────────────────
 // Regex sprzed ORC-178 dopasowywał CAŁY napis, więc `nie dotyczy` i `n/a — nie dotyczy` liczyły się jako
 // „jest threat model" i bramka końcowa szła na Opusie. Realny link do TM zostaje wrażliwy.
@@ -1595,6 +1671,31 @@ metaCase('events-dir-unreadable-does-not-block-the-run', {
 });
 
 // ── bieg ─────────────────────────────────────────────────────────────────────────
+// ORC-181: cały łańcuch bez ręcznego runtime.yml: project.yml → materialize-runtime → runtime.yml → prepare, na każdym przebiegu (bez --overrides)
+CASES.push({
+  name: 'verifier-scope-persists-from-project-yml-through-materialize-runtime-to-prepare-in-both-directions',
+  build() {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'orch-prep-chain-'));
+    write(root, '.claude/config/project.yml', 'project:\n  name: chain\n  stack_blocks: [node]\n  language: typescript\n  verifier_scope: completeness\n');
+    write(root, 'project-orchestration/tasks/TS-FIX-001-slug.md', taskFile('Cokolwiek.'));
+    return root;
+  },
+  check(r, root) {
+    const mat = () => spawnSync('node', [path.join(REPO, 'scripts', 'materialize-runtime.mjs'), root, REPO], { encoding: 'utf8' });
+    const m1 = mat();
+    if (m1.status !== 0) return `materializacja: exit ${m1.status} ${(m1.stderr || m1.stdout).trim().slice(-200)}`;
+    const on = run(root, 'TS-FIX-001');
+    if (on.code !== 0 || !on.json) return `prepare po materializacji: exit ${on.code} ${on.stderr.slice(0, 200)}`;
+    if (on.json.verifierScope !== 'completeness' || on.json.runMeta.flags.verifierScope !== 'completeness') return `tryb nie przeszedł łańcucha: ${JSON.stringify({ scope: on.json.verifierScope, flags: on.json.runMeta.flags })}`;
+    write(root, '.claude/config/project.yml', 'project:\n  name: chain\n  stack_blocks: [node]\n  language: typescript\n');
+    const m2 = mat();
+    if (m2.status !== 0) return `ponowna materializacja: exit ${m2.status}`;
+    const off = run(root, 'TS-FIX-001');
+    return off.code === 0 && off.json.verifierScope === 'full' && !('verifierScope' in off.json.runMeta.flags)
+      ? null : `po usunięciu klucza tryb powinien wrócić do full: ${JSON.stringify({ code: off.code, scope: off.json && off.json.verifierScope })}`;
+  },
+});
+
 let failed = 0;
 (async () => {
 for (const c of CASES) {

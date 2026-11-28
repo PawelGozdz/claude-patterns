@@ -250,6 +250,7 @@ Zmiana addytywna schematu v1 (`v` zostaje 1), tylko w bloku `step`:
   kod z `ruleId` ustaleń, nie deklaracja modelu. To konfiguracja projektu i liczba, nie treść ustaleń.
 - `checks.projectLint` (`pass|fail|skipped`) w kroku `probe`.
 - `checks.depValidate` (`pass|fail|skipped`) w kroku `probe`: kontrola `dep:validate` (dependency-cruiser, blok `dep-cruiser`), 2026-11-29, ORC-180. Addytywne, `v` zostaje 1.
+- `run.start.run.flags.verifierScope` (`completeness`, 2026-11-29, ORC-181): weryfikator warstwy sprawdza tylko kompletność zadania i nie dostaje kart reguł. Pole emitowane wyłącznie w tym trybie; brak pola znaczy pełny zakres (przebiegi sprzed zmiany też). Schemat dopuszcza `full` i `completeness`. Rozdziela kohortę pilota od reszty w rollupach. Ustalenia kompletności mają w `step.ruleHits` `ruleId` z prefiksem `completeness-` (`completeness-unit`, `-criteria`, `-decision`, `-scope`, `-tests`), bez dwukropka, więc nie liczą się jako „karta:reguła”. W tym trybie kroki weryfikatora warstwy nie mają pól delegacji (`delegation`, `delegatedRules`, `lintMisses`), a bramka końcowa je zachowuje. Addytywne, `v` zostaje 1.
 - `ruleHits[].ruleId` z kartą ma postać `<karta>:<id>` (np. `command-handler:ch5`); `#` z promptu zamienia `normalizeRuleId`, bo `#` nie przechodzi
   `SAFE_KEY`. Stary, goły format (`n1`) nadal przechodzi i jest liczony osobno.
 - Rollup (bloki leniwe): `roles.verifier.delegation.<tryb>` = `{n, noGo, lintMisses, costUsd}` i `rules.<agent>.qualified` (ile ustaleń niesie kartę).

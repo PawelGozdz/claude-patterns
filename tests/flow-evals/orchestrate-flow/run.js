@@ -518,6 +518,88 @@ const CASES = [
       return null;
     },
   },
+  // ── TASK-ORC-VERIFIER-COMPLETENESS-001 (ORC-181): weryfikator warstwy „tylko kompletność zadania” ────────────────────
+  {
+    // Bez trybu (i przy każdej wartości innej niż dokładnie `completeness`) przebieg jest ten sam: wywołania, prompty, modele, raport.
+    name: 'verifier-scope-off-leaves-calls-prompts-and-report-unchanged',
+    async run() {
+      const want = await runFlow(COMP_BASE, { round1: 'GO' });
+      const ver = want.calls.find((x) => x.label === 'infrastructure-verify');
+      if (!ver || !/KARTA REPO/.test(ver.prompt)) return 'przebieg bazowy nie niesie kart w prompcie weryfikatora (atrapa się rozjechała)';
+      if ('verifierScope' in want.report) return 'raport bazowy ma ślad trybu weryfikatora';
+      const sig = (r) => JSON.stringify({ calls: r.calls.map((x) => [x.label, x.prompt, x.model, Object.keys((x.schema && x.schema.properties) || {})]), report: r.report });
+      for (const v of [null, false, 'full', 'FULL', 'Completeness', 'completeness ', true, 1, 'tak']) {
+        const got = await runFlow({ ...COMP_BASE, verifierScope: v }, { round1: 'GO' });
+        if (sig(got) !== sig(want)) return `verifierScope=${JSON.stringify(v)} zmienił przebieg`;
+      }
+      return null;
+    },
+  },
+  {
+    name: 'verifier-scope-completeness-gives-the-layer-verifier-a-card-free-prompt-and-leaves-every-other-call-alone',
+    async run() {
+      const base = await runFlow(COMP_BASE, { round1: 'GO' });
+      const comp = await runFlow({ ...COMP_BASE, verifierScope: 'completeness' }, { round1: 'GO' });
+      if (comp.unknown.length) return `atrapa nie zna schematu kroku: ${comp.unknown.join('; ')}`;
+      const labels = (r) => r.calls.map((x) => x.label).join();
+      if (labels(base) !== labels(comp)) return `zmieniła się lista wywołań: ${labels(base)} → ${labels(comp)}`;
+      let differ = 0;
+      for (let i = 0; i < base.calls.length; i++) {
+        const same = base.calls[i].prompt === comp.calls[i].prompt && base.calls[i].model === comp.calls[i].model;
+        if (!same) { differ++; if (!/-verify$/.test(base.calls[i].label)) return `zmienił się prompt albo model kroku ${base.calls[i].label}`; }
+      }
+      if (differ !== 1) return `różni się ${differ} wywołań, oczekiwano 1 (weryfikator warstwy)`;
+      const gate = comp.calls.find((x) => x.label === 'final-gate');
+      if (!gate || !/KARTA REPO/.test(gate.prompt)) return 'bramka końcowa straciła karty';
+      const impl = comp.calls.find((x) => x.label.startsWith('infrastructure-impl'));
+      if (!impl || !/KARTA REPO/.test(impl.prompt)) return 'implementer stracił karty';
+      return comp.report.finalGate && comp.report.finalGate.verdict === 'GO' && comp.report.verifierScope === 'completeness' ? null : `raport: ${JSON.stringify({ gate: comp.report.finalGate, scope: comp.report.verifierScope })}`;
+    },
+  },
+  {
+    // Pętla warstwy (NO_GO → poprawka implementera z kartami → ponowna weryfikacja) działa bez zmian; implementer nadal dostaje karty.
+    name: 'verifier-scope-completeness-keeps-the-layer-retry-loop-and-the-fix-prompt-cards',
+    async run() {
+      const full = await runFlow(COMP_BASE, { round1: 'GO', layerNoGoOnce: true });
+      const comp = await runFlow({ ...COMP_BASE, verifierScope: 'completeness' }, { round1: 'GO', layerNoGoOnce: true });
+      const labels = (r) => r.calls.map((x) => x.label).join();
+      if (labels(full) !== labels(comp)) return `pętla warstwy zmieniła kształt: ${labels(full)} → ${labels(comp)}`;
+      const implOf = (r) => r.calls.filter((x) => x.label.startsWith('infrastructure-impl'));
+      const implCalls = implOf(comp);
+      if (implCalls.length !== 2) return `wywołań implementera: ${implCalls.length}, oczekiwano 2`;
+      if (!/POPRAWKA \(próba 2\)/.test(implCalls[1].prompt) || !/src\/infrastructure\/a\.ts:3 — popraw/.test(implCalls[1].prompt)) return 'poprawka nie niesie naruszeń weryfikatora';
+      if (implCalls[1].prompt !== implOf(full)[1].prompt) return 'prompt poprawki implementera różni się od trybu full';
+      const verifies = comp.calls.filter((x) => x.label === 'infrastructure-verify');
+      if (verifies.length !== 2 || verifies.some((x) => /KARTA REPO/.test(x.prompt) || !/NIE OCENIASZ KODU/.test(x.prompt))) return 'ponowna weryfikacja nie jest w trybie completeness';
+      const lay = comp.report.layers.find((l) => l.id === 'infrastructure') || {};
+      return lay.status === 'GO' && lay.attempts === 2 ? null : `warstwa po poprawce: ${JSON.stringify(lay)}`;
+    },
+  },
+  {
+    // `delegated_rules` i holdout zostają przy bramce końcowej; weryfikator warstwy w trybie completeness nie dostaje listy i nie zostawia wpisu delegacji.
+    name: 'verifier-scope-completeness-drops-layer-delegation-and-keeps-the-gate-delegation',
+    async run() {
+      const full = await compDelegationRun(TEMPLATE, undefined);
+      const comp = await compDelegationRun(TEMPLATE, 'completeness');
+      if (!full.layerEntry || full.layerEntry.mode !== 'on') return `kontrola: tryb full bez delegacji warstwy (${JSON.stringify(full.layerEntry)})`;
+      if (comp.layerEntry) return `delegacja warstwy w trybie completeness: ${JSON.stringify(comp.layerEntry)}`;
+      if (!full.gateEntry || JSON.stringify(full.gateEntry) !== JSON.stringify(comp.gateEntry)) return `delegacja bramki zmieniona: ${JSON.stringify(full.gateEntry)} → ${JSON.stringify(comp.gateEntry)}`;
+      return null;
+    },
+  },
+  {
+    // usunięcie któregokolwiek kawałka trybu z szablonu musi zaczerwienić scenariusz, który go pilnuje
+    name: 'removing-any-verifier-scope-piece-from-the-template-turns-a-scenario-red',
+    async run() {
+      for (const [desc, from, to, times, scenario] of COMP_MUTATIONS) {
+        const n = TEMPLATE.split(from).length - 1;
+        if (n !== times) return `mutacja „${desc}": fragment występuje ${n}× zamiast ${times}× (szablon się zmienił, popraw mutację)`;
+        const got = await scenario(TEMPLATE.split(from).join(to));
+        if (got === null) return `mutacja „${desc}" nie zaczerwieniła scenariusza`;
+      }
+      return null;
+    },
+  },
   {
     // usunięcie któregokolwiek kawałka nowego pola z szablonu musi zaczerwienić scenariusz, który go pilnuje
     name: 'removing-any-dep-validate-piece-from-the-template-turns-a-scenario-red',
@@ -601,6 +683,81 @@ const DEP_MUTATIONS = [
   ['brak ostrzeżenia o skipped i braku pola', "isDepValidateCheck) && (probe.depValidate === 'skipped' || probe.depValidate == null)", 'isDepValidateCheck) && false', 1, depSkippedScenario],
   ['brak ślepoty sondy bramki (ORC-116)', 'depValidate: /^\\s*dep:validate\\s*$/ }', 'depValidate: /^$/ }', 1, depSkippedScenario],
   ['bramka nie nadpisuje GO czerwonym depValidate', "noteGateOverride(report, 'depValidate', round)", 'void 0', 1, depRedFinalScenario],
+];
+
+// ── ORC-181: scenariusze trybu `completeness` jako funkcje szablonu → null (OK) albo opis błędu; ten sam kod służy mutacjom ────
+const COMP_BASE = {
+  patterns: [{ path: 'infrastructure/repo-pattern.md', card: true, source: 'infrastructure/repo-pattern_summary.md', content: 'KARTA REPO: **R1** — jedna reguła na plik', origin: 'always', matchedKeywords: [] }],
+  task: { ...ARGS.task, decisions: [{ id: 'D1', topic: 'temat', choice: 'wybór A' }], minorFixes: ['docs/x.md — literówka — popraw'] },
+};
+const COMP_ON = { ...COMP_BASE, verifierScope: 'completeness' };
+
+// weryfikator warstwy dostaje prompt bez kart i bez listy reguł, a raport niesie ślad trybu
+async function compCardsScenario(template) {
+  const r = await runFlow(COMP_ON, { round1: 'GO', template });
+  const ver = r.calls.find((x) => x.label === 'infrastructure-verify');
+  if (!ver) return 'brak weryfikatora warstwy';
+  if (/KARTA REPO|KARTY REGUŁ|Oceń zgodność zmiany z regułami powyżej/.test(ver.prompt)) return 'prompt weryfikatora warstwy zawiera karty reguł w trybie completeness';
+  return null;
+}
+
+// prompt mówi wprost, że kod nie jest oceniany, i przejmuje pierwszeństwo nad definicją agenta
+async function compInstructionScenario(template) {
+  const r = await runFlow(COMP_ON, { round1: 'GO', template });
+  const ver = r.calls.find((x) => x.label === 'infrastructure-verify');
+  if (!ver) return 'brak weryfikatora warstwy';
+  for (const [re, what] of [[/NIE OCENIASZ KODU/, 'zakaz oceny kodu'], [/pierwszeństwo nad listą kontroli, regułami, checklistą wyjścia i zasadami VETO/, 'pierwszeństwo nad definicją agenta'], [/pusta lista wzorców nie jest błędem wywołującego/, 'wyjaśnienie braku kart'], [/Kod zły, ale kompletny, to GO/, 'zły, ale kompletny kod = GO']]) {
+    if (!re.test(ver.prompt)) return `prompt weryfikatora bez: ${what}`;
+  }
+  return null;
+}
+
+// raport przebiegu niesie tryb (tylko w trybie completeness)
+async function compReportScenario(template) {
+  const r = await runFlow(COMP_ON, { round1: 'GO', template });
+  return r.report.verifierScope === 'completeness' ? null : `report.verifierScope: ${JSON.stringify(r.report.verifierScope)}`;
+}
+
+// wartość inna niż dokładnie `completeness` nie włącza trybu
+async function compStrictScenario(template) {
+  for (const v of ['full', 'tak', true]) {
+    const r = await runFlow({ ...COMP_BASE, verifierScope: v }, { round1: 'GO', template });
+    const ver = r.calls.find((x) => x.label === 'infrastructure-verify');
+    if (!ver || !/KARTA REPO/.test(ver.prompt) || 'verifierScope' in r.report) return `verifierScope=${JSON.stringify(v)} włączył tryb completeness`;
+  }
+  return null;
+}
+
+// delegacja: lista reguł do lintu (`lint-ratchet`) w warstwie i bramce; zwraca wpisy delegacji weryfikatora warstwy i bramki
+async function compDelegationRun(template, scope) {
+  const checks = ['typecheck', 'lint-ratchet'];
+  const rules = ['repo-pattern_summary#R1'];
+  const probe = { typecheck: 'pass', tests: 'pass', lint: 'pass', projectLint: 'pass' };
+  const extra = {
+    ...COMP_BASE, layers: [{ ...ARGS.layers[0], checks }], checks: { byLayer: {}, finalGate: checks },
+    delegation: { rules, holdout: 0 }, ...(scope ? { verifierScope: scope } : {}),
+  };
+  const r = await runFlow(extra, { round1: 'GO', template, layerProbes: [probe], finalProbes: [probe] });
+  const entries = Array.isArray(r.report.delegation) ? r.report.delegation : [];
+  const gate = r.report.finalGate && r.report.finalGate.delegation ? r.report.finalGate.delegation : entries.find((e) => /final/.test(e.label || ''));
+  return { layerEntry: entries.find((e) => e.label === 'infrastructure-verify') || null, gateEntry: gate || null };
+}
+
+async function compDelegationScenario(template) {
+  const r = await compDelegationRun(template, 'completeness');
+  return r.layerEntry ? `delegacja warstwy w trybie completeness: ${JSON.stringify(r.layerEntry)}` : null;
+}
+
+// [opis, fragment szablonu, zamiennik, ile razy występuje, scenariusz, który musi się zaczerwienić]
+const COMP_MUTATIONS = [
+  ['brak gałęzi trybu w builderze promptu (karty zostają)', "  if (verifierScopeOf(a) === 'completeness') {\n    return existing + scopeBlock(layer, a)", "  if (false) {\n    return existing + scopeBlock(layer, a)", 1, compCardsScenario],
+  ['brak instrukcji „nie oceniasz kodu”', "'NIE OCENIASZ KODU. Jakość kodu", "'Jakość kodu", 1, compInstructionScenario],
+  ['brak pierwszeństwa nad definicją agenta', "'Ta instrukcja ma pierwszeństwo nad listą kontroli", "'Ta instrukcja uzupełnia listę kontroli", 1, compInstructionScenario],
+  ['brak wyjaśnienia pustej listy wzorców', 'pusta lista wzorców nie jest błędem wywołującego', 'pusta lista wzorców to błąd', 1, compInstructionScenario],
+  ['brak „zły, ale kompletny kod to GO”', 'Kod zły, ale kompletny, to GO.', 'Oceń kod.', 1, compInstructionScenario],
+  ['brak śladu trybu w raporcie', "if (verifierScopeOf(a) === 'completeness') report.verifierScope = 'completeness'", 'void 0', 1, compReportScenario],
+  ['tryb włączany każdą wartością', "return a && a.verifierScope === 'completeness' ? 'completeness' : 'full'", "return a && a.verifierScope ? 'completeness' : 'full'", 1, compStrictScenario],
+  ['delegacja warstwy działa w trybie completeness', "if (verifierScopeOf(a) === 'completeness') return { mode: 'off', rules: [] }", 'void 0', 1, compDelegationScenario],
 ];
 
 (async () => {

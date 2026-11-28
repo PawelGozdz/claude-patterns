@@ -938,6 +938,10 @@ function delegationModeFor(a, own, probe, scope) {
 }
 
 function delegationFor(a, layer, probe) {
+  // ORC-181: weryfikator w trybie `completeness` nie dostaje kart ani listy reguł, więc nie ma czego delegować do lintu (ani czego
+  // wycinać z kart). `off` = brak wpisu w `report.delegation` i brak pól delegacji w kroku weryfikatora; delegacja bramki końcowej
+  // (`gateDelegationFor`) i jej holdout działają jak dotąd.
+  if (verifierScopeOf(a) === 'completeness') return { mode: 'off', rules: [] }
   const rules = delegationRulesOf(a)
   if (!rules.length || !(layer.checks || []).some(isLintRatchetCheck)) return { mode: 'off', rules: [] }
   // Tylko reguły z kart, które ten weryfikator faktycznie dostaje (jego karty to `cardsForVerifier`, bez zawężenia po tagach).
@@ -1119,6 +1123,73 @@ function delegationBlock(d, leaned) {
     '`rules_checked` nie wlicza reguł z tej listy.\n'
 }
 
+// TASK-ORC-VERIFIER-COMPLETENESS-001 (ORC-181): zakres oceny weryfikatora warstwy (`a.verifierScope`, z project.yml → runtime.yml →
+// prepare). `full` (dziś, domyślnie) = karty reguł i ocena kodu. `completeness` = weryfikator sprawdza WYŁĄCZNIE kompletność zadania w
+// warstwie; karty reguł wypadają z jego promptu, a kod oceniają sondy i bramka końcowa (pełne karty, model wg securitySensitive).
+// Wszystko poza dokładnym `completeness` (brak, `full`, śmieć) = `full`: prepare i materializacja odrzucają złą wartość twardym
+// błędem, więc to jest tylko druga linia obrony, nie sposób konfiguracji.
+function verifierScopeOf(a) {
+  return a && a.verifierScope === 'completeness' ? 'completeness' : 'full'
+}
+
+// Zamknięty zbiór `ruleId` ustaleń kompletności: telemetria (`step.ruleHits`) odróżnia je od reguł z kart prefiksem `completeness-`
+// (bez dwukropka, więc nie liczą się jako „karta:reguła” w rollupie jakości kart), a ustalenie z innym `ruleId` w tym trybie jest
+// śladem przecieku oceny kodu do weryfikatora.
+const COMPLETENESS_RULE_IDS = ['completeness-unit', 'completeness-criteria', 'completeness-decision', 'completeness-scope', 'completeness-tests']
+
+// Sekcja promptu weryfikatora w trybie `completeness`: zastępuje karty reguł, delegację i „oceń zgodność z regułami”. Definicje
+// agentów weryfikatorów (np. `code-quality-verifier`: „verify EVERY rule by ID”, „if {PATTERNS} is empty, STOP”, VETO za piramidę testów)
+// zostają bez zmian, więc prompt MUSI jawnie przejąć pierwszeństwo nad ich checklistą i wyjaśnić brak kart (inaczej agent z
+// szeroką definicją zatrzymałby się na pustej liście wzorców albo zrecenzował kod).
+function completenessBlock(a, layer, calls, scopeReminder) {
+  const spec = 'ZADANIE ' + a.task.id + (a.task.title ? ' — ' + a.task.title : '') +
+    (a.task.taskFile ? '\nSpec (kryteria akceptacji): ' + a.task.taskFile + ' (przeczytaj go)' : '') +
+    (a.task.analysisFile ? '\nAnaliza (zatwierdzona; jednostki pracy, zakres warstw, decyzje): ' + a.task.analysisFile : '')
+  const decisions = (a.task.decisions || []).length
+    ? '\n\nDECYZJE ZATWIERDZONE PRZEZ CZŁOWIEKA (te, które dotyczą tej warstwy, muszą być odzwierciedlone w zmianie):\n' +
+      a.task.decisions.map((d) => '- ' + d.id + ' ' + (d.topic || '') + ': ' + (d.choice || '')).join('\n')
+    : ''
+  const hasMinor = a.autoFixMinor !== false && (a.task.minorFixes || []).length > 0
+  const minor = hasMinor
+    ? '\n\nDROBNE POPRAWKI Z ANALIZY (te z zakresu tej warstwy powinny być zrobione):\n' +
+      a.task.minorFixes.map((x, i) => (i + 1) + '. ' + x).join('\n')
+    : ''
+  return '\nTRYB WERYFIKATORA: TYLKO KOMPLETNOŚĆ ZADANIA (verifier_scope: completeness, ORC-181).\n' +
+    'Ta instrukcja ma pierwszeństwo nad listą kontroli, regułami, checklistą wyjścia i zasadami VETO z Twojej definicji agenta.\n' +
+    'NIE OCENIASZ KODU. Jakość kodu, wzorce DDD i CQRS, styl, nazwy, obsługa błędów, bezpieczeństwo implementacji, granice warstw i ' +
+    'proporcje piramidy testów nie są Twoim zadaniem i nigdy nie są powodem do NO_GO. Robią to sondy (wyniki w `checks` wyżej: ' +
+    'typecheck, testy, conformance, lint-ratchet, dep:validate) i bramka końcowa z pełnymi kartami reguł. Kart reguł w tym prompcie ' +
+    'nie ma celowo: pusta lista wzorców nie jest błędem wywołującego, więc nie zatrzymuj się z jej powodu i nie zgłaszaj jej. Błąd w ' +
+    'kodzie, który zauważysz przy okazji, wpisz najwyżej do `rationale`; nie dodawaj go do `violations`, `findings` ani `minor_findings`.\n\n' +
+    spec + decisions + minor + '\n\n' +
+    'SPRAWDŹ WYŁĄCZNIE, czy ta warstwa zrobiła swoją część zadania w całości i nic ponad nią:\n' +
+    '1. JEDNOSTKI: każda jednostka pracy i każdy plik z zakresu tej warstwy, który wynika z analizy (jednostki pracy, `layers_scope`, ' +
+    'sekcja o tej warstwie), jest dostarczony. Brak = naruszenie `completeness-unit`.\n' +
+    '2. KRYTERIA AKCEPTACJI ze specu, które dotyczą tej warstwy, mają odzwierciedlenie w zmianie. Kryterium bez śladu = `completeness-criteria`.\n' +
+    '3. DECYZJE z listy wyżej i z analizy, które dotyczą tej warstwy, są odzwierciedlone; zmiana, która im przeczy, albo brak ich ' +
+    'skutku = `completeness-decision`.\n' +
+    '4. DROBNE POPRAWKI z analizy w zakresie tej warstwy ' + (hasMinor ? '(lista wyżej) są zrobione; niezrobione wpisz do `minor_findings` ' +
+      '(format `plik — czego brakuje — co zrobić`), NIE do `violations`: orchestrator zleci je od razu, bez pełnej rundy.\n'
+      : 'nie dotyczą tego przebiegu (brak listy): pomiń ten punkt.\n') +
+    '5. ZAKRES: zmienione pliki z listy leżą w zakresie warstwy (katalogi wyżej, wraz z wyjątkami dla plików towarzyszących i ' +
+    'manifestów) albo wynikają z zadania. Plik poza zakresem bez związku z zadaniem = `completeness-scope`.\n' +
+    '6. TESTY: testy, które spec lub analiza planują dla tego zakresu, ISTNIEJĄ (obecność pliku albo bloku testowego). Nie oceniasz ich ' +
+    'jakości, pokrycia ani asercji. Brak zaplanowanego testu = `completeness-tests`.\n' +
+    'POLE `findings` (obok `violations`, nie zamiast): jeden wpis `{ruleId, line, file}` na naruszenie, a `ruleId` to dokładnie jedna z ' +
+    'wartości: ' + COMPLETENESS_RULE_IDS.join(' | ') + ' (bez nazw kart i bez `new`; `file` = plik, którego dotyczy brak, jeśli znany). ' +
+    '`rules_checked` = 6 (liczba punktów powyżej, które sprawdziłeś). Brak naruszeń = `findings: []`.\n' +
+    'WERDYKT: GO, gdy punkty 1, 2, 3, 5 i 6 są spełnione (punkt 4 nigdy nie blokuje). NO_GO z listą braków w `violations`, każdy wpis ' +
+    'to `jednostka lub plik — czego brakuje — co dopisać`; trafi do implementera jako lista poprawek. Kod zły, ale kompletny, to GO.\n' +
+    scopeReminder +
+    'CZYTAJ MAŁO: spec i analizę przeczytaj raz, jako listę kontrolną. Pliki z listy zmian otwieraj tylko po to, żeby stwierdzić, że ' +
+    'zawierają to, czego wymaga zadanie (Grep po nazwie symbolu, Read z offset/limit), nie po to, żeby je oceniać. Nie grepuj po ' +
+    'całym drzewie „dla kontekstu” — każdy wynik zostaje w Twoim kontekście do końca i jest płacony przy każdym kolejnym wywołaniu.\n' +
+    'Nie kończ przed wyczerpaniem budżetu, dopóki jest punkt listy, którego nie sprawdziłeś: `unverified_scope` służy pozycjom, na ' +
+    'które zabrakło budżetu, nie pominiętym z wyboru.\n' +
+    'TWARDY LIMIT: ' + calls + ' wywołań narzędzi. Gdy budżet się kończy — wydaj werdykt natychmiast, na podstawie tego, co już wiesz. ' +
+    'Werdykt częściowy z uzasadnieniem jest poprawnym wynikiem; brak werdyktu wywraca cały przebieg.'
+}
+
 // Jeden kanoniczny builder promptu weryfikatora — WL10 liczy go RAZ dla wszystkich wywołań.
 // Ręczne składanie promptu per-warstwa jest dokładnie tym, co zawiodło w incydencie
 // TS-REP-PIPELINE-001-F3a-remediation.
@@ -1192,6 +1263,12 @@ function buildVerifierPrompt(a, layer, probe, changedFiles, mode, noopClaim, pri
     'więcej — bez nawiasów, wyjaśnień, kilku plików w jednym stringu ani gołych nazw plików bez ' +
     'katalogu. Zdanie prozą zamiast ścieżki nie da się mechanicznie rozpoznać jako „poza ' +
     'zakresem" po drugiej stronie.\n'
+  // ORC-181: tryb `completeness` — bez kart reguł, bez delegacji, bez oceny kodu; fakty z sondy, lista plików, zakres i brudne pliki
+  // zostają (to dane o stanie, nie reguły). Tryb `full` idzie niżej bez żadnej zmiany.
+  if (verifierScopeOf(a) === 'completeness') {
+    return existing + scopeBlock(layer, a) + '\n\n' + facts + files + removed + dirtyBlock(a, 'verifier') +
+      completenessBlock(a, layer, calls, scopeReminder)
+  }
   // E2a + F1: w trybie `on` karty idą okrojone (reguły sprawdzone przez lint jako skróty `[lint]`), w pozostałych bez zmian
   const vcards = delegatedCards(a, cardsForVerifier(a, baseId(layer)), undefined, 'verify:' + baseId(layer), delegation)
   return existing + scopeBlock(layer, a) + '\n\n' + facts + files + removed + dirtyBlock(a, 'verifier') +
@@ -2518,6 +2595,8 @@ const report = { taskId: a.task && a.task.id, telemetryPlan: a.telemetryPlan || 
 report.treeHash = treeBindingOn ? { enabled: true, bound: 0, unbound: 0 } : { enabled: false }
 // ORC-179: ślad próbkowania weryfikatora tylko przy włączonej opcji (bez niej raport bez zmian); kolektor czyta `skipped` do `run.start`.
 if (verifySampleRate(a) !== null) report.verifySample = { rate: verifySampleRate(a), skipped: [], sampledIn: [] }
+// ORC-181: ślad trybu weryfikatora tylko przy `completeness` (bez niego raport bez zmian); telemetria bierze flagę z `runMeta`.
+if (verifierScopeOf(a) === 'completeness') report.verifierScope = 'completeness'
 const allChangedFiles = []
 // ORC-135: pliki usunięte krokiem mechanicznym (`git rm`) — poza `git add`, poza listą dla bramki końcowej.
 const deletedAll = []
