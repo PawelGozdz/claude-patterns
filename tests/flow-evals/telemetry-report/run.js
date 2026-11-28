@@ -599,10 +599,42 @@ const tests = [
       return null;
     },
   },
+  {
+    // TASK-ORC-VERIFY-SAMPLING-001 (K5): `gate-after-verifier-report.mjs` liczy NO_GO bramki końcowej z reguł i przypisania do warstw.
+    name: 'k5-gate-report-counts-rule-hits-and-layer-attribution-and-ignores-other-steps',
+    run(m) {
+      const dir = path.join(tmp, 'k5-events');
+      fs.mkdirSync(dir, { recursive: true });
+      const gate = (runId, outcome, step, extra = {}) => ({ kind: 'step.end', process: 'orchestrate', project: 'demo', runId, ts: '2026-11-20T10:00:00.000Z', outcome, step: { id: 'final:final:gate#1', role: 'gate', ...step }, ...extra });
+      const rows = [
+        gate('r1', 'no_go', { ruleHits: [{ ruleId: 'ch5' }, { ruleId: 'ch5', line: 4 }, { ruleId: 'new' }], blamed: ['domain'], unblamed: 0 }),
+        gate('r2', 'no_go', { ruleHits: [], blamed: ['a', 'b'], unblamed: 0 }),
+        gate('r3', 'no_go', {}),
+        gate('r4', 'go', { ruleHits: [{ ruleId: 'ch5' }] }),
+        gate('r5', 'no_go', { id: 'gate-fix-code', ruleHits: [{ ruleId: 'zzz' }] }),
+        { kind: 'step.end', process: 'orchestrate', project: 'demo', runId: 'r6', ts: '2026-11-20T10:00:00.000Z', outcome: 'no_go', step: { id: 'domain:verifier#1', role: 'verifier', ruleHits: [{ ruleId: 'vvv' }] } },
+        { ...gate('r7', 'no_go', { ruleHits: [{ ruleId: 'ch5' }] }), process: 'analyze' },
+      ];
+      fs.writeFileSync(path.join(dir, '2026-11.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\nto nie jest JSON\n');
+      fs.writeFileSync(path.join(dir, '2026-09.jsonl'), JSON.stringify(gate('old', 'no_go', { ruleHits: [{ ruleId: 'stary' }] })) + '\n');
+      const { files, events } = m.k5.readGateEvents(dir, ['2026-11']);
+      if (files.join() !== '2026-11.jsonl') return 'filtr miesięcy: ' + files.join();
+      const s = m.k5.summarize(events);
+      const want = { gateSteps: 4, noGoSteps: 3, noGoRuns: 3, noGoWithRuleHitsField: 2, noGoNonEmptyRuleHits: 1, noGoOnlyNew: 0 };
+      for (const [k, v] of Object.entries(want)) if (s[k] !== v) return `${k}: ${s[k]} zamiast ${v}`;
+      if (JSON.stringify(s.rules) !== JSON.stringify([{ ruleId: 'ch5', steps: 1, runs: 1 }, { ruleId: 'new', steps: 1, runs: 1 }])) return 'reguły: ' + JSON.stringify(s.rules) + ' (reguła powtórzona w jednym kroku liczy się raz, kroki spoza bramki końcowej i innych procesów odpadają)';
+      const L = s.layerAttribution;
+      if (L['1 warstwa, 0 nieprzypisanych'] !== 1 || L['>=2 warstwy, 0 nieprzypisanych'] !== 1 || L['brak pola blamed'] !== 1) return 'przypisanie do warstw: ' + JSON.stringify(L);
+      const onlyNew = m.k5.summarize([gate('x', 'no_go', { ruleHits: [{ ruleId: 'new' }] })]);
+      if (onlyNew.noGoOnlyNew !== 1) return 'NO_GO z samymi `new` nie zostało policzone';
+      return null;
+    },
+  },
 ];
 
 (async () => {
   const m = {
+    k5: await import(path.join(REPO, 'scripts', 'gate-after-verifier-report.mjs')),
     reader: await import(path.join(LIBS, 'telemetry-rollup-reader.mjs')),
     report: await import(path.join(LIBS, 'telemetry-report.mjs')),
     live: await import(path.join(LIBS, 'flow-live.mjs')),
