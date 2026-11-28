@@ -6,6 +6,14 @@
 // Koszt z `total_cost_usd` odpowiedzi CLI, czyli z cennika Claude Code (bez rozbicia cache).
 
 import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+/**
+ * Stały katalog odtwarzania. Jego zaufanie w `~/.claude.json` (hasTrustDialogAccepted) odtwarza w klonie hooki i reguły
+ * allow projektu; Claude Code sprawdza też katalogi nadrzędne, więc wystarczy ten jeden. Prefiks `_` = pomijany w skanach.
+ */
+export const REPLAY_ROOT = process.env.REPLAY_ROOT || '/opt/projects/_replay';
 
 function parseStructured(parsed) {
   if (parsed.structured_output && typeof parsed.structured_output === 'object') return parsed.structured_output;
@@ -45,7 +53,8 @@ export function runClaude(o) {
   if (o.model) args.push('--model', o.model);
   if (o.schema) args.push('--json-schema', JSON.stringify(o.schema));
   const started = Date.now();
-  const env = { ...process.env, ...(o.env || {}) };
+  // Telemetria odtwarzania nigdy nie trafia do produkcyjnej (hook session-usage-log zapisywał zdarzenia `session` z każdego wywołania).
+  const env = { ...process.env, CLAUDE_TELEMETRY_DIR: join(tmpdir(), 'replay-telemetry'), ...(o.env || {}) };
   const r = spawnSync('claude', args, { cwd: o.cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: o.timeoutMs || 600000 });
   const durationMs = Date.now() - started;
   const raw = r.stdout || '';

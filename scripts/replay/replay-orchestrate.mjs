@@ -25,7 +25,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlink
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runClaude } from '../lib/replay/claude-run.mjs';
+import { runClaude, REPLAY_ROOT } from '../lib/replay/claude-run.mjs';
 import { classifyReplay, compareToGolden, summarizeEvents } from '../lib/replay/orchestrate-score.mjs';
 import { buildResult, engineIdentity } from '../lib/replay/result.mjs';
 import { engineVersion } from '../lib/engine-version.mjs';
@@ -66,7 +66,7 @@ if (!has('run')) { process.stdout.write('Tryb próbny: nic nie utworzono i model
 
 const budget = Number(opt('budget-usd'));
 if (!(budget > 0)) die('--run wymaga --budget-usd (limit kosztu jest obowiązkowy)');
-const base = resolve(opt('workdir', join(tmpdir(), `replay-orch-${manifest.source.sha.slice(0, 7)}`)));
+const base = resolve(opt('workdir', join(REPLAY_ROOT, `orch-${manifest.source.sha.slice(0, 7)}`)));
 if (base === source || base.startsWith(`${source}/`)) die('katalog roboczy nie może leżeć w projekcie źródłowym');
 const clone = join(base, 'clone');
 mkdirSync(base, { recursive: true });

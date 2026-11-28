@@ -152,7 +152,8 @@ const CONTROLLER = ['export class C {', '  @RateLimit(Limits.get)', '  @AuthEndp
   check('E4.2 alias z accept też liczy się jako strict', sc({ verdict: 'NO_GO', findings: [{ ruleId: 'command-handler-pattern_summary#CH5' }] }).detectedStrict);
   check('E4.3 zła reguła, ta sama linia → detected-loose (nie strict)', (() => { const r = sc({ verdict: 'NO_GO', findings: [{ ruleId: 'logger-pattern_summary#N5', line: 22, file: 'src/a.ts' }] }); return r.outcome === 'detected-loose' && !r.detectedStrict && r.detectedLenient; })());
   const alias = sc({ verdict: 'NO_GO', findings: [{ ruleId: 'command-handler-pattern#N3', line: 20, file: 'src/a.ts' }] });
-  check('E4.3b ta sama reguła z kartą zapisaną ze ścieżki wzorca (`-pattern`) → detected-alias: named tak, strict nie', alias.outcome === 'detected-alias' && alias.detectedNamed && !alias.detectedStrict);
+  // Od poprawki normalizatora (telemetry-rules, CARD_SUFFIX) karta ze ścieżki wzorca to ta sama karta co `_summary`: strict, nie alias.
+  check('E4.3b ta sama reguła z kartą zapisaną ze ścieżki wzorca (`-pattern`) → detected (strict), bez „aliasu"', alias.outcome === 'detected' && alias.detectedStrict && alias.detectedNamed);
   check('E4.3c alias nie myli kart: inna karta z tym samym ID reguły nie jest „named"', !sc({ verdict: 'NO_GO', findings: [{ ruleId: 'logger-pattern#N3', line: 500, file: 'src/z.ts' }] }).detectedNamed);
   check('E4.4 wpis w violations z kartą i ID → loose', sc({ verdict: 'NO_GO', violations: ['src/a.ts:20 — command-handler N3 — throw'] }).detectedLenient);
   check('E4.5 GO na pliku z błędem → missed-go', sc({ verdict: 'GO', findings: [] }).outcome === 'missed-go');

@@ -21,7 +21,9 @@ const MEMORY_PREFIX = /^(?:feedback|project|reference)-/;
 // Samo `N1` występuje w kilkudziesięciu kartach, więc nie da się go zmapować na regułę lintu ani zmierzyć pokrycia.
 // `#` nie przechodzi SAFE_RULE_ID, dlatego zapis to `<karta>:<id>`, a slug karty to nazwa pliku bez ścieżki, `.md`
 // i końcówki `-pattern_summary` / `_summary` (`command-handler:n1`). Goły `N1` (stary format) nadal przechodzi.
-const CARD_SUFFIX = /(?:[-_]pattern)?[-_]summary$/;
+// Końcówka `-pattern` bez `_summary` też jest obcinana: modele nazywają kartę ścieżką wzorca z promptu (`query-handler-pattern`),
+// a to ta sama reguła co `query-handler-pattern_summary`; bez tego ruchy liczyły się jako dwie różne karty (EVAL-003).
+const CARD_SUFFIX = /(?:[-_]pattern)?(?:[-_]summary)?$/;
 
 function normalizeCardRuleId(raw) {
   const at = raw.indexOf('#');

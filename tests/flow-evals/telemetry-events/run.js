@@ -431,6 +431,9 @@ const tests = [
         'Command_Handler_Queue_Port_summary#N2': 'command-handler-queue-port:n2',
         // karta o nazwie z prefiksem pamięci nie traci go (prefiks dotyczy tylko wpisów pamięci bramki)
         'project-board#A1': 'project-board:a1',
+        // EVAL-003: karta nazwana ścieżką wzorca (bez `_summary`) to ta sama reguła co jej `_summary` (dwa zapisy = dwie karty w ruleHits)
+        'query-handler-pattern#QH2': 'query-handler:qh2', 'patterns/cqrs/query-handler-pattern.md#QH2': 'query-handler:qh2',
+        'query-handler-pattern_summary#QH2': 'query-handler:qh2',
       };
       for (const [raw, want] of Object.entries(cases)) if (id(raw) !== want) return `normalizeRuleId(${raw}) = ${id(raw)}, oczekiwano ${want}`;
       for (const bad of ['brak obsługi błędu w handlerze', '', '   ', undefined, null, 42, 'a'.repeat(65), '-zly', '#N1', 'karta#', 'karta# ', 'a'.repeat(62) + '#n1', 'karta#brak obsługi']) {

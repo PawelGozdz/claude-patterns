@@ -22,7 +22,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadManifest, materializeCase, gitShow, selectSample } from '../lib/replay/corpus.mjs';
 import { buildCasePrompt, agentDefinition, AGENTS, ROLES, VERDICT_SCHEMA } from '../lib/replay/prompts.mjs';
-import { runClaude } from '../lib/replay/claude-run.mjs';
+import { runClaude, REPLAY_ROOT } from '../lib/replay/claude-run.mjs';
 import { aggregateSeeded, buildResult, engineIdentity, scoreVerdict } from '../lib/replay/result.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -82,7 +82,7 @@ const callBudget = Number(opt('call-budget-usd'));
 if (!(budget > 0) || !(callBudget > 0)) die('--run wymaga --budget-usd i --call-budget-usd (limity kosztu są obowiązkowe)');
 
 // Klon roboczy: osobny katalog tymczasowy, źródło tylko czytane przez `git clone --local`.
-const workdir = resolve(opt('workdir', join(tmpdir(), `replay-seeded-${manifest.source.sha.slice(0, 7)}`)));
+const workdir = resolve(opt('workdir', join(REPLAY_ROOT, `seeded-${manifest.source.sha.slice(0, 7)}`)));
 if (workdir === source || workdir.startsWith(`${source}/`)) die('katalog roboczy nie może leżeć w projekcie źródłowym');
 if (!existsSync(join(workdir, '.git'))) {
   process.stdout.write(`Klonuję ${source} → ${workdir} (tylko odczyt źródła)…\n`);
