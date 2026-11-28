@@ -3211,3 +3211,15 @@ Lint WL6 ostrzega przed `git diff` bez `--stat/--name-only/--numstat` (incydent 
 **Czego nie wiem.** Czy krótszy prompt da oszczędność: kontekst jest cache'owany (91% rachunku), a mierzy to porównanie `on` i `holdout` w rollupie (`roles.verifier|gate.delegation`). Czy przeciek mieści się w progu: po skróceniu weryfikator rzadko zgłosi `[lint_miss]`, więc widać go dopiero w holdoucie. Pokrycie reguł lintem w juz-ide-api nie jest potwierdzone dla każdej reguły z listy (api-5 ma 13 reguł wybranych po selektorach).
 
 **Claim.** Bramka końcowa i weryfikator warstwy dostają okrojone karty wyłącznie w trybie `on` (sonda lintu `pass` albo `fail`, poza grupą kontrolną), a projekt bez `delegated_rules` ma prompty bez zmian.
+
+### ORC-176 — `deviation_note` jako obiekt z polami, sygnatura zgłoszenia z pól, notatki obu ról (2026-11-28)
+
+**Potrzeba.** Skrzynka `docs/tasks/_inbox/` miała 526 rekordów, 479 z nich jednorazowych (91,1%), i żaden `resolved` z poprawki. Sygnatura `agent_note` to `trigger-<pierwsze 50 znaków powodu>`, więc dwie notatki o tej samej regule, napisane innymi słowami, dawały dwa pliki. Do tego `deviationNote` warstwy było jedną zmienną: notatka weryfikatora nadpisywała notatkę implementera z tego samego kroku, więc do skrzynki trafiała jedna z dwóch.
+
+**Zmiana.** (1) `deviation_note` w `IMPL_SCHEMA` i `VERDICT_SCHEMA` to obiekt `{category (enum = CAUSES telemetrii), card, ruleId, file, text}`; wymagane jest tylko `text`, bo błędny kształt nie może kosztować werdyktu (brak poprawnego StructuredOutput = zgon kroku, a bramka to ok. 5 USD). Brakującą kategorię nadal uzupełnia krok 5 komendy. (2) `normalizeDeviationNote` przyjmuje też dawny tekst (z prefiksem `[kategoria]`), więc stary schemat w cache niczego nie gubi. (3) `addDeviationNote` zbiera notatki warstwy z rolą autora (`from`) do `settled.deviation_notes`, bez duplikatów i do 8 sztuk; pole `deviation_note` warstwy znika. (4) `report-deviation.mjs` dostaje `--card`, `--rule-id`, `--file`; sygnatura (`scripts/lib/inbox-signature.mjs`): `ruleId` z kartą, potem reguła silnika, potem plik z kategorią, na końcu dawny slug powodu. Rekordy bez pól zachowują dawne nazwy. (5) Krok 5 komendy `/orchestrate` czyta `deviation_notes` i przekazuje pola 1:1.
+
+**Dowód.** `inbox-signature` 8 przypadków (pierwszeństwo sygnatur, zgodność z dawnymi nazwami, długie ścieżki ze skrótem, dwie notatki o tej samej regule = jeden rekord z `occurrences: 2`, enum kategorii równy `CAUSES`, normalizacja, brak nadpisywania). `orchestrate-flow`: notatka implementera i weryfikatora z jednej warstwy przechodzą przez raport i `report-deviation` do dwóch rekordów.
+
+**Czego nie wiem.** Czy agenci będą wypełniać `card` i `ruleId`: pole jest opcjonalne i bez niego notatka dalej jest jednorazowa. Udział jednorazowych mierzymy na nowych zgłoszeniach po wdrożeniu; stare rekordy ma scalić migracja, ale proza bez pól daje jej niewiele.
+
+**Claim.** Notatka implementera i notatka weryfikatora z tej samej warstwy trafiają do skrzynki obie, a dwa zgłoszenia o tej samej regule karty (`category+card+ruleId`) są jednym rekordem niezależnie od sformułowania.

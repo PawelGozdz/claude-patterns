@@ -39,7 +39,8 @@ const ARGS = {
 };
 
 // round1: 'NO_GO' (domyślnie) albo 'GO'. Zwraca { report, calls, unknown }.
-async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE } = {}) {
+// implNote / verifyNote: `deviation_note` zwracane przez implementera i weryfikatora warstwy (nie bramki końcowej).
+async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, implNote = null, verifyNote = null } = {}) {
   const calls = [];
   const unknown = [];
   let fingerprints = 0;
@@ -47,12 +48,12 @@ async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE } = {
     const label = opts.label || '';
     calls.push({ label, prompt, model: opts.model });
     const props = (opts.schema && opts.schema.properties) || {};
-    if ('changed_files' in props) return { changed_files: ['src/infrastructure/a.ts'], summary: 'ok' };
+    if ('changed_files' in props) return { changed_files: ['src/infrastructure/a.ts'], summary: 'ok', ...(implNote ? { deviation_note: implNote } : {}) };
     if ('verdict' in props) {
       if (label === 'final-gate' && round1 === 'NO_GO') {
         return { verdict: 'NO_GO', violations: ['src/infrastructure/a.ts:3 — a1 — popraw'], findings: [{ ruleId: 'a1', line: 3, file: 'src/infrastructure/a.ts' }], rationale: 'r' };
       }
-      return { verdict: 'GO', violations: [], rationale: 'r' };
+      return { verdict: 'GO', violations: [], rationale: 'r', ...(verifyNote && !label.startsWith('final-gate') ? { deviation_note: verifyNote } : {}) };
     }
     if ('typecheck' in props) return { typecheck: 'pass', tests: 'pass', lint: 'pass' };
     if ('fingerprint' in props) return { fingerprint: 'fp' + fingerprints++ };
@@ -295,6 +296,48 @@ const CASES = [
       // ORC-164: weryfikator warstwy nie podlega zawężeniu (archiwum: 36% NO_GO cytowało regułę z karty, której zawężenie by nie dało)
       for (const k of ['APP', 'INFRA', 'NOBODY', 'ALL']) if (!ver.includes('TREŚĆ-' + k)) return 'weryfikator nie dostał karty ' + k + ' (powinien dostać komplet planu)';
       return ['APP', 'INFRA', 'NOBODY', 'ALL'].every((k) => gate.includes('TREŚĆ-' + k)) ? null : 'bramka końcowa nie dostała kompletu kart';
+    },
+  },
+  {
+    // TASK-FEEDBACK-LOOP-001: do 2026-11-28 notatka weryfikatora nadpisywała notatkę implementera z tej samej warstwy
+    // i do skrzynki trafiała jedna. Tu cały łańcuch: skrypt → `deviation_notes` w raporcie → report-deviation → rekordy.
+    name: 'implementer-and-verifier-notes-of-one-layer-both-reach-the-inbox',
+    async run() {
+      const implNote = { category: 'pattern_card', card: 'repository-pattern', ruleId: 'R7', text: 'implementer: karta R7 nie rozstrzyga przypadku' };
+      const verifyNote = { category: 'plan', file: 'src/infrastructure/a.ts', text: 'weryfikator: katalog warstwy nie pasuje do taska' };
+      const r = await runFlow({}, { round1: 'GO', implNote, verifyNote });
+      if (r.unknown.length) return `atrapa nie zna schematu kroku: ${r.unknown.join('; ')}`;
+      const layer = r.report.layers.find((l) => l.id === 'infrastructure');
+      const notes = (layer && layer.deviation_notes) || [];
+      if (notes.length !== 2) return `oczekiwano 2 notatek warstwy, jest ${notes.length}: ${JSON.stringify(layer)}`;
+      if (notes.map((n) => n.from).join() !== 'implementer,verifier') return `role autorów: ${notes.map((n) => n.from).join()}`;
+      if ('deviation_note' in layer) return 'stare pole deviation_note zostało obok deviation_notes';
+      // krok 5 /orchestrate: każda notatka → jedno wywołanie report-deviation (pola 1:1 z notatki)
+      const os = require('os');
+      const { spawnSync } = require('child_process');
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-flow-notes-'));
+      const env = { ...process.env, CLAUDE_INBOX_DIR: path.join(dir, 'inbox'), CLAUDE_TELEMETRY_DIR: path.join(dir, 'events') };
+      for (const n of notes) {
+        const args = ['--project', 'demo', '--trigger', 'agent_note', '--category', n.category || 'other', '--reason', n.text, '--layer', layer.id, '--task', 'TS-FIX-001'];
+        if (n.card) args.push('--card', n.card);
+        if (n.ruleId) args.push('--rule-id', n.ruleId);
+        if (n.file) args.push('--file', n.file);
+        const res = spawnSync(process.execPath, [path.join(REPO, 'scripts', 'report-deviation.mjs'), ...args], { encoding: 'utf8', env });
+        if (res.status !== 0) return `report-deviation exit ${res.status}: ${res.stderr}`;
+      }
+      const written = fs.readdirSync(env.CLAUDE_INBOX_DIR).filter((f) => f.endsWith('.md')).sort();
+      fs.rmSync(dir, { recursive: true, force: true });
+      return JSON.stringify(written) === JSON.stringify(['DEV-pattern-card-repository-pattern-r7.md', 'DEV-plan-src-infrastructure-a-ts.md'])
+        ? null : `do skrzynki trafiły: ${JSON.stringify(written)}`;
+    },
+  },
+  {
+    name: 'legacy-string-note-still-reaches-the-report',
+    async run() {
+      const r = await runFlow({}, { round1: 'GO', implNote: '[config] rola agenta nie pasuje do stosu' });
+      const layer = r.report.layers.find((l) => l.id === 'infrastructure');
+      const n = layer && layer.deviation_notes && layer.deviation_notes[0];
+      return n && n.category === 'config' && n.text === 'rola agenta nie pasuje do stosu' && n.from === 'implementer' ? null : `notatka tekstowa: ${JSON.stringify(layer && layer.deviation_notes)}`;
     },
   },
 ];
