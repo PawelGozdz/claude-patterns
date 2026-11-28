@@ -26,6 +26,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { readStdinJsonWithRaw, isSubagent } = require('./lib/utils');
 const usage = require('./lib/session-usage');
+const { sessionTaskRef } = require('./lib/session-task-ref');
 
 const HARD_TIMEOUT_MS = 4000;
 const SAFE_PROJECT = /^[A-Za-z0-9._-]{1,80}$/;
@@ -76,8 +77,11 @@ async function emit(delta, key, cwd) {
   }
   let project = events.projectName(cwd);
   if (!SAFE_PROJECT.test(project)) project = 'unknown';
+  // TASK-OBS-020: zadanie z gałęzi albo z otwartego przebiegu; nie do ustalenia = pole pominięte.
+  const taskRef = sessionTaskRef(cwd);
   const res = events.appendEvent({
     kind: 'step.end', process: 'session', project, runId: `session-${key}`,
+    ...(taskRef ? { taskRef } : {}),
     step: { id: 'session', role: 'session', model: dominant },
     outcome: 'ok',
     m: { tokensIn: total.in, tokensOut: total.out, cacheRead: total.cr, cacheWrite: total.cw, costUsd: priced ? +cost.toFixed(6) : null },

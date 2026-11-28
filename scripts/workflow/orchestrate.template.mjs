@@ -2339,7 +2339,7 @@ async function treeHash(label) {
 }
 const maxAttempts =(a.verifiers && a.verifiers.maxAttempts) || DEFAULTS.maxAttempts
 const plan = layerPlan(a, (a.createWhenHits) || {})
-const report = { taskId: a.task && a.task.id, telemetryPlan: a.telemetryPlan || null, engine: a.engine || null, layers: [], gaps: [], minorFindings: [], askErrors, finalGate: null, exit: a.exit || 'STAGE_NOT_COMMIT' }
+const report = { taskId: a.task && a.task.id, telemetryPlan: a.telemetryPlan || null, engine: a.engine || null, runMeta: a.runMeta || null, layers: [], gaps: [], minorFindings: [], askErrors, finalGate: null, exit: a.exit || 'STAGE_NOT_COMMIT' }
 // ORC-139: zbiorczy wskaźnik wiązania werdyktów z hashem drzewa (bound/unbound liczą werdykty GO)
 report.treeHash = treeBindingOn ? { enabled: true, bound: 0, unbound: 0 } : { enabled: false }
 const allChangedFiles = []

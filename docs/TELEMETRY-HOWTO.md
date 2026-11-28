@@ -9,7 +9,8 @@ higiena raportowania: [ADR 0011](adr/0011-raportowanie-dryfu-i-telemetria-floty.
 |---|---|---|
 | Hook `workflow-metrics-postrun` + `workflow-metrics-stop` | kroki i przebiegi `/orchestrate` (Workflow startuje w tle, więc `stop` domyka zbiór po zakończeniu) | `~/.claude/metrics/workflow-steps.jsonl` |
 | Collector (ten sam, uruchamiany przez hooki) | zdarzenia v1 | `telemetry/events/*.jsonl` (poza gitem) |
-| `/analyze` | `telemetry-emit.mjs run-start` / `run-end` | to samo |
+| `/analyze` | `telemetry-emit.mjs run-start` / `run-end`; krok panelu zapisuje `m.costUsd`, tokeny, `m.turns` i `m.firstTurnTokens`, a `run.end` niesie ich sumę (bez zmierzonego kroku pole nie istnieje) | to samo |
+| Hook `session-usage-log` | `process: session`: koszt sesji interaktywnej; `taskRef` z gałęzi (`feature/TASK-X-001`) albo z otwartego przebiegu, bez niego pole nie istnieje | to samo |
 | Cron 07:30 pon–pt | `scripts/cron/audit-daily.sh` → audyt floty | `~/.claude/metrics/audit-daily.log` |
 | Cron 08:15 pon (opcjonalny) | `scripts/cron/osv-scan.sh` → skan zależności (`osv-scanner`) | `~/.claude/metrics/osv-scan.log` |
 | Hooki blokujące (9: `block-root-grep`, `block-subagent-commit`, `pre-workflow-lint`, `check-delegation`, …) | `process: hook`: jedno zdarzenie przy zablokowaniu, `step.role` = `<hook>:<reguła>` (np. `pre-workflow-lint:WL3`); przepuszczenia i ostrzeżenia nie zapisują nic; wyłączenie `HOOK_TELEMETRY=off` | `telemetry/events/*.jsonl` |
@@ -25,6 +26,7 @@ node scripts/workflow-metrics-report.mjs         # przegląd kosztów per krok; 
 node scripts/telemetry-aggregate.mjs --since 2026-10-01   # agregaty dzienne do telemetry/rollups/ (--check nic nie zapisuje)
 node scripts/telemetry-freshness.mjs --verbose   # czy pomiar nie stanął
 node scripts/telemetry-report.mjs --engine <hash>   # raport tylko z rollupów: okno 7 dni przed i po silniku (first-pass, fałszywe GO, NO_GO bramki, koszt powtórek, zgon, gęstość odstępstw); szum < 20%
+node scripts/telemetry-report.mjs --by reason       # koszt wg powodu przebiegu (first, resume, redo, rerun): przebiegi, kroki, koszt, koszt na przebieg, udział; tylko przebiegi z polem `run` (od TASK-OBS-020)
 node scripts/telemetry-report.mjs --data-quality    # jakość danych: udział `other` w cause, kroki bez kosztu, przebiegi bez engine i bez taskRef (widoki: --by engine|process|role|project|week; --md plik, --json)
 node scripts/telemetry-report.mjs --claims          # czy reguły i poprawki ze skrzynki zrobiły to, co deklarują (`claim`): werdykt confirmed|no_effect|regressed|insufficient_data; --write-status zapisuje zmianę statusu rekordu
 node scripts/telemetry-report.mjs --weekly          # raport tygodniowy do telemetry/reports/<RRRR>-W<ww>.md (4 sekcje) + statusy claimów
@@ -67,6 +69,7 @@ Ostatnie linie logu to podsumowanie („brak znanych podatności…” albo list
 - Statystyka reviewerów `/review-panel` leży teraz w `telemetry/events/` checkoutu, z którego działa skrypt (wcześniej w `~/.claude/`); katalog zmienia `CLAUDE_TELEMETRY_DIR`. Świeży klon albo worktree zaczyna bez danych, więc każdy reviewer jest uruchamiany, dopóki nie zbierze własnej historii (bezpieczny kierunek).
 - Stary dziennik `/review-panel` (`~/.claude/review-panel-stats/invocations.jsonl`) migruje się sam przy pierwszym `reviewer-stats.mjs --record|--select` i dostaje nazwę `.migrated`. Jeśli plik jest uszkodzony, polecenie kończy się exit 2 i niczego nie rusza: napraw linię wskazaną w błędzie albo usuń plik. Migrację chroni plik blokady `invocations.jsonl.lock` (zastarzały po 2 minutach jest odzyskiwany); równoległe procesy czekają, aż pierwszy skończy. Uszkodzoną linię `review-panel` w `telemetry/events/*.jsonl` też zgłasza exit 2 z numerem linii; po naprawie nie trzeba nic przeliczać.
 
+- `run.start.run` (`seq`, `reason`, `flags`) liczy `orchestrate-prepare` z zdarzeń TEJ maszyny: kolektor zapisuje `run.start` dopiero po końcu przebiegu, więc przebieg w toku się nie liczy, a zdarzenia z innej maszyny są niewidoczne (`seq` bywa wtedy zaniżony; przy niepustym `layers_done` powód to `resume`). Natywne wznowienie Workflow pod tym samym `runId` nie przechodzi przez prepare i nie tworzy nowego `run.start`. Przebiegi sprzed TASK-OBS-020 nie mają pola `run` i nie wchodzą do `--by reason`.
 - Cron ma ubogi PATH — dlatego jest wrapper `scripts/cron/audit-daily.sh`, a podprocesy używają `process.execPath`.
 - Ten sam plik hooka nie może stać pod dwoma zdarzeniami: `sync-global-hooks` identyfikuje hook po nazwie pliku (stąd osobny `workflow-metrics-stop.js`).
 - `--project` w `telemetry-emit.mjs` musi być ścieżką, nie nazwą — hooki dopasowują agentów po katalogu roboczym.

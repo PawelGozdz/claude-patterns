@@ -1451,6 +1451,76 @@ CASES.push({
   },
 });
 
+// ── TASK-OBS-020: numer i powód przebiegu, flagi eksperymentów ──────────────────────
+// Historia = zdarzenia v1 tej maszyny (run.start + run.end orchestrate dla tego samego project+taskRef).
+const priorRun = (root, runId, ts, outcome, o = {}) => {
+  const base = { v: 1, host: 'h', project: path.basename(root), process: 'orchestrate', runId, taskRef: o.taskRef || 'TS-FIX-001' };
+  return [
+    { ...base, id: `p${++evSeq}`, ts, kind: 'run.start' },
+    ...(outcome ? [{ ...base, id: `p${++evSeq}`, ts: ts.replace('T10:', 'T11:'), kind: 'run.end', outcome }] : []),
+  ];
+};
+const freshProject = () => makeProject({ taskId: 'TS-FIX-001', analysis: analysisFm({}), task: taskFile('Cokolwiek.') });
+const metaCase = (name, extra) => CASES.push({ name: `run-meta-${name}`, build: freshProject, ...extra });
+
+metaCase('first-run-without-history-has-seq-1-and-default-flags', {
+  check(r) {
+    if (r.code !== 0) return `exit ${r.code}`;
+    const m = r.json.runMeta;
+    if (!m || m.seq !== 1 || m.reason !== 'first') return 'runMeta: ' + JSON.stringify(m);
+    if (JSON.stringify(m.flags) !== JSON.stringify({ gateDelta: false, gateDiff: false, gateR2Model: 'auto', delegation: 'off' })) return 'flagi domyślne: ' + JSON.stringify(m.flags);
+    return null;
+  },
+});
+metaCase('after-no-go-is-redo-and-counts-only-this-task', {
+  events: (root) => [
+    ...priorRun(root, 'r1', T(1), 'no_go'),
+    ...priorRun(root, 'r-other-task', T(2), 'no_go', { taskRef: 'TS-OTHER-001' }),
+  ],
+  check(r) {
+    const m = r.json && r.json.runMeta;
+    return m && m.seq === 2 && m.reason === 'redo' ? null : 'runMeta: ' + JSON.stringify(m) + ' (przebieg innego zadania nie może się liczyć)';
+  },
+});
+metaCase('after-halt-is-resume', {
+  events: (root) => [...priorRun(root, 'r1', T(1), 'no_go'), ...priorRun(root, 'r2', T(2), 'halted')],
+  check(r) {
+    const m = r.json && r.json.runMeta;
+    return m && m.seq === 3 && m.reason === 'resume' ? null : 'po zatrzymaniu: ' + JSON.stringify(m);
+  },
+});
+metaCase('after-clean-run-is-rerun', {
+  events: (root) => priorRun(root, 'r1', T(1), 'ok'),
+  check(r) {
+    const m = r.json && r.json.runMeta;
+    return m && m.seq === 2 && m.reason === 'rerun' ? null : 'po czystym przebiegu: ' + JSON.stringify(m);
+  },
+});
+metaCase('layers-done-without-history-means-resume', {
+  build: () => makeProject({ taskId: 'TS-FIX-001', analysis: analysisFm({ layersDone: ['domain'] }), task: taskFile('Cokolwiek.') }),
+  check(r) {
+    const m = r.json && r.json.runMeta;
+    return m && m.reason === 'resume' && m.seq >= 2 ? null : 'layers_done bez historii: ' + JSON.stringify(m);
+  },
+});
+metaCase('flags-follow-final-options-from-experiments-file-and-overrides', {
+  env: (root) => ({ ORC_EXPERIMENTS_FILE: expFile({ [path.basename(root)]: { gateDelta: true, gateR2Model: 'sonnet' } }) }),
+  args: (root) => { fs.writeFileSync(path.join(root, 'ov.json'), JSON.stringify({ gateDiff: true })); return ['--overrides', path.join(root, 'ov.json')]; },
+  check(r) {
+    const f = r.json && r.json.runMeta && r.json.runMeta.flags;
+    if (!f) return 'brak flag: ' + JSON.stringify(r.json && r.json.runMeta);
+    return f.gateDelta === true && f.gateDiff === true && f.gateR2Model === 'sonnet' && f.delegation === 'off'
+      ? null : 'flagi nie odzwierciedlają końcowego stanu opcji: ' + JSON.stringify(f);
+  },
+});
+metaCase('events-dir-unreadable-does-not-block-the-run', {
+  env: () => ({ CLAUDE_TELEMETRY_DIR: path.join(os.tmpdir(), 'orch-prep-no-such-dir', 'x') }),
+  check(r) {
+    if (r.code !== 0) return `brak katalogu zdarzeń zablokował przebieg: exit ${r.code} ${r.stderr.trim()}`;
+    return r.json.runMeta && r.json.runMeta.seq === 1 ? null : 'runMeta: ' + JSON.stringify(r.json.runMeta);
+  },
+});
+
 // ── bieg ─────────────────────────────────────────────────────────────────────────
 let failed = 0;
 (async () => {
@@ -1461,8 +1531,9 @@ for (const c of CASES) {
     root = c.build();
     if (c.events) {
       tel = fs.mkdtempSync(path.join(os.tmpdir(), 'orch-prep-tel-'));
-      // pliki miesięczne jak w produkcji: zdarzenia z jednego miesiąca w jednym pliku
-      fs.writeFileSync(path.join(tel, '2026-11.jsonl'), c.events.map((e) => JSON.stringify(e)).join('\n') + '\n');
+      // pliki miesięczne jak w produkcji: zdarzenia z jednego miesiąca w jednym pliku; `events` może zależeć od projektu (nazwa katalogu)
+      const evs = typeof c.events === 'function' ? c.events(root) : c.events;
+      fs.writeFileSync(path.join(tel, '2026-11.jsonl'), evs.map((e) => JSON.stringify(e)).join('\n') + '\n');
       CURRENT_TEL = tel;
     }
     const cArgs = typeof c.args === 'function' ? c.args(root) : (c.args || []);

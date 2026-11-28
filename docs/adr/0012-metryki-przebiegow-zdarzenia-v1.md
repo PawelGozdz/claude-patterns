@@ -267,6 +267,25 @@ Bez zmiany schematu poza jedną regułą `if/then` (addytywnie, `v` zostaje 1):
 - Źródło po stronie silnika: `report.delegation` dostaje wpis tuż przed każdym wywołaniem bramki z etykietą tego wywołania; kolektor łączy go z
   krokiem po etykiecie i kolejności wywołań.
 
+### Aneks: numer i powód przebiegu, koszt `/analyze`, zadanie sesji, tury (TASK-OBS-020, 2026-11-28)
+
+Zmiana addytywna (`v` zostaje 1), stare zdarzenia przechodzą schemat bez zmian:
+
+- `run` w zdarzeniu `run.start` (tylko tam; reguła `if/then`): `seq` (który przebieg zadania w projekcie), `reason` (`first`, `resume`, `redo`,
+  `rerun`) i `flags` (`gateDelta`, `gateDiff`, `gateR2Model`, `delegation`, `delegationHoldout`). Liczy to `orchestrate-prepare`
+  (`scripts/lib/run-meta.mjs`) z zdarzeń tej maszyny i z `layers_done`, a szablon oddaje w `result.runMeta`, skąd bierze je kolektor.
+  Powód wynika z wyniku poprzedniego przebiegu: `no_go` → `redo`; zatrzymany, zabity, zgon albo brak `run.end` → `resume`; zakończony bez zarzutu →
+  `rerun`; brak historii przy niepustym `layers_done` → `resume` z `seq` 2 (dolne oszacowanie). Przebieg wznowiony w miejscu pod tym samym
+  `runId` (natywny resume Workflow) nie przechodzi przez prepare, więc nie dostaje nowego `run.start`.
+- `m.turns` i `m.firstTurnTokens` w `step.end`: liczba tur asystenta w transkrypcie i wejście + cache pierwszej tury (stały prefiks kroku).
+  Pola są pomijane, gdy transkryptu brak, więc stare dane nie dostają `null`.
+- `/analyze`: `run.end` niósł tylko czas, więc rollup liczył 261 przebiegów po 0 USD, choć kroki miały koszt. Koszt i tokeny kroku zostają teraz
+  w stanie agenta, a `closeRun` składa z nich `m.costUsd` i tokeny przebiegu. Przebieg bez zmierzonego kroku nie dostaje pola (zero udawałoby pomiar).
+- `session`: opcjonalny `taskRef` z nazwy gałęzi (`hooks/lib/session-task-ref.js`, czytany z `.git/HEAD` bez uruchamiania gita) albo z otwartego
+  przebiegu; nie do ustalenia = pole pominięte.
+- Rollup: blok `reasons.<powód>.<proces>` = `{started, ended, steps, died, costUsd, stepsWithoutCost}` (leniwy, tylko przebiegi z `run.reason`),
+  widok `telemetry-report --by reason`. Eksport go nie niesie (biała lista), flagi eksperymentów i `seq` zostają lokalnie.
+
 ## Kolejność wdrożenia
 
 1. **(2026-10-10)** Schemat v1, `scripts/lib/telemetry-events.mjs`, `scripts/telemetry-emit.mjs`,

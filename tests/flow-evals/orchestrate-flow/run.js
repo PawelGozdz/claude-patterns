@@ -86,6 +86,18 @@ const CASES = [
     },
   },
   {
+    // TASK-OBS-020: kolektor czyta numer, powód i flagi z `result` skryptu (jak plan i silnik), więc szablon musi je oddać bez zmian.
+    name: 'report-carries-run-meta-from-args-and-null-without-it',
+    async run() {
+      const meta = { seq: 2, reason: 'redo', flags: { gateDelta: true, gateDiff: false, gateR2Model: 'auto', delegation: 'off' } };
+      const r = await runFlow({ runMeta: meta }, { round1: 'GO' });
+      if (JSON.stringify(r.report.runMeta) !== JSON.stringify(meta)) return `report.runMeta: ${JSON.stringify(r.report.runMeta)}`;
+      const none = await runFlow({}, { round1: 'GO' });
+      if (!('runMeta' in none.report) || none.report.runMeta !== null) return `bez runMeta w args oczekiwano null, jest ${JSON.stringify(none.report.runMeta)}`;
+      return null;
+    },
+  },
+  {
     name: 'gate-delta-round-2-gets-changed-files-and-round-1-rule-ids',
     async run() {
       const r = await runFlow({ gateDelta: true });

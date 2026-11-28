@@ -223,7 +223,30 @@ function engineSection(rollups, process) {
   return [...rows.values()].sort((a, b) => a.first.localeCompare(b.first) || a.key.localeCompare(b.key) || a.process.localeCompare(b.process));
 }
 
-/** Widok `--by`: engine | process | role | project | week. */
+// Kolejność powodów w widoku: od „zdrowego" przebiegu do powtórek, żeby klasy czytało się jak lejek.
+const REASON_ORDER = ['first', 'resume', 'redo', 'rerun'];
+
+function reasonSection(rollups, process) {
+  const rows = new Map();
+  for (const r of rollups) {
+    for (const [reason, procs] of Object.entries(r.reasons || {})) {
+      for (const [p, d] of Object.entries(procs)) {
+        if (process && p !== process) continue;
+        const k = `${reason}|${p}`;
+        const cur = rows.get(k) || { key: reason, process: p, runs: 0, steps: 0, died: 0, costUsd: 0 };
+        cur.runs += num(d.started); cur.steps += num(d.steps); cur.died += num(d.died); cur.costUsd += num(d.costUsd);
+        rows.set(k, cur);
+      }
+    }
+  }
+  const total = [...rows.values()].reduce((s, x) => s + x.costUsd, 0);
+  const order = (x) => { const i = REASON_ORDER.indexOf(x); return i < 0 ? REASON_ORDER.length : i; };
+  return [...rows.values()]
+    .sort((a, b) => order(a.key) - order(b.key) || a.key.localeCompare(b.key) || a.process.localeCompare(b.process))
+    .map((x) => ({ ...x, costPerRun: ratio(x.costUsd, x.runs), costShare: ratio(x.costUsd, total) }));
+}
+
+/** Widok `--by`: engine | process | role | project | week | reason. */
 export function reportView(by, rollups, { process } = {}) {
   const common = { title: `Raport telemetrii: widok ${by}` };
   if (by === 'engine') {
@@ -237,6 +260,19 @@ export function reportView(by, rollups, { process } = {}) {
           { key: 'runs', label: 'przebiegi', fmt: 'int' }, { key: 'steps', label: 'kroki', fmt: 'int' },
           { key: 'died', label: 'zgony', fmt: 'int' }, { key: 'costUsd', label: 'koszt', fmt: 'usd' }],
         rows: engineSection(rollups, process),
+      }],
+    };
+  }
+  if (by === 'reason') {
+    return {
+      ...common,
+      sections: [{
+        heading: 'Koszt wg powodu przebiegu (run.reason)',
+        note: 'first = pierwszy przebieg zadania, resume = po zatrzymaniu, redo = po NO_GO, rerun = ponowne uruchomienie po zmianie człowieka. Tylko przebiegi z polem `run` (od wdrożenia TASK-OBS-020); wcześniejsze nie mają powodu i nie wchodzą do widoku.',
+        columns: [{ key: 'key', label: 'powód', fmt: 'text' }, { key: 'process', label: 'proces', fmt: 'text' },
+          { key: 'runs', label: 'przebiegi', fmt: 'int' }, { key: 'steps', label: 'kroki', fmt: 'int' }, { key: 'died', label: 'zgony', fmt: 'int' },
+          { key: 'costUsd', label: 'koszt', fmt: 'usd' }, { key: 'costPerRun', label: 'koszt/przebieg', fmt: 'usd' }, { key: 'costShare', label: 'udział kosztu', fmt: 'pct' }],
+        rows: reasonSection(rollups, process),
       }],
     };
   }
@@ -269,7 +305,7 @@ export function reportView(by, rollups, { process } = {}) {
         rows: groups.map(([k, t]) => (blank.has(k) ? { ...qualityRow(k, t), died: null, ...(costless(k) ? { costUsd: null } : {}) } : qualityRow(k, t))),
       }],
     };
-  } else throw new Error(`--by musi być jednym z: engine, process, role, project, week (jest: ${by})`);
+  } else throw new Error(`--by musi być jednym z: engine, process, role, project, week, reason (jest: ${by})`);
   return {
     ...common,
     sections: [{

@@ -64,6 +64,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { engineVersion } from './lib/engine-version.mjs';
+import { buildRunMeta } from './lib/run-meta.mjs';
 import { buildCanon } from './lib/canon-inject.mjs';
 import { autoEligibility, recommendedOption } from './lib/answer-evidence.mjs';
 import { loadResolveConfig } from './lib/resolve-config.mjs';
@@ -1206,6 +1207,8 @@ function main() {
   }
   out.telemetryPlan = buildTelemetryPlan(out);
   out.engine = engineVersion();
+  // TASK-OBS-020: numer i powód przebiegu + flagi eksperymentów do `run.start.run` (kolektor czyta z `result.runMeta`).
+  out.runMeta = buildRunMeta({ out, project: basename(resolve(args.project)), taskRef: args.taskId });
   if (args.emitScript) {
     out.scriptPath = args.emitScript;
     out.argsEmbedded = true;

@@ -345,6 +345,45 @@ const tests = [
       return null;
     },
   },
+  {
+    name: 'analyze-step-carries-turns-and-first-turn-tokens-and-run-end-sums-cost',
+    // TASK-OBS-020: run.end procesu analyze nie niósł kosztu (rollup: 261 przebiegów po 0 USD, choć kroki miały koszt).
+    run() {
+      const x = makeEnv();
+      const runId = runStart(x);
+      hook(START, postPayload(x, 'sec1', '[slot:security] x'), x.env);
+      hook(START, postPayload(x, 'arch1', '[slot:architect] x'), x.env);
+      hook(STOP, stopPayload('sec1', writeTranscript(x, 't1'), 'raport'), x.env);
+      hook(STOP, stopPayload('arch1', writeTranscript(x, 't2'), 'raport'), x.env);
+      runNode(CLI, ['run-end', '--process', 'analyze', '--project', x.project, '--run-id', runId, '--outcome', 'ok'], x.env);
+      const ev = allEvents(x).filter((e) => e.runId === runId);
+      const steps = ev.filter((e) => e.kind === 'step.end' && e.outcome === 'ok');
+      if (steps.length !== 2) return `oczekiwano 2 kroków ok, jest ${steps.length}`;
+      for (const s of steps) {
+        // transkrypt: 2 tury, pierwsza = input 100 + cache write 50 + cache read 500
+        if (s.m.turns !== 2 || s.m.firstTurnTokens !== 650) return `tury/prefiks kroku: ${JSON.stringify(s.m)}`;
+        if (!(s.m.costUsd > 0)) return `krok bez kosztu (cennik niedostępny?): ${JSON.stringify(s.m)}`;
+      }
+      const end = ev.find((e) => e.kind === 'run.end');
+      const want = Math.round(steps.reduce((a, s) => a + s.m.costUsd, 0) * 1e6) / 1e6;
+      if (!end.m || end.m.costUsd !== want) return `run.end.m.costUsd = ${end.m && end.m.costUsd}, oczekiwano sumy kroków ${want}`;
+      if (end.m.tokensIn !== 440 || end.m.tokensOut !== 60 || end.m.cacheRead !== 2200 || end.m.cacheWrite !== 100) return `tokeny run.end: ${JSON.stringify(end.m)}`;
+      if (typeof end.m.durationMs !== 'number') return 'run.end straciło durationMs';
+      return null;
+    },
+  },
+  {
+    name: 'analyze-run-end-without-measured-steps-has-no-cost-instead-of-zero',
+    run() {
+      const x = makeEnv();
+      const runId = runStart(x);
+      runNode(CLI, ['run-end', '--process', 'analyze', '--project', x.project, '--run-id', runId, '--outcome', 'halted'], x.env);
+      const end = allEvents(x).find((e) => e.runId === runId && e.kind === 'run.end');
+      if (!end) return 'brak run.end';
+      if (end.m && ('costUsd' in end.m || 'tokensIn' in end.m)) return `zero udający pomiar: ${JSON.stringify(end.m)}`;
+      return null;
+    },
+  },
 ];
 
 (async () => {

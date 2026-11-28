@@ -5,7 +5,7 @@
 // workflow-steps.jsonl nie dotyka. Liczniki sumuje po hostach; percentyli nie używa (są per host).
 //
 // Użycie:
-//   node scripts/telemetry-report.mjs [--by engine|process|role|project|week]   # widok (domyślnie process)
+//   node scripts/telemetry-report.mjs [--by engine|process|role|project|week|reason]   # widok (domyślnie process)
 //   node scripts/telemetry-report.mjs --engine <hash> [--window 7]              # okno przed i po silniku
 //   node scripts/telemetry-report.mjs --data-quality                            # cztery liczniki jakości danych
 //   node scripts/telemetry-report.mjs --claims [--write-status]                 # claimy reguł i skrzynki: werdykt każdego
@@ -38,7 +38,7 @@ import { buildWeekly, claimsSection } from './lib/telemetry-weekly.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HISTORY_FILE = path.join(REPO_ROOT, 'docs', 'decisions', 'orchestrate-rule-history.md');
-const BY = ['engine', 'process', 'role', 'project', 'week'];
+const BY = ['engine', 'process', 'role', 'project', 'week', 'reason'];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const WEEK = /^\d{4}-W\d{2}$/;
 

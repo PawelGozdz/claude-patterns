@@ -18,6 +18,7 @@ import { normalizeOutcome, deterministicId } from './telemetry-events.mjs';
 import { firstFinalGates } from './final-gate-blame.mjs';
 import { normalizeRuleHits, normalizeRulesChecked, normalizeProbeChecks, normalizeStepDelegation } from './telemetry-rules.mjs';
 import { resolveProjectSlug } from '../workflow-metrics-lib.mjs';
+import { sanitizeRunMeta } from './run-meta.mjs';
 
 // Slug '-opt-projects-juz-ide-api-1' → 'juz-ide-api-1'. Najpierw prawdziwy katalog (slug jest
 // niejednoznaczny), a gdy projekt już nie istnieje na dysku — odcięcie znanego prefiksu.
@@ -176,6 +177,9 @@ export function legacyRunToEvents({ steps = [], run = null, project }) {
         tokensIn: int(s.inputTokens), tokensOut: int(s.outputTokens),
         cacheRead: int(s.cacheReadTokens), cacheWrite: int(s.cacheWriteTokens),
         costUsd: Number.isFinite(s.costUsd) ? s.costUsd : null,
+        // TASK-OBS-020: pola tylko gdy kolektor je zmierzył — stare rekordy dają zdarzenia bajt w bajt jak dotąd.
+        ...(Number.isInteger(s.turns) ? { turns: s.turns } : {}),
+        ...(Number.isInteger(s.firstTurnTokens) ? { firstTurnTokens: s.firstTurnTokens } : {}),
       },
     });
   }
@@ -198,6 +202,7 @@ export function legacyRunToEvents({ steps = [], run = null, project }) {
       id: deterministicId(`${runId}::start`), ts: startTs, kind: 'run.start', ...base,
       ...(run && run.engine ? { engine: run.engine } : {}),
       ...(run && Array.isArray(run.plan) && run.plan.length ? { plan: run.plan } : {}),
+      ...(() => { const meta = run && sanitizeRunMeta(run.runMeta); return meta ? { run: meta } : {}; })(),
     });
   }
 

@@ -496,6 +496,27 @@ const tests = [
       return null;
     },
   },
+  {
+    // TASK-OBS-020: koszt wg powodu przebiegu. Przebiegi bez `run.reason` nie tworzą bloku (stare agregaty nie drgną).
+    name: 'counters-split-per-run-reason-and-old-runs-leave-no-block',
+    run(T) {
+      const mk = (runId, reason, outcome, cost) => [
+        ev({ runId, kind: 'run.start', process: 'orchestrate', ts: '2026-02-02T10:00:00.000Z', ...(reason ? { run: { seq: 1, reason } } : {}) }),
+        ev({ runId, kind: 'step.end', process: 'orchestrate', ts: '2026-02-02T10:01:00.000Z', outcome: 'ok', step: { id: 'a:implementer#1', role: 'implementer', ...(reason === 'redo' ? { attempt: 2 } : {}) }, ...(cost === null ? {} : { m: { costUsd: cost } }) }),
+        ev({ runId, kind: 'run.end', process: 'orchestrate', ts: '2026-02-02T10:02:00.000Z', outcome }),
+      ];
+      const d = '2026-02-02';
+      const r = T.buildRollups([...mk('r1', 'first', 'go', 4), ...mk('r2', 'redo', 'no_go', 3), ...mk('r3', 'redo', 'go', null), ...mk('r4', 'resume', 'halted', 1.5), ...mk('r5', null, 'go', 9)]);
+      const got = r.get(`demo|${d}|${HOST_A}`);
+      return eq(got.reasons.first.orchestrate, { started: 1, ended: { go: 1 }, steps: 1, died: 0, costUsd: 4, stepsWithoutCost: 0 }, 'reason first')
+        || eq(got.reasons.redo.orchestrate, { started: 2, ended: { go: 1, no_go: 1 }, steps: 2, died: 0, costUsd: 3, stepsWithoutCost: 1 }, 'reason redo')
+        || eq(got.reasons.resume.orchestrate.costUsd, 1.5, 'reason resume')
+        || eq(Object.keys(got.reasons).sort(), ['first', 'redo', 'resume'], 'przebieg bez powodu nie tworzy wpisu')
+        || eq(got.runs.orchestrate.started, 5, 'liczba przebiegów ogółem nie zależy od powodu')
+        || eq('reasons' in T.buildRollups(mk('r6', null, 'go', 1)).get(`demo|${d}|${HOST_A}`), false, 'brak reasons bez run.reason')
+        || eq(JSON.stringify(T.buildRollups(mk('r7', null, 'go', 1)).get(`demo|${d}|${HOST_A}`)).includes('reasons'), false, 'serializacja starych danych bez reasons');
+    },
+  },
 ];
 
 (async () => {

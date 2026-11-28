@@ -53,6 +53,11 @@
       "then": { "properties": { "step": { "required": ["role"], "properties": { "role": { "enum": ["verifier", "gate"] } } } } }
     },
     {
+      "description": "Pole `run` (TASK-OBS-020: numer i powód przebiegu, flagi eksperymentów) istnieje wyłącznie w zdarzeniu run.start.",
+      "if": { "required": ["run"] },
+      "then": { "properties": { "kind": { "const": "run.start" } } }
+    },
+    {
       "description": "step.checks (TASK-OBS-018) istnieje wyłącznie w krokach roli probe.",
       "if": { "required": ["step"], "properties": { "step": { "required": ["checks"] } } },
       "then": { "properties": { "step": { "required": ["role"], "properties": { "role": { "const": "probe" } } } } }
@@ -69,6 +74,27 @@
     "runId": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,80}$" },
     "taskRef": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9._-]{1,80}$" },
     "engine": { "type": ["string", "null"], "pattern": "^[0-9a-f]{7,40}$" },
+    "run": {
+      "description": "Tylko run.start procesu orchestrate (TASK-OBS-020, addytywne, v: 1). Brak pola = przebieg sprzed zmiany albo proces bez tej wiedzy; czytniki nie mogą go wymagać.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": { "description": "Który przebieg tego zadania w projekcie (1 = pierwszy). Liczony przez orchestrate-prepare z historii zdarzeń tej maszyny; przy braku historii przy wznowieniu to dolne oszacowanie.", "type": "integer", "minimum": 1 },
+        "reason": { "description": "first = pierwszy przebieg zadania; resume = poprzedni przebieg zatrzymany (halted/killed/failed/zgon/bez końca); redo = poprzedni zakończony NO_GO; rerun = poprzedni zakończony bez zarzutu, uruchomiony ponownie (zmiana człowieka).", "enum": ["first", "resume", "redo", "rerun"] },
+        "flags": {
+          "description": "Włączone opcje silnika w tym przebiegu (stan po config/orchestrate-experiments.json i --overrides). Same wartości opcji, bez ścieżek i treści konfiguracji projektu.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "gateDelta": { "type": "boolean" },
+            "gateDiff": { "type": "boolean" },
+            "gateR2Model": { "enum": ["auto", "sonnet"] },
+            "delegation": { "description": "Tryb delegacji reguł do lintu: off = bez listy reguł w projekcie, on = lista aktywna (część kroków idzie jako holdout, ułamek w delegationHoldout).", "enum": ["off", "on"] },
+            "delegationHoldout": { "type": "number", "minimum": 0, "maximum": 0.5 }
+          }
+        }
+      }
+    },
     "plan": {
       "type": "array",
       "items": {
@@ -195,7 +221,9 @@
         "tokensOut": { "type": ["integer", "null"], "minimum": 0 },
         "cacheRead": { "type": ["integer", "null"], "minimum": 0 },
         "cacheWrite": { "type": ["integer", "null"], "minimum": 0 },
-        "costUsd": { "type": ["number", "null"], "minimum": 0 }
+        "costUsd": { "type": ["number", "null"], "minimum": 0 },
+        "turns": { "description": "TASK-OBS-020: liczba tur asystenta (wywołań API) w transkrypcie kroku.", "type": ["integer", "null"], "minimum": 0 },
+        "firstTurnTokens": { "description": "TASK-OBS-020: wejście + cache read + cache write pierwszej tury kroku, czyli stały prefiks płacony przed pierwszą pracą.", "type": ["integer", "null"], "minimum": 0 }
       }
     }
   }

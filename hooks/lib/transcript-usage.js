@@ -105,11 +105,16 @@ function modelFromTranscript(transcriptPath) {
  *               something" is not proof that it did its work.
  *   firstTs / lastTs — earliest and latest line `timestamp` (epoch ms) or null: the wall-clock span of
  *               the agent, independent of when any hook happened to run.
+ *   turns     — distinct assistant messages that carried `usage` (one per API call; streaming repeats a
+ *               message on several lines). 0 when the transcript has none.
+ *   firstTurnTokens — input + cache read + cache write of the FIRST such message: the fixed prefix the step
+ *               pays before it has done any work (system prompt, tools, CLAUDE.md, task prompt). null when none.
  * @returns {{usage: object|null, model: string|null, truncated: boolean,
- *            toolCalls: number, apiError: string|null, firstTs: number|null, lastTs: number|null}}
+ *            toolCalls: number, apiError: string|null, firstTs: number|null, lastTs: number|null,
+ *            turns: number, firstTurnTokens: number|null}}
  */
 function readTranscriptUsage(transcriptPath) {
-  const empty = { usage: null, model: null, truncated: false, toolCalls: 0, apiError: null, firstTs: null, lastTs: null };
+  const empty = { usage: null, model: null, truncated: false, toolCalls: 0, apiError: null, firstTs: null, lastTs: null, turns: 0, firstTurnTokens: null };
   if (!transcriptPath) return empty;
   let stat;
   try {
@@ -148,16 +153,20 @@ function readTranscriptUsage(transcriptPath) {
   });
   if (!ok) return empty;
   const toolCalls = toolUseIds.size;
-  if (lastById.size === 0) return { usage: null, model, truncated, toolCalls, apiError, firstTs, lastTs };
+  if (lastById.size === 0) return { usage: null, model, truncated, toolCalls, apiError, firstTs, lastTs, turns: 0, firstTurnTokens: null };
 
   const sums = { inputTokens: 0, outputTokens: 0, cacheWriteTokens: 0, cacheReadTokens: 0 };
+  // Map keeps the position of an id's FIRST line even when a later snapshot overwrites its value, so the
+  // first entry is the first turn; its input-side counters are already final in the first snapshot.
+  const first = lastById.values().next().value;
+  const firstTurnTokens = (first.input_tokens || 0) + (first.cache_creation_input_tokens || 0) + (first.cache_read_input_tokens || 0);
   for (const u of lastById.values()) {
     sums.inputTokens += u.input_tokens || 0;
     sums.outputTokens += u.output_tokens || 0;
     sums.cacheWriteTokens += u.cache_creation_input_tokens || 0;
     sums.cacheReadTokens += u.cache_read_input_tokens || 0;
   }
-  return { usage: sums, model, truncated, toolCalls, apiError, firstTs, lastTs };
+  return { usage: sums, model, truncated, toolCalls, apiError, firstTs, lastTs, turns: lastById.size, firstTurnTokens };
 }
 
 /** Same numbers, snake_case — the shape `estimateCost()` in the cost hook expects. */
