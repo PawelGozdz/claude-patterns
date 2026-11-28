@@ -4,9 +4,15 @@
  *
  * Cross-platform (Windows, macOS, Linux)
  *
- * Runs after Edit tool use on TypeScript files. Walks up from the file's
- * directory to find the nearest tsconfig.json, then runs tsc --noEmit
- * and reports only errors related to the edited file.
+ * Runs after Write/Edit/MultiEdit on TypeScript files (the matcher lives in the
+ * project's settings.json, see templates/settings/*.json). Walks up from the file's
+ * directory to find the nearest tsconfig.json, then runs tsc --noEmit and reports
+ * only errors in the edited file.
+ *
+ * Output channel (TASK-ORC-FIRSTPASS-001): errors go to the model as PostToolUse
+ * `hookSpecificOutput.additionalContext` on stdout — at most MAX_ERRORS entries of
+ * `file:line:col TScode message` (lib/typecheck-report.js). The earlier `console.error`
+ * + exit 0 never reached the model, only the terminal. No errors = stdin passes through.
  *
  * Two brakes on cost (K107, TASK-KAIZEN-002). The original version ran a full
  * `tsc --noEmit` over the WHOLE project on every single `.ts` edit — on a large
@@ -32,6 +38,7 @@ const fs = require("fs");
 const path = require("path");
 const { readStdinJsonWithRaw } = require("./lib/utils");
 const cooldown = require("./lib/typecheck-cooldown");
+const report = require("./lib/typecheck-report");
 
 /**
  * Runs tsc and returns its combined output ('' means clean).
@@ -108,28 +115,23 @@ async function main() {
         cooldown.markRun(dir);
 
         if (output) {
-          // tsc exits non-zero when there are errors — filter to the edited file.
-          // tsc output uses paths relative to its cwd (the tsconfig dir), so check
-          // the relative path, the absolute path and the original path.
-          // Avoid bare basename matching — it causes false positives when multiple
-          // files share a name (e.g., src/utils.ts vs tests/utils.ts).
-          const relPath = path.relative(dir, resolvedPath);
-          const candidates = new Set([filePath, resolvedPath, relPath]);
-          const relevantLines = output
-            .split("\n")
-            .filter((line) => {
-              for (const candidate of candidates) {
-                if (line.includes(candidate)) return true;
-              }
-              return false;
-            })
-            .slice(0, 10);
+          // tsc exits non-zero when there are errors — keep only the edited file's.
+          // tsc paths are relative to its cwd (the tsconfig dir); errorsForFile compares
+          // RESOLVED paths, so src/utils.ts and tests/utils.ts never get mixed up.
+          const fileErrors = report.errorsForFile(report.parseTscErrors(output), dir, resolvedPath);
+          const relFile = path.relative(dir, resolvedPath).split(path.sep).join("/");
+          const additionalContext = report.buildContext(fileErrors, relFile);
 
-          if (relevantLines.length > 0) {
-            console.error(
-              "[Hook] TypeScript errors in " + path.basename(filePath) + ":",
+          if (additionalContext) {
+            // PostToolUse + exit 0: stderr never reaches the model (verified 2026-10-29);
+            // `additionalContext` on stdout does. Stdout must then be this JSON ONLY, so the
+            // raw stdin pass-through below is skipped.
+            process.stdout.write(
+              JSON.stringify({
+                hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext },
+              }),
             );
-            relevantLines.forEach((line) => console.error(line));
+            process.exit(0);
           }
         }
       }

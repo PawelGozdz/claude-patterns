@@ -79,14 +79,14 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit",
+        "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
             "command": "node \"$HOME/.claude/hooks/post-edit-typecheck.js\""
           }
         ],
-        "description": "TypeScript type check after editing .ts/.tsx files"
+        "description": "TypeScript type check after writing/editing .ts/.tsx files (errors reach the model as additionalContext)"
       },
       {
         "matcher": "Edit",

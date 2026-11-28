@@ -47,14 +47,14 @@
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Edit",
+        "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
             "command": "node \"$HOME/.claude/hooks/post-edit-typecheck.js\""
           }
         ],
-        "description": "TypeScript check after editing .ts/.svelte files"
+        "description": "TypeScript check after writing/editing .ts files (errors reach the model as additionalContext)"
       }
     ]
   }
