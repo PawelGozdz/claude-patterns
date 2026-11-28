@@ -15,6 +15,34 @@
 
 ---
 
+## 2026-11-28 — Bramka końcowa: wariant A, Sonnet domyślnie, Opus dla zadań wrażliwych (TASK-ORC-GATE-MODEL-001)
+
+**Zmiana:** żadnej zmiany kodu. Właściciel wybrał wariant A: `modelFor('final')` zostaje, tryb `auto` daje Sonneta, a model sesji (Opus) dostają tylko zadania z `securitySensitive`, czyli z niepustym `threat_model` w analizie. Wariant B (Sonnet wszędzie, wyzwalacz po ścieżkach plików zamiast `securitySensitive`) jest odrzucony i nie ma po nim śladu w kodzie. Poprawiony został tylko opis zadania: słowa `auth`, `session`, `token` wyzwalają etap `threat-model` w `/analyze` (`when:` bloku `nestjs`), a bramka patrzy dopiero na wpis `threat_model` w gotowej analizie.
+**Dlaczego:** skąd Opus w bramkach, na telemetrii `step.end` (rola `gate`, bramka końcowa to kroki `final:*:gate#N` i `final-gate-*`, 2026-10 i 2026-11 do 28.11). Zdarzenie nie niesie powodu wyboru modelu, więc powód wnioskuję z konfiguracji projektu, SHA silnika z `run.start` i planu `/analyze`.
+
+| Pytanie | Wynik |
+|---|---|
+| Ile bramek końcowych | 451: Opus 279 (62%), Sonnet 172. Zadanie podawało 409 i 237; ta sama definicja kroków w oknie do 28.11 daje wyższe liczby |
+| Sprzed ORC-097 (przed 2026-10-07 07:08 UTC, `98a14f3`) | 79 bramek, 67 na Opusie: bramka dziedziczyła model sesji. To 24% wszystkich bramek Opus i stan już nieobowiązujący |
+| Po ORC-097 | 372 bramki: Opus 212 (57%), Sonnet 160. Dla 327 SHA silnika z `run.start` jest potomkiem `98a14f3`, dla 45 SHA nie ma w repo |
+| Override `final_gate.model` | 0 z 9 przeczytanych konfiguracji (api-develop, api-1..8): `final_gate` bez klucza `model`, czyli `auto`, więc Opus po ORC-097 oznacza tam `securitySensitive`. Pozostałych projektów nie czytano (iam 22 z 22 bramek na Opusie, grant-flow 15 z 15, ai-os-bot 14 z 15, ai-gateway 29 z 37): nie wiadomo, czy to override, czy `threat_model` |
+| Zadania po ORC-097 | 180 zadań z bramką: 100 (56%) z co najmniej jedną bramką Opus, 80 tylko Sonnet, 2 mieszane. Średnio 2,14 bramki na zadanie Opus i 1,98 na zadanie Sonnet, więc runda 2 nie tłumaczy różnicy |
+| Skąd `threat_model` | Z 81 zadań Opus z analizą w telemetrii 62 (77%) miało etap `threat-model` w planie `/analyze` (pasowało `when:`), a 29 go wykonało (reszta: `skip_if_exists`, TM już istniał). U zadań Sonnet plan z tym etapem miało 15 z 69 (22%). Bez etapu w planie jest 19 zadań Opus z analizą (9 w instancjach api) i 19 zadań Opus bez analizy w telemetrii |
+| Koszt bramki po ORC-097 | Opus 5,06 USD, 34,8 wywołań narzędzi, 43,9 tys. tokenów wyjścia; Sonnet 1,99 USD, 19,4 wywołania, 51,5 tys. Bramki Opus to 1073 z 1391 USD bramek końcowych (ceny z tabeli repo, zaniżone o ok. 9%) |
+
+Wniosek z pomiaru: kod robi to, co zaprojektowano. Opus idzie tam, gdzie analiza ma `threat_model`, a `when:` etapu łapie 56% zadań, bo `token`, `session`, `login`, `auth*`, `pii` i słowa projektu (`blokad|blokow|stalk`) są w zadaniach API codziennością. W instancjach api nie znalazłem starego override'u. Rutynowego wpisywania `threat_model` pomiar nie wykluczył, ale też go nie pokazał (pozycje otwarte niżej).
+
+Dane EVAL-003, część 1 (`tests/replay/results/seeded-bugs-full.json`: 36 plików ze wstrzykniętym naruszeniem i 10 czystych). Wykrycia: Sonnet 35/36, Opus 34/36 (33 wspólne, tylko Sonnet 2 razy `value-object#VO4`, tylko Opus 1 raz `logger#N1`). Fałszywe alarmy na czystych plikach: Sonnet 2/10, Opus 1/10. Koszt wywołania: 0,13 i 0,28 USD w próbie 17 wywołań na 7 plikach, 0,175 i 0,351 USD na pełnym korpusie (98 wywołań). Przedział różnicy Opus minus Sonnet to od −12 do +6,6 punktu procentowego, test McNemara daje p = 1,0. Reguła z zadania (Sonnet traci najwyżej 1 wykrycie na 20) jest formalnie spełniona (0,56 na 20), ale próg leży wewnątrz przedziału, więc to dowód słaby: 33 z 36 plików wykrywają oba modele, naruszenia są pojedyncze i jawne, a prawdziwych diffów brak (część 2 jest poza zakresem). Przy takim dowodzie Opus zostaje tam, gdzie pomyłka kosztuje najwięcej.
+**Odrzucone:**
+- wariant B, Sonnet także dla zadań wrażliwych (próg 1 na 20 spełniony, ale przedział go nie wyklucza, a w tych zadaniach błąd bramki jest najdroższy);
+- wyzwalacz po ścieżkach plików w miejsce `securitySensitive` (odpada razem z B);
+- poprawka regexu w `prepare` albo ostrzeżenie o pustym, lecz niepustym `threat_model` już teraz: dziura w kodzie jest (niżej), ale jej skali w produkcji nie zmierzyłem, a zadanie zakładało zmianę silnika tylko na podstawie danych.
+**Status:** done (decyzja wariantu A, kod bez zmian). Otwarte:
+1. Regex `securitySensitive` (`scripts/orchestrate-prepare.mjs:1109`) dopasowuje cały napis, więc `nie dotyczy`, `n/a — nie dotyczy`, `brak — …`, `not applicable`, `[]` i `{}` dają `securitySensitive = true` (sprawdzone parserem `yaml` z repo). Skala w produkcji nieznana. Rozstrzygnie ją odczyt jednej linii `threat_model:` w 19 analizach Opus bez etapu w planie; to odczyt cudzych repozytoriów, więc wymaga zgody właściciela.
+2. Telemetria nie zapisuje powodu wyboru modelu bramki (`securitySensitive` albo `final_gate.model`). Pole w `run.start` pasuje do etapu 8 programu (flagi eksperymentów) i zastąpi wnioskowanie.
+3. `gateDiff` jest niezmierzony: potrzebuje pełnych przebiegów, czyli części 2 EVAL-003 poza zakresem. Decyzji o nim nie ma.
+4. Rollup ok. 2026-12-12. Baza z ostatnich 14 dni do 28.11: 111 bramek końcowych, Opus 28%, średnio 3,17 USD na bramkę. Wariant A nie zmienia kodu, więc rollup pokaże stan bieżący, nie efekt zmiany. Udział Opusa zależy od mieszanki zadań (57% w całym oknie po ORC-097, 28% w ostatnich 14 dniach, przy tej samej logice wyboru modelu), więc sam spadek kosztu w dwa tygodnie niczego nie dowiedzie. Dane sprzed ORC-097 mają niepełne koszty i nie nadają się na bazę.
+
 ## 2026-11-28 — Jakość pierwszej próby: ast-grep wchodzi, dep:validate jako sonda, Semgrep nie, Stryker warunkowo (TASK-ORC-FIRSTPASS-001)
 
 **Zmiana:** pomiary na lokalnym klonie juz-ide-api (SHA c58c19ea, korpus EVAL-003, źródło nietknięte), bez modelu i bez kosztu. Nic nie wdrożono do juz-ide-api:
