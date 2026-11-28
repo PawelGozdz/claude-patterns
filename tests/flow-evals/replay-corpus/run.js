@@ -235,6 +235,43 @@ const CONTROLLER = ['export class C {', '  @RateLimit(Limits.get)', '  @AuthEndp
   const runner = fs.readFileSync(path.join(REPO, 'scripts', 'lib', 'replay', 'claude-run.mjs'), 'utf8');
   check('E7.8 runClaude wymaga limitu kosztu i nie ustawia bypassPermissions', /maxBudgetUsd jest wymagany/.test(runner) && !/'bypassPermissions'/.test(runner));
 
+  // ── E9. Przesiew czystych plików, scalanie porcji i rescore starej formy ID ──────────────────────────────────
+  const retired = m.retired || [];
+  check('E9.1 wycofane czyste pliki mają powód i następcę, a ich plik nie wraca do cases', retired.length > 0 && retired.every((c) => c.retiredReason && c.replacedBy && !c.injected && !m.cases.some((k) => k.file === c.file && k.id !== c.id)));
+  check('E9.2 ID przypadków i wycofanych nie powtarzają się', new Set([...m.cases, ...retired].map((c) => c.id)).size === m.cases.length + retired.length);
+  const badCase = node('scripts/replay/replay-seeded-bugs.mjs', ['--cases', 'SB-NIE-MA']);
+  check('E9.3 --cases z nieznanym ID odmawia', badCase.status === 1 && /SB-NIE-MA/.test(badCase.stderr));
+  const onlyOne = node('scripts/replay/replay-seeded-bugs.mjs', ['--cases', m.cases[0].id, '--matrix', 'gate:sonnet']);
+  check('E9.4 --cases wybiera dokładnie wskazane przypadki', onlyOne.status === 0 && /Plan: 1 przypadków/.test(onlyOne.stdout), onlyOne.stdout.slice(0, 200));
+
+  const os = require('os');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-e9-'));
+  const mkPart = (caseId, version, flags) => {
+    const runs = [{ caseId, kind: 'x', file: 'f.ts', role: 'gate', model: 'sonnet', injected: null, costUsd: 0.1, turns: 1, durationMs: 1, error: null, score: { outcome: 'clean-go', verdict: 'GO', findings: [], detectedStrict: false, detectedLenient: false, falseAlarm: false } }];
+    return res.buildResult({ kind: 'seeded-bugs', engine: { version, flags: { ...res.DEFAULT_FLAGS, ...flags } }, corpus: { id: 'c', sha: 's', cases: 2, sampled: 1 },
+      config: { pairs: ['gate:sonnet'], roles: ['gate'], models: ['sonnet'] }, runs, summary: res.aggregateSeeded(runs) });
+  };
+  const w = (name, obj) => { const f = path.join(tmp, name); fs.writeFileSync(f, JSON.stringify(obj)); return f; };
+  const pA = w('a.json', mkPart('SB-A', 'v1', {})), pB = w('b.json', mkPart('SB-B', 'v1', {})), pC = w('c.json', mkPart('SB-C', 'v2', {})), pD = w('d.json', mkPart('SB-D', 'v1', { gateDiff: true }));
+  const merged = node('scripts/replay/merge-results.mjs', ['--out', path.join(tmp, 'ab.json'), pA, pB]);
+  const mergedJson = merged.status === 0 ? JSON.parse(fs.readFileSync(path.join(tmp, 'ab.json'), 'utf8')) : null;
+  check('E9.5 merge-results łączy porcje tej samej wersji i flag (2 wywołania, koszt 0,2)', !!mergedJson && mergedJson.runs.length === 2 && mergedJson.cost.totalUsd === 0.2 && mergedJson.corpus.sampled === 2, merged.stderr);
+  check('E9.6 merge-results odmawia innej wersji silnika, innych flag i powtórzonego wywołania',
+    node('scripts/replay/merge-results.mjs', ['--out', path.join(tmp, 'x.json'), pA, pC]).status === 1
+    && node('scripts/replay/merge-results.mjs', ['--out', path.join(tmp, 'x.json'), pA, pD]).status === 1
+    && node('scripts/replay/merge-results.mjs', ['--out', path.join(tmp, 'x.json'), pA, pA]).status === 1);
+
+  // Rescore: zapisane ID ze starego normalizatora (`query-handler-pattern:qh2`) ma po przeliczeniu dać ścisłe wykrycie.
+  const qh = m.cases.find((c) => c.injected && /query-handler/.test(c.injected.rule) && /#QH2$/.test(c.injected.rule));
+  const old = mkPart(qh.id, 'v1', {});
+  old.runs = [{ ...old.runs[0], kind: qh.kind, file: qh.file, injected: qh.injected.rule, score: { outcome: 'detected-alias', verdict: 'NO_GO', detectedStrict: false, detectedNamed: true, detectedLenient: true, falseAlarm: false,
+    findings: [{ ruleId: 'query-handler-pattern:qh2', line: qh.injected.line, file: qh.file }] } }];
+  const pOld = w('old.json', old);
+  const resc = node('scripts/replay/replay-seeded-bugs.mjs', ['--rescore', pOld]);
+  const after = resc.status === 0 ? JSON.parse(fs.readFileSync(pOld, 'utf8')) : null;
+  check('E9.7 rescore stosuje normalizację karty do zapisanych ID: x-pattern:id → ścisłe wykrycie', !!after && after.runs[0].score.detectedStrict === true && after.runs[0].score.outcome === 'detected', resc.stderr);
+  fs.rmSync(tmp, { recursive: true, force: true });
+
   // ── E8. Odtwarzalność względem źródła (tylko gdy jest na dysku) ───────────────────────────────────────────────
   const SOURCE = '/opt/projects/juz-ide-api-develop';
   const haveSource = fs.existsSync(path.join(SOURCE, '.git')) && spawnSync('git', ['-C', SOURCE, 'cat-file', '-e', `${m.source.sha}^{commit}`]).status === 0;

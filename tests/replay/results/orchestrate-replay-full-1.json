@@ -1,0 +1,97 @@
+{
+  "schema": "replay-result/v1",
+  "kind": "orchestrate-replay",
+  "createdAt": "2026-11-28T14:17:45.767Z",
+  "engine": {
+    "version": "2e6d8d0",
+    "flags": {
+      "gateDelta": false,
+      "gateDiff": false,
+      "gateR2Model": "auto",
+      "delegation": "off"
+    },
+    "installed": {
+      "root": "/opt/projects/claude-patterns",
+      "version": "2e6d8d0",
+      "matchesWorktree": true
+    }
+  },
+  "corpus": {
+    "id": "orchestrate-tasks-2026-11-28",
+    "sha": "c58c19ea6e351e551dd0b2f725f338e361a3c5fb",
+    "tasks": 12,
+    "replayed": 1
+  },
+  "config": {
+    "tasks": [
+      "TS-ARCH-REQUIRE-USERID-NE-001"
+    ],
+    "maxTasks": 1,
+    "budgetUsd": 15,
+    "driverModel": "sonnet",
+    "permissionMode": "acceptEdits"
+  },
+  "runs": [
+    {
+      "taskId": "TS-ARCH-REQUIRE-USERID-NE-001",
+      "costUsd": 0.4385,
+      "durationMs": 24165,
+      "turns": 5,
+      "ok": true,
+      "error": null,
+      "answer": "Nie mogę zacząć przebiegu. Pierwszy krok (zapis znacznika `.claude/run-state/orchestrating.json`) został odrzucony jako edycja pliku wrażliwego. Znacznik włącza tryb STRICT, więc bez niego dalsze kroki nie mają sensu. Nie obchodzę odmowy innym kanałem, na przykład przez `Bash` z przekierowaniem do tego samego pliku. Kolejne kroki (`orchestrate-prepare.mjs`, Workflow) nie ruszyły, a w repo nic nie zmieniłem. **Jak odblokować:** dodaj w ustawieniach zgodę na zapis do `.claude/run-state/` (na przykład regułę `Write(.claude/run-state/**)` w `.claude/settings.json`) i uruchom `/orchestrate TS-ARCH-REQUIRE-USERID-NE-001` ponownie. Domyślnie: tak. Zapiszę znacznik z `task_id` i `ts=2026-11-28T14:17:32Z`, a potem przejdę krok 2 bez dalszych pytań.",
+      "changedFiles": 0,
+      "golden": {
+        "files": {
+          "golden": 6,
+          "actual": 0,
+          "hit": 0,
+          "recall": 0,
+          "precision": null,
+          "jaccard": 0,
+          "missing": [
+            "src/contexts/neighborhood-economy/application/booking/__tests__/require-user-id-no-session.spec.ts",
+            "src/contexts/neighborhood-economy/application/booking/commands/cancel-booking/handler.ts",
+            "src/contexts/neighborhood-economy/application/booking/commands/confirm-booking/handler.ts",
+            "src/contexts/neighborhood-economy/application/booking/commands/create-booking/handler.ts",
+            "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-job-request/__tests__/user-context-no-session.spec.ts",
+            "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-job-request/handler.ts"
+          ],
+          "extra": []
+        },
+        "tests": {
+          "golden": 2,
+          "actual": 0,
+          "hit": 0,
+          "recall": 0,
+          "missing": [
+            "src/contexts/neighborhood-economy/application/booking/__tests__/require-user-id-no-session.spec.ts",
+            "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-job-request/__tests__/user-context-no-session.spec.ts"
+          ],
+          "extra": []
+        }
+      },
+      "telemetry": {
+        "runs": 0,
+        "steps": 0,
+        "byRole": {},
+        "finalOutcome": null,
+        "finalGate": [],
+        "costUsdTelemetry": 0
+      },
+      "worktree": "/opt/projects/_replay/orch-c58c19e/wt-TS-ARCH-REQUIRE-USERID-NE-001",
+      "telemetryDir": "/opt/projects/_replay/orch-c58c19e/telemetry-TS-ARCH-REQUIRE-USERID-NE-001",
+      "injected": null,
+      "score": {
+        "outcome": "not-started"
+      }
+    }
+  ],
+  "summary": {
+    "replayed": 1,
+    "spentUsd": 0.4385
+  },
+  "cost": {
+    "totalUsd": 0.4385
+  }
+}

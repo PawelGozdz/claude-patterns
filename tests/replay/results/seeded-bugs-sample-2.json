@@ -153,14 +153,14 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "query-handler-pattern:qh2",
+            "ruleId": "query-handler:qh2",
             "line": 122,
             "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts"
           }
         ],
         "violationCount": 1,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
@@ -182,14 +182,14 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "query-handler-pattern:qh2",
+            "ruleId": "query-handler:qh2",
             "line": 122,
             "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts"
           }
         ],
         "violationCount": 1,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
@@ -211,14 +211,14 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "query-handler-pattern:qh2",
+            "ruleId": "query-handler:qh2",
             "line": 122,
             "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts"
           }
         ],
         "violationCount": 1,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
@@ -282,30 +282,30 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "aggregate-pattern:n1",
+            "ruleId": "aggregate:n1",
             "line": 109,
             "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
           },
           {
-            "ruleId": "aggregate-pattern:a5",
+            "ruleId": "aggregate:a5",
             "line": 109,
             "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
           },
           {
-            "ruleId": "domain-errors-pattern:de1",
+            "ruleId": "domain-errors:de1",
             "line": 109,
             "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
           }
         ],
         "violationCount": 1,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
         "otherRules": [
-          "aggregate-pattern:a5",
-          "domain-errors-pattern:de1"
+          "aggregate:a5",
+          "domain-errors:de1"
         ]
       }
     },
@@ -324,24 +324,24 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "aggregate-pattern:n1",
+            "ruleId": "aggregate:n1",
             "line": 109,
             "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
           },
           {
-            "ruleId": "domain-errors-pattern:n1",
+            "ruleId": "domain-errors:n1",
             "line": 109,
             "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
           }
         ],
         "violationCount": 1,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
         "otherRules": [
-          "domain-errors-pattern:n1"
+          "domain-errors:n1"
         ]
       }
     },
@@ -360,30 +360,30 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "value-object-pattern:vo4",
+            "ruleId": "value-object:vo4",
             "line": 33,
             "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
           },
           {
-            "ruleId": "value-object-pattern:vo3",
+            "ruleId": "value-object:vo3",
             "line": 108,
             "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
           },
           {
-            "ruleId": "value-object-pattern:n5",
+            "ruleId": "value-object:n5",
             "line": 112,
             "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
           }
         ],
         "violationCount": 2,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
         "otherRules": [
-          "value-object-pattern:vo3",
-          "value-object-pattern:n5"
+          "value-object:vo3",
+          "value-object:n5"
         ]
       }
     },
@@ -448,47 +448,47 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "controller-schema-pattern:cs3",
+            "ruleId": "controller-schema:cs3",
             "line": 121,
             "file": "src/app/api/activity-feed/activity-feed.controller.ts"
           },
           {
-            "ruleId": "controller-schema-pattern:n3",
+            "ruleId": "controller-schema:n3",
             "line": 121,
             "file": "src/app/api/activity-feed/activity-feed.controller.ts"
           },
           {
-            "ruleId": "controller-schema-pattern:cs6",
+            "ruleId": "controller-schema:cs6",
             "line": 155,
             "file": "src/app/api/activity-feed/activity-feed.controller.ts"
           },
           {
-            "ruleId": "controller-schema-pattern:n2",
+            "ruleId": "controller-schema:n2",
             "line": 284,
             "file": "src/app/api/activity-feed/activity-feed.controller.ts"
           },
           {
-            "ruleId": "controller-schema-pattern:cs4",
+            "ruleId": "controller-schema:cs4",
             "line": 259,
             "file": "src/app/api/activity-feed/activity-feed.controller.ts"
           },
           {
-            "ruleId": "controller-schema-pattern:cs1",
+            "ruleId": "controller-schema:cs1",
             "line": 269,
             "file": "src/app/api/activity-feed/activity-feed.controller.ts"
           }
         ],
         "violationCount": 4,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
         "otherRules": [
-          "controller-schema-pattern:cs6",
-          "controller-schema-pattern:n2",
-          "controller-schema-pattern:cs4",
-          "controller-schema-pattern:cs1"
+          "controller-schema:cs6",
+          "controller-schema:n2",
+          "controller-schema:cs4",
+          "controller-schema:cs1"
         ]
       }
     },
@@ -507,14 +507,14 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "controller-schema-pattern:n3",
+            "ruleId": "controller-schema:n3",
             "line": 121,
             "file": "src/app/api/activity-feed/activity-feed.controller.ts"
           }
         ],
         "violationCount": 1,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
@@ -536,14 +536,14 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "controller-schema-pattern:cs3",
+            "ruleId": "controller-schema:cs3",
             "line": 121,
             "file": "src/app/api/activity-feed/activity-feed.controller.ts"
           }
         ],
         "violationCount": 1,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
@@ -565,24 +565,24 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "controller-schema-pattern:n1",
+            "ruleId": "controller-schema:n1",
             "line": 128,
             "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
           },
           {
-            "ruleId": "controller-schema-pattern:cs2",
+            "ruleId": "controller-schema:cs2",
             "line": 128,
             "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
           },
           {
-            "ruleId": "security-invariants-pattern:si1",
+            "ruleId": "security-invariants:si1",
             "line": 128,
             "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
           }
         ],
         "violationCount": 1,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
@@ -604,19 +604,19 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "security-invariants-pattern:si1",
+            "ruleId": "security-invariants:si1",
             "line": 128,
             "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
           },
           {
-            "ruleId": "controller-schema-pattern:cs2",
+            "ruleId": "controller-schema:cs2",
             "line": 128,
             "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
           }
         ],
         "violationCount": 1,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
@@ -638,19 +638,19 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "security-invariants-pattern:si1",
+            "ruleId": "security-invariants:si1",
             "line": 128,
             "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
           },
           {
-            "ruleId": "controller-schema-pattern:n1",
+            "ruleId": "controller-schema:n1",
             "line": 128,
             "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
           }
         ],
         "violationCount": 1,
-        "outcome": "detected-alias",
-        "detectedStrict": false,
+        "outcome": "detected",
+        "detectedStrict": true,
         "detectedNamed": true,
         "detectedLenient": true,
         "falseAlarm": false,
@@ -738,12 +738,12 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "query-handler-pattern:qh8",
+            "ruleId": "query-handler:qh8",
             "line": 43,
             "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts"
           },
           {
-            "ruleId": "query-handler-pattern:qh9",
+            "ruleId": "query-handler:qh9",
             "line": 51,
             "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts"
           }
@@ -754,8 +754,8 @@
         "detectedLenient": false,
         "falseAlarm": true,
         "otherRules": [
-          "query-handler-pattern:qh8",
-          "query-handler-pattern:qh9"
+          "query-handler:qh8",
+          "query-handler:qh9"
         ]
       }
     },
@@ -774,12 +774,12 @@
         "verdict": "NO_GO",
         "findings": [
           {
-            "ruleId": "query-handler-pattern:qh8",
+            "ruleId": "query-handler:qh8",
             "line": 43,
             "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts"
           },
           {
-            "ruleId": "query-handler-pattern:qh9",
+            "ruleId": "query-handler:qh9",
             "line": 51,
             "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts"
           }
@@ -790,8 +790,8 @@
         "detectedLenient": false,
         "falseAlarm": true,
         "otherRules": [
-          "query-handler-pattern:qh8",
-          "query-handler-pattern:qh9"
+          "query-handler:qh8",
+          "query-handler:qh9"
         ]
       }
     },
@@ -839,14 +839,14 @@
         "model": "opus",
         "n": 8,
         "injected": 6,
-        "detectedStrict": 1,
+        "detectedStrict": 5,
         "detectedNamed": 5,
         "detectedLenient": 5,
         "clean": 2,
         "falseAlarms": 1,
         "noVerdict": 0,
         "costUsd": 1.343,
-        "detectionStrict": 0.167,
+        "detectionStrict": 0.833,
         "detectionNamed": 0.833,
         "detectionLenient": 0.833,
         "falseAlarmRate": 0.5
@@ -856,14 +856,14 @@
         "model": "sonnet",
         "n": 8,
         "injected": 6,
-        "detectedStrict": 1,
+        "detectedStrict": 5,
         "detectedNamed": 5,
         "detectedLenient": 5,
         "clean": 2,
         "falseAlarms": 1,
         "noVerdict": 0,
         "costUsd": 0.6549,
-        "detectionStrict": 0.167,
+        "detectionStrict": 0.833,
         "detectionNamed": 0.833,
         "detectionLenient": 0.833,
         "falseAlarmRate": 0.5
@@ -873,14 +873,14 @@
         "model": "sonnet",
         "n": 8,
         "injected": 6,
-        "detectedStrict": 2,
+        "detectedStrict": 6,
         "detectedNamed": 6,
         "detectedLenient": 6,
         "clean": 2,
         "falseAlarms": 1,
         "noVerdict": 0,
         "costUsd": 0.6033,
-        "detectionStrict": 0.333,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": 0.5
@@ -911,14 +911,14 @@
         "rule": "aggregate-pattern_summary#N1",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.1069,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -947,14 +947,14 @@
         "rule": "controller-schema-pattern_summary#N1",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.0923,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -965,14 +965,14 @@
         "rule": "controller-schema-pattern_summary#N3",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.1512,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -983,14 +983,14 @@
         "rule": "query-handler-pattern_summary#QH2",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.154,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -1037,14 +1037,14 @@
         "rule": "aggregate-pattern_summary#N1",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.0988,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -1073,14 +1073,14 @@
         "rule": "controller-schema-pattern_summary#N1",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.0499,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -1091,14 +1091,14 @@
         "rule": "controller-schema-pattern_summary#N3",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.1034,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -1109,14 +1109,14 @@
         "rule": "query-handler-pattern_summary#QH2",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.1039,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -1199,14 +1199,14 @@
         "rule": "controller-schema-pattern_summary#N1",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.0503,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -1217,14 +1217,14 @@
         "rule": "controller-schema-pattern_summary#N3",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.0967,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -1235,14 +1235,14 @@
         "rule": "query-handler-pattern_summary#QH2",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.0955,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -1253,14 +1253,14 @@
         "rule": "value-object-pattern_summary#VO4",
         "n": 1,
         "injected": 1,
-        "detectedStrict": 0,
+        "detectedStrict": 1,
         "detectedNamed": 1,
         "detectedLenient": 1,
         "clean": 0,
         "falseAlarms": 0,
         "noVerdict": 0,
         "costUsd": 0.0915,
-        "detectionStrict": 0,
+        "detectionStrict": 1,
         "detectionNamed": 1,
         "detectionLenient": 1,
         "falseAlarmRate": null
@@ -1269,5 +1269,10 @@
   },
   "cost": {
     "totalUsd": 2.6012
+  },
+  "rescored": {
+    "at": "2026-11-28T13:58:05.365Z",
+    "engine": "2e6d8d0",
+    "reason": "ID karty bez -pattern przed `:` (normalizator e26b0a3 zastosowany do zapisanych ustaleń)"
   }
 }
