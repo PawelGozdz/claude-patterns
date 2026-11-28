@@ -625,16 +625,165 @@ const tests = [
       return null;
     },
   },
+  {
+    name: 'run-field-only-in-run-start-with-closed-values',
+    // TASK-OBS-020: addytywne pole `run` (numer, powód, flagi) — stare zdarzenia bez niego muszą nadal przechodzić.
+    run(t) {
+      const base = { kind: 'run.start', process: 'orchestrate', project: 'demo', runId: 'wf_x', taskRef: 'TS-X-001' };
+      const ok = (f) => t.validateEvent(t.buildEvent({ ...base, ...f }));
+      const flags = { gateDelta: true, gateDiff: false, gateR2Model: 'sonnet', delegation: 'on', delegationHoldout: 0.3 };
+      if (ok({}).length) return 'stary run.start bez `run` odrzucony: ' + ok({}).join('; ');
+      for (const reason of ['first', 'resume', 'redo', 'rerun']) {
+        const e = ok({ run: { seq: 2, reason, flags } });
+        if (e.length) return `run.reason=${reason} odrzucone: ${e.join('; ')}`;
+      }
+      if (ok({ run: { seq: 1 } }).length || ok({ run: { reason: 'first' } }).length || ok({ run: { flags: { gateDiff: true } } }).length) return 'częściowy `run` odrzucony';
+      const bad = {
+        'powód spoza listy': { run: { seq: 1, reason: 'retry' } },
+        'seq 0': { run: { seq: 0, reason: 'first' } },
+        'seq ułamkowy': { run: { seq: 1.5 } },
+        'nieznana flaga': { run: { flags: { gateMagic: true } } },
+        'gateR2Model spoza listy': { run: { flags: { gateR2Model: 'opus' } } },
+        'delegation spoza listy': { run: { flags: { delegation: 'holdout' } } },
+        'holdout > 0.5': { run: { flags: { delegationHoldout: 0.9 } } },
+        'pole spoza schematu w run': { run: { seq: 1, taskRef: 'TS-X-001' } },
+      };
+      for (const [name, f] of Object.entries(bad)) if (!ok(f).length) return `„${name}" przeszło walidację`;
+      // `run` wolno tylko w run.start
+      const run = { seq: 1, reason: 'first' };
+      const step = { kind: 'step.end', process: 'orchestrate', project: 'demo', runId: 'wf_x', outcome: 'ok', step: { id: 'a' }, run };
+      if (!t.validateEvent(t.buildEvent(step)).length) return '`run` w step.end przeszło walidację';
+      if (!t.validateEvent(t.buildEvent({ kind: 'run.end', process: 'orchestrate', project: 'demo', runId: 'wf_x', outcome: 'ok', run })).length) return '`run` w run.end przeszło walidację';
+      return null;
+    },
+  },
+  {
+    name: 'metrics-turns-and-first-turn-tokens-are-optional-non-negative-integers',
+    run(t) {
+      const mk = (m) => t.buildEvent({ kind: 'step.end', process: 'orchestrate', project: 'demo', runId: 'wf_x', outcome: 'ok', step: { id: 'a' }, m });
+      if (t.validateEvent(mk({ toolCalls: 3, costUsd: 0.1 })).length) return 'stare `m` bez turns odrzucone';
+      if (t.validateEvent(mk({ turns: 12, firstTurnTokens: 28000 })).length) return 'poprawne turns/firstTurnTokens odrzucone';
+      if (t.validateEvent(mk({ turns: null, firstTurnTokens: null })).length) return 'null odrzucony (jak reszta pól m)';
+      for (const m of [{ turns: -1 }, { turns: 1.5 }, { firstTurnTokens: -5 }, { firstTurnTokens: 'dużo' }]) {
+        if (!t.validateEvent(mk(m)).length) return `m=${JSON.stringify(m)} przeszło walidację`;
+      }
+      return null;
+    },
+  },
+  {
+    name: 'legacy-converter-carries-run-meta-turns-and-first-turn-and-leaves-old-records-unchanged',
+    run(t, L) {
+      const run = { type: 'run', runId: 'wf_rm-1', ts: '2026-11-28T10:00:00.000Z', workflowName: 'orchestrate', taskRef: 'TS-RM-001', status: 'completed', finalVerdict: 'GO', costUsd: 1, totalToolCalls: 2, durationMs: 9 };
+      const rec = (extra = {}) => ({ type: 'step', runId: 'wf_rm-1', agentId: 'a1', label: 'domain:rules-impl', outcome: 'ok', ts: '2026-11-28T10:00:01.000Z',
+        workflowName: 'orchestrate', agentType: 'x', model: 'claude-sonnet-5-5', attempt: 1, toolCalls: 1, durationMs: 1,
+        inputTokens: 1, outputTokens: 1, cacheReadTokens: 1, cacheWriteTokens: 1, costUsd: 0.1, ...extra });
+      const meta = { seq: 3, reason: 'redo', flags: { gateDelta: true, gateDiff: false, gateR2Model: 'auto', delegation: 'off' }, secret: 'x' };
+      const withNew = L.legacyRunToEvents({ steps: [rec({ turns: 14, firstTurnTokens: 31000 })], run: { ...run, runMeta: meta }, project: 'demo' });
+      const bad = withNew.map((f) => t.validateEvent(t.buildEvent(f))).find((e) => e.length);
+      if (bad) return 'zdarzenie niezgodne ze schematem: ' + bad.join('; ');
+      const start = withNew.find((e) => e.kind === 'run.start');
+      const want = { seq: 3, reason: 'redo', flags: { gateDelta: true, gateDiff: false, gateR2Model: 'auto', delegation: 'off' } };
+      if (JSON.stringify(start.run) !== JSON.stringify(want)) return `run.start.run: ${JSON.stringify(start.run)} (pole spoza schematu musi odpaść)`;
+      const step = withNew.find((e) => e.kind === 'step.end');
+      if (step.m.turns !== 14 || step.m.firstTurnTokens !== 31000) return `m: ${JSON.stringify(step.m)}`;
+      // Stare rekordy: zdarzenia identyczne jak przed zmianą (brak kluczy, nie null).
+      const old = L.legacyRunToEvents({ steps: [rec()], run, project: 'demo' });
+      if ('run' in old.find((e) => e.kind === 'run.start')) return 'stary przebieg dostał `run`';
+      const om = old.find((e) => e.kind === 'step.end').m;
+      if ('turns' in om || 'firstTurnTokens' in om) return `stary krok dostał pola: ${JSON.stringify(om)}`;
+      // Śmieci w runMeta nie psują run.start.
+      const junk = L.legacyRunToEvents({ steps: [rec()], run: { ...run, runMeta: { seq: 'a', reason: 'x', flags: 5 } }, project: 'demo' });
+      if ('run' in junk.find((e) => e.kind === 'run.start')) return 'śmieciowy runMeta trafił do zdarzenia';
+      return null;
+    },
+  },
+  {
+    name: 'run-reason-first-resume-redo-rerun-from-history-and-layers-done',
+    run(t, L, R, RM) {
+      const at = (n) => `2026-11-2${n}T10:00:00.000Z`;
+      const cases = [
+        ['brak historii', { prior: [], layersDone: [] }, { seq: 1, reason: 'first' }],
+        ['brak historii, layers_done niepuste', { prior: [], layersDone: ['domain'] }, { seq: 2, reason: 'resume' }],
+        ['poprzedni NO_GO', { prior: [{ runId: 'a', ts: at(1), outcome: 'no_go' }] }, { seq: 2, reason: 'redo' }],
+        ['poprzedni zatrzymany', { prior: [{ runId: 'a', ts: at(1), outcome: 'halted' }] }, { seq: 2, reason: 'resume' }],
+        ['poprzedni zabity', { prior: [{ runId: 'a', ts: at(1), outcome: 'killed' }] }, { seq: 2, reason: 'resume' }],
+        ['poprzedni bez run.end', { prior: [{ runId: 'a', ts: at(1), outcome: null }] }, { seq: 2, reason: 'resume' }],
+        ['poprzedni ok', { prior: [{ runId: 'a', ts: at(1), outcome: 'ok' }] }, { seq: 2, reason: 'rerun' }],
+        ['decyduje NAJNOWSZY przebieg', { prior: [{ runId: 'b', ts: at(3), outcome: 'ok' }, { runId: 'a', ts: at(1), outcome: 'no_go' }] }, { seq: 3, reason: 'rerun' }],
+        ['layers_done nie nadpisuje historii', { prior: [{ runId: 'a', ts: at(1), outcome: 'no_go' }], layersDone: ['domain'] }, { seq: 2, reason: 'redo' }],
+      ];
+      for (const [name, input, want] of cases) {
+        const got = RM.classifyRun(input);
+        if (got.seq !== want.seq || got.reason !== want.reason) return `${name}: ${JSON.stringify(got)}, oczekiwano ${JSON.stringify(want)}`;
+        if (!RM.RUN_REASONS.includes(got.reason)) return `${name}: powód spoza listy`;
+      }
+      return null;
+    },
+  },
+  {
+    name: 'run-history-reads-only-this-task-project-and-process-from-event-files',
+    run(t, L, R, RM) {
+      const d = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-run-history-'));
+      const ev = (o) => JSON.stringify({ v: 1, id: 'x', host: 'h', process: 'orchestrate', project: 'api-1', taskRef: 'TS-A-001', ...o });
+      fs.writeFileSync(path.join(d, '2026-10.jsonl'), [
+        ev({ kind: 'run.start', runId: 'r1', ts: '2026-10-30T10:00:00.000Z' }),
+        ev({ kind: 'run.end', runId: 'r1', ts: '2026-10-30T11:00:00.000Z', outcome: 'no_go' }),
+      ].join('\n') + '\n');
+      fs.writeFileSync(path.join(d, '2026-11.jsonl'), [
+        ev({ kind: 'run.start', runId: 'r2', ts: '2026-11-02T10:00:00.000Z' }),
+        ev({ kind: 'run.end', runId: 'r2', ts: '2026-11-02T11:00:00.000Z', outcome: 'NO-GO' }),
+        ev({ kind: 'run.start', runId: 'r3', ts: '2026-11-03T10:00:00.000Z' }),
+        ev({ kind: 'step.end', runId: 'r3', ts: '2026-11-03T10:30:00.000Z', outcome: 'ok', step: { id: 's' } }),
+        ev({ kind: 'run.start', runId: 'other-task', ts: '2026-11-04T10:00:00.000Z', taskRef: 'TS-B-001' }),
+        ev({ kind: 'run.start', runId: 'other-project', ts: '2026-11-04T10:00:00.000Z', project: 'api-2' }),
+        ev({ kind: 'run.start', runId: 'analyze-1', ts: '2026-11-04T10:00:00.000Z', process: 'analyze' }),
+        'to nie jest json "taskRef":"TS-A-001"',
+      ].join('\n') + '\n');
+      const hist = RM.readRunHistory({ project: 'api-1', taskRef: 'TS-A-001', dir: d });
+      const ids = hist.map((h) => h.runId).sort().join(',');
+      if (ids !== 'r1,r2,r3') return `historia: ${ids}, oczekiwano r1,r2,r3 (inne zadanie, projekt, proces i śmieci odpadają)`;
+      const by = Object.fromEntries(hist.map((h) => [h.runId, h.outcome]));
+      if (by.r1 !== 'no_go' || by.r2 !== 'no_go' || by.r3 !== null) return `wyniki: ${JSON.stringify(by)} (NO-GO ma się znormalizować, brak run.end = null)`;
+      const got = RM.classifyRun({ prior: hist });
+      if (got.seq !== 4 || got.reason !== 'resume') return `klasyfikacja: ${JSON.stringify(got)} (najnowszy r3 nie ma run.end → resume)`;
+      const noSelf = RM.readRunHistory({ project: 'api-1', taskRef: 'TS-A-001', dir: d, excludeRunId: 'r3' }).length;
+      if (noSelf !== 2) return `excludeRunId: ${noSelf}`;
+      if (RM.readRunHistory({ project: 'api-1', taskRef: 'TS-A-001', dir: path.join(d, 'nie-ma') }).length) return 'brak katalogu ma dać pustą historię';
+      fs.rmSync(d, { recursive: true, force: true });
+      return null;
+    },
+  },
+  {
+    name: 'run-flags-reflect-final-options-and-sanitize-drops-everything-else',
+    run(t, L, R, RM) {
+      const f = RM.buildRunFlags({ gateDelta: true, gateDiff: false, gateR2Model: 'sonnet', delegation: { rules: ['karta#N1'], holdout: 0.3, leanDrop: ['x'] } });
+      if (JSON.stringify(f) !== JSON.stringify({ gateDelta: true, gateDiff: false, gateR2Model: 'sonnet', delegation: 'on', delegationHoldout: 0.3 })) return 'flagi włączone: ' + JSON.stringify(f);
+      if (JSON.stringify(f).includes('karta#N1') || JSON.stringify(f).includes('leanDrop')) return 'flagi niosą konfigurację projektu (reguły)';
+      const off = RM.buildRunFlags({});
+      if (JSON.stringify(off) !== JSON.stringify({ gateDelta: false, gateDiff: false, gateR2Model: 'auto', delegation: 'off' })) return 'flagi domyślne: ' + JSON.stringify(off);
+      const weird = RM.buildRunFlags({ gateDelta: 'yes', gateR2Model: 'opus', delegation: { rules: [] } });
+      if (weird.gateDelta !== false || weird.gateR2Model !== 'auto' || weird.delegation !== 'off') return 'wartości spoza kontraktu nie spadły do domyślnych: ' + JSON.stringify(weird);
+      const meta = RM.buildRunMeta({ out: { task: { layersDone: [] }, gateDelta: true }, project: 'p', taskRef: 'T', history: [{ runId: 'a', ts: '2026-11-01T00:00:00.000Z', outcome: 'no_go' }] });
+      if (meta.seq !== 2 || meta.reason !== 'redo' || meta.flags.gateDelta !== true) return 'buildRunMeta: ' + JSON.stringify(meta);
+      const metaErrors = t.validateEvent(t.buildEvent({ kind: 'run.start', process: 'orchestrate', project: 'p', runId: 'wf_1', run: meta }));
+      if (metaErrors.length) return 'meta z prepare nie przechodzi schematu: ' + metaErrors.join('; ');
+      if (RM.sanitizeRunMeta(null) !== null || RM.sanitizeRunMeta('x') !== null || RM.sanitizeRunMeta([]) !== null || RM.sanitizeRunMeta({}) !== null) return 'sanitize nie zwraca null dla śmieci';
+      const s = RM.sanitizeRunMeta({ seq: 2, reason: 'redo', flags: { gateDelta: 1, gateR2Model: 'sonnet', evil: true }, evil: 1 });
+      if (JSON.stringify(s) !== JSON.stringify({ seq: 2, reason: 'redo', flags: { gateR2Model: 'sonnet' } })) return 'sanitize: ' + JSON.stringify(s);
+      return null;
+    },
+  },
 ];
 
 (async () => {
   const t = await import(LIB);
   const L = await import(path.join(REPO, 'scripts', 'lib', 'telemetry-legacy.mjs'));
   const R = await import(path.join(REPO, 'scripts', 'lib', 'telemetry-rules.mjs'));
+  const RM = await import(path.join(REPO, 'scripts', 'lib', 'run-meta.mjs'));
   let failed = 0;
   for (const test of tests) {
     let err;
-    try { err = test.run(t, L, R); } catch (e) { err = 'wyjątek: ' + (e && e.stack || e); }
+    try { err = test.run(t, L, R, RM); } catch (e) { err = 'wyjątek: ' + (e && e.stack || e); }
     console.log(`  ${err ? '❌' : '✅'} ${test.name}${err ? ' — ' + err : ''}`);
     if (err) failed++;
   }

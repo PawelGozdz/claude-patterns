@@ -32,9 +32,10 @@ import url from 'node:url';
 import {
   METRICS_DIR, STEPS_FILE, SNAPSHOTS_DIR, PROJECTS_DIR,
   readJsonl, recordKey, resolveProjectSlug, sha256short,
-  sumTranscriptUsage, estimateCostUsd, loadPrices,
+  readTranscriptUsage, estimateCostUsd, loadPrices,
 } from './workflow-metrics-lib.mjs';
 import { appendEventsDedup } from './lib/telemetry-events.mjs';
+import { sanitizeRunMeta } from './lib/run-meta.mjs';
 import { legacyRunToEvents, projectFromSlug } from './lib/telemetry-legacy.mjs';
 import { blameFromResult } from './lib/final-gate-blame.mjs';
 import { normalizeRuleHits, normalizeRulesChecked, normalizeProbeChecks } from './lib/telemetry-rules.mjs';
@@ -95,7 +96,9 @@ export function collectRun({ wfPath, wf: wfParsed, runDir, fallbackAgentsDir, pr
       fallbackAgentsDir ? path.join(fallbackAgentsDir, `agent-${safeAgentId}.jsonl`) : null,
     ].filter(Boolean) : [];
     const transcriptPath = transcriptCandidates.find((p) => fs.existsSync(p)) || null;
-    const usage = a.cached ? null : sumTranscriptUsage(transcriptPath);
+    // Jeden odczyt transkryptu daje licznik tokenów, liczbę tur i rozmiar pierwszej tury (TASK-OBS-020).
+    const transcript = a.cached ? null : readTranscriptUsage(transcriptPath);
+    const usage = transcript ? transcript.usage : null;
 
     let outcome; let reason = null; let rescue = null;
     if (a.cached) {
@@ -161,6 +164,7 @@ export function collectRun({ wfPath, wf: wfParsed, runDir, fallbackAgentsDir, pr
       reportedTokens: a.tokens ?? null, // licznik z workflowProgress (inna miara niż outputTokens)
       toolCalls: a.toolCalls ?? null,
       durationMs: a.durationMs ?? null,
+      ...(transcript && transcript.turns > 0 ? { turns: transcript.turns, firstTurnTokens: transcript.firstTurnTokens } : {}),
       outcome, reason,
       ...(ruleHits ? { ruleHits } : {}),
       ...verdictFields,
@@ -239,6 +243,8 @@ export function runResultFields(wf) {
     // runId↔plan powstaje bez przekazywania id z prepare: collector zna `wf.runId` z narzędzia Workflow.
     plan: sanitizePlan(r.telemetryPlan),
     engine: typeof r.engine === 'string' && /^[0-9a-f]{7,40}$/.test(r.engine) ? r.engine : null,
+    // TASK-OBS-020: numer i powód przebiegu + flagi eksperymentów (null = przebieg sprzed zmiany).
+    runMeta: sanitizeRunMeta(r.runMeta),
     // TASK-OBS-012: które warstwy wskazują naruszenia pierwszej bramki końcowej (null = nie da się ustalić).
     gateBlame: blameFromResult(r),
     // ORC-167: powód werdyktu bramki końcowej (przyczyna, reguły, gałąź maszynowa, delta) i miejsce zatrzymania.

@@ -206,6 +206,56 @@ const cases = [
       } finally { fs.rmSync(e.dir, { recursive: true, force: true }); }
     },
   },
+  {
+    // TASK-OBS-020: zdarzenie `session` wie, którego zadania dotyczy sesja: gałąź > otwarty przebieg > nic.
+    name: 'session-event-carries-task-ref-from-branch-then-open-run-else-nothing',
+    run() {
+      const e = setup();
+      try {
+        const emit = (cwd, sid) => {
+          fs.writeFileSync(e.transcript, line('m1', 'claude-sonnet-5-5', u(1, 10, 100, 1000)));
+          const r = runHook(e, { hook_event_name: 'SessionEnd', session_id: sid, transcript_path: e.transcript, cwd });
+          if (r.status !== 0) throw new Error('exit ' + r.status);
+          return events(e).filter((x) => x.runId.startsWith('session-')).pop();
+        };
+        const proj = (name, head) => {
+          const d = path.join(e.dir, name);
+          fs.mkdirSync(path.join(d, '.git'), { recursive: true });
+          fs.writeFileSync(path.join(d, '.git', 'HEAD'), head);
+          return d;
+        };
+        // 1) gałąź z identyfikatorem (sufiks po numerze odpada)
+        let ev = emit(proj('on-branch', 'ref: refs/heads/feature/TASK-COST-CONTEXT-001-k6\n'), 's1');
+        if (ev.taskRef !== 'TASK-COST-CONTEXT-001') return 'gałąź z sufiksem: ' + ev.taskRef;
+        // 2) worktree: `.git` jest plikiem wskazującym katalog z HEAD
+        const wt = path.join(e.dir, 'wt'); const real = path.join(e.dir, 'real-gitdir');
+        fs.mkdirSync(wt, { recursive: true }); fs.mkdirSync(real, { recursive: true });
+        fs.writeFileSync(path.join(real, 'HEAD'), 'ref: refs/heads/feature/TASK-OBS-020\n');
+        fs.writeFileSync(path.join(wt, '.git'), `gitdir: ${real}\n`);
+        ev = emit(wt, 's2');
+        if (ev.taskRef !== 'TASK-OBS-020') return 'worktree: ' + ev.taskRef;
+        // podkatalog repo też działa
+        fs.mkdirSync(path.join(wt, 'sub', 'dir'), { recursive: true });
+        if (emit(path.join(wt, 'sub', 'dir'), 's2b').taskRef !== 'TASK-OBS-020') return 'podkatalog repo bez taskRef';
+        // 3) gałąź bez identyfikatora i brak przebiegu: pole nie istnieje (nie null, nie zgadnięte)
+        for (const [name, head] of [['develop', 'ref: refs/heads/develop\n'], ['detached', '0123456789abcdef0123456789abcdef01234567\n']]) {
+          ev = emit(proj(name, head), 's-' + name);
+          if ('taskRef' in ev) return `${name}: zgadnięty taskRef ${ev.taskRef}`;
+        }
+        ev = emit(path.join(e.dir, 'no-git-at-all'), 's-nogit');
+        if ('taskRef' in ev) return 'bez gita: zgadnięty taskRef';
+        // 4) otwarty przebieg (stan telemetrii) uzupełnia gałąź bez identyfikatora; sama gałąź wygrywa z przebiegiem
+        const cwd = proj('with-run', 'ref: refs/heads/develop\n');
+        fs.mkdirSync(path.join(e.tel, 'sessions', 'runs'), { recursive: true });
+        fs.writeFileSync(path.join(e.tel, 'sessions', 'runs', 'analyze-1.json'), JSON.stringify({ runId: 'analyze-1', process: 'analyze', project: 'with-run', projectPath: cwd, taskRef: 'TS-FX-001', startedAt: new Date().toISOString() }));
+        ev = emit(cwd, 's-run');
+        if (ev.taskRef !== 'TS-FX-001') return 'otwarty przebieg: ' + ev.taskRef;
+        fs.writeFileSync(path.join(cwd, '.git', 'HEAD'), 'ref: refs/heads/feature/TASK-OBS-020\n');
+        if (emit(cwd, 's-run2').taskRef !== 'TASK-OBS-020') return 'gałąź nie wygrała z przebiegiem';
+        return null;
+      } catch (err) { return 'wyjątek: ' + err.message; } finally { fs.rmSync(e.dir, { recursive: true, force: true }); }
+    },
+  },
 ];
 
 let failed = 0;

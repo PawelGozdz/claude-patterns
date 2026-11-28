@@ -544,6 +544,32 @@ const tests = [
       return fs.existsSync(path.join(REPO, 'scripts', 'cron', 'telemetry-weekly.sh')) ? null : 'brak wrappera crona';
     },
   },
+  {
+    // TASK-OBS-020: widok kosztu wg powodu przebiegu, liczony tylko z rollupów.
+    name: 'view-by-reason-sums-hosts-orders-reasons-and-ignores-runs-without-reason',
+    run(m) {
+      const b = (started, steps, costUsd, died = 0) => ({ started, ended: {}, steps, died, costUsd, stepsWithoutCost: 0 });
+      const rs = [
+        { v: 1, day: '2026-03-02', host: 'hostA', project: 'demo', processes: {}, runs: {}, deviations: {}, reasons: { first: { orchestrate: b(2, 20, 20) }, redo: { orchestrate: b(1, 10, 15, 1) } } },
+        { v: 1, day: '2026-03-02', host: 'hostB', project: 'demo', processes: {}, runs: {}, deviations: {}, reasons: { redo: { orchestrate: b(1, 10, 15) }, rerun: { orchestrate: b(1, 5, 10) } } },
+        { v: 1, day: '2026-03-03', host: 'hostA', project: 'demo', processes: {}, runs: {}, deviations: {} },
+      ];
+      const view = m.report.reportView('reason', rs);
+      const rows = view.sections[0].rows;
+      if (rows.map((r) => r.key).join() !== 'first,redo,rerun') return `kolejność powodów: ${rows.map((r) => r.key).join()}`;
+      const redo = rows.find((r) => r.key === 'redo');
+      if (redo.runs !== 2 || redo.steps !== 20 || redo.costUsd !== 30 || redo.died !== 1) return `redo (sumowanie hostów): ${JSON.stringify(redo)}`;
+      if (redo.costPerRun !== 15) return `koszt/przebieg: ${redo.costPerRun}`;
+      // koszt łączny 20 + 30 + 10 = 60 → udział redo 50%
+      if (Math.abs(redo.costShare - 0.5) > 1e-9) return `udział kosztu redo: ${redo.costShare}`;
+      const only = m.report.reportView('reason', rs, { process: 'analyze' }).sections[0].rows;
+      if (only.length) return '--process analyze pokazuje powody orchestrate';
+      if (m.report.reportView('reason', [rs[2]]).sections[0].rows.length) return 'rollup bez reasons dał wiersze';
+      const cliOut = cli('--by', 'reason');
+      if (cliOut.status !== 0) return `CLI --by reason: exit ${cliOut.status} ${cliOut.stderr}`;
+      return null;
+    },
+  },
 ];
 
 (async () => {

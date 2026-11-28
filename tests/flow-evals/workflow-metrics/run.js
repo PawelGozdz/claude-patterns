@@ -334,6 +334,50 @@ async function main() {
     check('snapshot (negatyw): brak zapisanego rekordu → false', isStaleRunSnapshot(undefined, { agentCount: 3 }) === false);
   }
 
+  // ── E8: numer i powód przebiegu, tury i prefiks pierwszej tury (TASK-OBS-020) ─────
+  process.stdout.write('\nE8 run.runMeta w rekordzie przebiegu, turns/firstTurnTokens w krokach i w zdarzeniach v1\n');
+  {
+    const os = require('os');
+    const { legacyRunToEvents } = await import('../../../scripts/lib/telemetry-legacy.mjs');
+    const { validateEvent, buildEvent } = await import('../../../scripts/lib/telemetry-events.mjs');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-wm-obs020-'));
+    const agent = (agentId, label) => ({ type: 'workflow_agent', agentId, label, agentType: 'x-agent', model: 'claude-sonnet-5-5',
+      attempt: 1, startedAt: 1786745782230, toolCalls: 2, durationMs: 1000, tokens: 10 });
+    // transkrypt: id m1 występuje w DWÓCH liniach (streaming) i liczy się jako jedna tura; pierwsza tura = 100 + 50 + 500
+    const tl = (id, usage) => JSON.stringify({ type: 'assistant', timestamp: '2026-11-28T10:00:00.000Z', message: { id, model: 'claude-sonnet-5-5', content: [{ type: 'text', text: 'x' }], usage } });
+    fs.writeFileSync(path.join(dir, 'agent-i1.jsonl'), [
+      tl('m1', { input_tokens: 100, output_tokens: 1, cache_creation_input_tokens: 50, cache_read_input_tokens: 500 }),
+      tl('m1', { input_tokens: 100, output_tokens: 9, cache_creation_input_tokens: 50, cache_read_input_tokens: 500 }),
+      tl('m2', { input_tokens: 7, output_tokens: 3, cache_creation_input_tokens: 0, cache_read_input_tokens: 700 }),
+      tl('m3', { input_tokens: 8, output_tokens: 3, cache_creation_input_tokens: 0, cache_read_input_tokens: 900 }),
+    ].join('\n') + '\n');
+    const meta = { seq: 2, reason: 'redo', flags: { gateDelta: true, gateDiff: false, gateR2Model: 'auto', delegation: 'off' }, prompt: 'tajne' };
+    const mkWf = (result) => ({ runId: 'wf_obs020-1', timestamp: '2026-11-28T10:00:00.000Z', workflowName: 'orchestrate', taskId: 't1', logs: [],
+      status: 'completed', result, workflowProgress: [agent('i1', 'domain:rules-impl'), agent('i2', 'domain:other-impl')] });
+    const journal = [{ type: 'started', agentId: 'i1' }, { type: 'result', agentId: 'i1', result: { summary: 'ok' } }, { type: 'started', agentId: 'i2' }, { type: 'result', agentId: 'i2', result: { summary: 'ok' } }];
+    fs.writeFileSync(path.join(dir, 'journal.jsonl'), journal.map((e) => JSON.stringify(e)).join('\n') + '\n');
+    const out = collectRun({ wf: mkWf({ taskId: 'TS-OBS-001', runMeta: meta }), runDir: dir, prices, project: '-opt-projects-demo', sessionId: 's1', runtimeYmlHash: null });
+    const by = Object.fromEntries(out.steps.map((x) => [x.agentId, x]));
+    check('i1: turns = 3 (streaming liczy jedną turę), firstTurnTokens = 650', by.i1?.turns === 3 && by.i1?.firstTurnTokens === 650, JSON.stringify([by.i1?.turns, by.i1?.firstTurnTokens]));
+    check('i2 (negatyw): bez transkryptu brak pól turns/firstTurnTokens', by.i2 && !('turns' in by.i2) && !('firstTurnTokens' in by.i2));
+    check('rekord run niesie runMeta bez pól spoza kontraktu',
+      JSON.stringify(out.run.runMeta) === JSON.stringify({ seq: 2, reason: 'redo', flags: meta.flags }), JSON.stringify(out.run.runMeta));
+    const old = collectRun({ wf: mkWf({ taskId: 'TS-OBS-001' }), runDir: dir, prices, project: '-opt-projects-demo', sessionId: 's1', runtimeYmlHash: null });
+    check('negatyw: przebieg bez runMeta → null (stary kształt)', old.run.runMeta === null);
+    const junk = collectRun({ wf: mkWf({ taskId: 'TS-OBS-001', runMeta: { seq: 'x', reason: 'zły', flags: [] } }), runDir: dir, prices, project: '-opt-projects-demo', sessionId: 's1', runtimeYmlHash: null });
+    check('negatyw: śmieciowy runMeta → null', junk.run.runMeta === null);
+    const evs = legacyRunToEvents({ steps: out.steps, run: out.run, project: 'demo' });
+    const bad = evs.map((f) => validateEvent(buildEvent(f))).find((e) => e.length);
+    check('zdarzenia v1 z nowymi polami przechodzą schemat', !bad, bad ? bad.join('; ') : '');
+    const start = evs.find((e) => e.kind === 'run.start');
+    check('run.start.run = numer, powód i flagi', start?.run?.seq === 2 && start.run.reason === 'redo' && start.run.flags.gateDelta === true, JSON.stringify(start?.run));
+    const st = evs.find((e) => e.kind === 'step.end' && e.m.turns !== undefined);
+    check('step.end.m.turns i firstTurnTokens', st?.m.turns === 3 && st.m.firstTurnTokens === 650, JSON.stringify(st?.m));
+    const oldEvs = legacyRunToEvents({ steps: old.steps, run: old.run, project: 'demo' });
+    check('negatyw: stary przebieg daje run.start bez `run`', !('run' in oldEvs.find((e) => e.kind === 'run.start')));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
   process.stdout.write(`\n${failed ? `❌ ${failed} FAILED` : '✅ all passed'}\n`);
   process.exit(failed ? 1 : 0);
 }

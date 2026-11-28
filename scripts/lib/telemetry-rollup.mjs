@@ -57,6 +57,14 @@ const engineBlock = (r, engine, process) => {
   const e = (r.engines[engine] ||= {});
   return (e[process] ||= { started: 0, ended: {}, steps: 0, died: 0, costUsd: 0, stepsWithoutCost: 0 });
 };
+// Liczniki per powód przebiegu (`run.reason` z run.start, TASK-OBS-020): first | resume | redo | rerun. To odpowiedź na
+// „ile kosztują powtórki i jakiego rodzaju" — rozbicie 2,6 tys. USD z wieloprzebiegowych zadań. Blok leniwy i tylko
+// dla przebiegów, które znają powód, więc agregaty historii zostają bajt w bajt takie same.
+const reasonBlock = (r, reason, process) => {
+  r.reasons ||= {};
+  const e = (r.reasons[reason] ||= {});
+  return (e[process] ||= { started: 0, ended: {}, steps: 0, died: 0, costUsd: 0, stepsWithoutCost: 0 });
+};
 const runKey = (ev) => `${ev.host}|${ev.project}|${ev.runId}`;
 
 const isVerdict = (e) => e.kind === 'step.end' && e.step && e.step.role === 'verifier' && VERDICTS.has(e.outcome);
@@ -92,6 +100,8 @@ export function buildRollups(events) {
   };
   const engineOf = new Map();
   for (const ev of events) if (ev.kind === 'run.start' && ev.engine) engineOf.set(runKey(ev), ev.engine);
+  const reasonOf = new Map();
+  for (const ev of events) if (ev.kind === 'run.start' && ev.run && ev.run.reason) reasonOf.set(runKey(ev), ev.run.reason);
   const verdicts = events.filter(isVerdict).sort((a, b) => a.ts.localeCompare(b.ts));
 
   for (const ev of events) {
@@ -99,14 +109,18 @@ export function buildRollups(events) {
     r.events++;
     const engine = engineOf.get(runKey(ev));
     const eb = engine && ev.kind !== 'deviation' && ev.kind !== 'seed' ? engineBlock(r, engine, ev.process) : null;
+    const reason = reasonOf.get(runKey(ev));
+    const rsb = reason && ev.kind !== 'deviation' && ev.kind !== 'seed' ? reasonBlock(r, reason, ev.process) : null;
 
     if (ev.kind === 'run.start') {
       runBlock(r, ev.process).started++;
       if (eb) eb.started++;
+      if (rsb) rsb.started++;
     } else if (ev.kind === 'run.end') {
       const b = runBlock(r, ev.process);
       bump(b.ended, ev.outcome || 'unknown');
       if (eb) bump(eb.ended, ev.outcome || 'unknown');
+      if (rsb) bump(rsb.ended, ev.outcome || 'unknown');
       if (ev.m && Number.isFinite(ev.m.costUsd)) b.costUsd += ev.m.costUsd;
       if (ev.m && Number.isFinite(ev.m.durationMs)) b._dur.push(ev.m.durationMs);
     } else if (ev.kind === 'seed' && ev.seed) {
@@ -142,6 +156,12 @@ export function buildRollups(events) {
         if (ev.outcome === 'died') eb.died++;
         if (cost === null) { if (!COSTLESS_PROCESSES.has(ev.process)) eb.stepsWithoutCost++; }
         else eb.costUsd += cost;
+      }
+      if (rsb) {
+        rsb.steps++;
+        if (ev.outcome === 'died') rsb.died++;
+        if (cost === null) { if (!COSTLESS_PROCESSES.has(ev.process)) rsb.stepsWithoutCost++; }
+        else rsb.costUsd += cost;
       }
       if (ev.step.attempt > 1) { p.retried++; if (cost !== null) p.costUsdRetried += cost; }
       if (ev.step.fixes) {
@@ -225,6 +245,7 @@ function finalize(r) {
     }
   }
   for (const e of Object.values(r.engines || {})) for (const b of Object.values(e)) b.costUsd = round(b.costUsd);
+  for (const e of Object.values(r.reasons || {})) for (const b of Object.values(e)) b.costUsd = round(b.costUsd);
   for (const b of Object.values(r.runs)) {
     b.costUsd = round(b.costUsd);
     b.durationMs = stats(b._dur);

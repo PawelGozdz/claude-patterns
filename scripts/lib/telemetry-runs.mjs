@@ -46,11 +46,34 @@ export function finishAgentStep(run, agent, stop) {
     durationMs: t.firstTs !== null && t.lastTs !== null ? Math.max(0, t.lastTs - t.firstTs) : undefined,
     tokensIn: u?.inputTokens, tokensOut: u?.outputTokens, cacheRead: u?.cacheReadTokens, cacheWrite: u?.cacheWriteTokens,
     costUsd: u && t.model ? (estimateCostUsd(u, t.model, loadPrices()) ?? undefined) : undefined,
+    // TASK-OBS-020: tury i stały prefiks pierwszej tury (jak w kolektorze orchestrate).
+    turns: t.turns > 0 ? t.turns : undefined,
+    firstTurnTokens: t.turns > 0 ? t.firstTurnTokens : undefined,
   });
   const res = appendEventsDedup([stepFields(run, agent, outcome, cause, t.model, m)]);
   if (res.error || res.rejected.length) return { ok: false, error: res.error || res.rejected[0].errors.join('; ') };
-  sessions.finishAgent(agent.agentId, { outcome });
+  // Koszt i tokeny zostają w stanie agenta, bo `closeRun` składa z nich koszt przebiegu (TASK-OBS-020): `run.end`
+  // procesu analyze miał `m` tylko z czasem, więc rollup liczył 261 przebiegów po 0 USD, choć kroki miały koszt.
+  sessions.finishAgent(agent.agentId, { outcome, ...compact({
+    costUsd: m.costUsd, tokensIn: m.tokensIn, tokensOut: m.tokensOut, cacheRead: m.cacheRead, cacheWrite: m.cacheWrite,
+  }) });
   return { ok: true, outcome };
+}
+
+/**
+ * Koszt i tokeny przebiegu = suma po krokach agentów, które je zmierzyły (stan agenta ustawia finishAgentStep).
+ * Pole pojawia się tylko, gdy choć jeden agent je miał: przebieg bez pomiaru nie dostaje zera, które udawałoby koszt 0 USD.
+ */
+export function runUsage(agents) {
+  const sum = (key) => {
+    const vals = agents.map((a) => a[key]).filter((v) => Number.isFinite(v));
+    return vals.length ? vals.reduce((s, v) => s + v, 0) : undefined;
+  };
+  const cost = sum('costUsd');
+  return compact({
+    tokensIn: sum('tokensIn'), tokensOut: sum('tokensOut'), cacheRead: sum('cacheRead'), cacheWrite: sum('cacheWrite'),
+    costUsd: cost === undefined ? undefined : Math.round(cost * 1e6) / 1e6,
+  });
 }
 
 /**
@@ -71,11 +94,15 @@ export function closeRun(run, { outcome, cause }) {
     }));
   }
   const started = Date.parse(run.startedAt);
+  const m = {
+    ...(Number.isFinite(started) ? { durationMs: Math.max(0, Date.now() - started) } : {}),
+    ...runUsage(agents),
+  };
   events.push(compact({
     id: deterministicId(`${run.runId}:end`),
     kind: 'run.end', process: run.process, project: run.project, runId: run.runId, taskRef: run.taskRef,
     outcome, cause,
-    m: Number.isFinite(started) ? { durationMs: Math.max(0, Date.now() - started) } : undefined,
+    m: Object.keys(m).length ? m : undefined,
   }));
   const res = appendEventsDedup(events);
   const error = res.error || (res.rejected.length ? res.rejected[0].errors.join('; ') : undefined);
