@@ -1,14 +1,16 @@
 // scripts/lib/telemetry-weekly.mjs — model raportu tygodniowego (TASK-OBS-017, ADR 0015 D6).
 //
 // Czysta funkcja: rollupy + ocenione claimy + wpisy rule-history → model { title, meta, sections } w tym samym
-// formacie co reszta raportu (`telemetry-report-format.mjs` renderuje go do tekstu i markdownu). Cztery sekcje:
+// formacie co reszta raportu (`telemetry-report-format.mjs` renderuje go do tekstu i markdownu). Pięć sekcji:
 //   1. delta tydzień do tygodnia (w notatce: silniki, które pojawiły się w tygodniu)
 //   2. claimy z werdyktem
 //   3. jakość danych w tygodniu
 //   4. reguły bez claimu (świeże, bez deklaracji, którą metrykę mają poprawić)
+//   5. kandydaci na regułę lintu: 10 najczęstszych reguł z ustaleń weryfikatora i bramki (TASK-FEEDBACK-LOOP-001)
 // Plik trafia do gita (`telemetry/reports/<RRRR>-W<ww>.md`), więc model nie niesie czasu generowania.
 
 import { METRICS, classify, metricsOf, reportDataQuality, totalsOf } from './telemetry-report.mjs';
+import { UNKNOWN_RULE, isQualifiedRuleId } from './telemetry-rules.mjs';
 import { formatCell } from './telemetry-report-format.mjs';
 import { previousWeek, weekRange } from './telemetry-claims.mjs';
 
@@ -89,6 +91,51 @@ function rulesSection(rules, to) {
   };
 }
 
+// Reguły, które weryfikator warstwy i bramka końcowa cytują najczęściej (`roles.<rola>.rules.<agent>.hits` w rollupie).
+// Taka reguła jest kandydatem na kontrolę w lincie projektu: sprawdzenie kodem jest tańsze i pewniejsze niż ocena
+// modelu, a po przeniesieniu reguły do lintu wypada ona z karty (ORC-174/175, delegowanie do lintu). Rollup nie niesie
+// werdyktu per ustalenie, ale `findings` to te same pozycje co `violations`, więc w praktyce to reguły z NO_GO.
+export const LINT_CANDIDATES_TOP = 10;
+const LINT_CANDIDATE_ROLES = ['verifier', 'gate'];
+
+export function lintCandidates(weekRollups, top = LINT_CANDIDATES_TOP) {
+  const hits = new Map();
+  let unclassified = 0;
+  for (const r of weekRollups) {
+    for (const proc of Object.values(r.processes || {})) {
+      for (const role of LINT_CANDIDATE_ROLES) {
+        for (const agent of Object.values(((proc.roles || {})[role] || {}).rules || {})) {
+          for (const [ruleId, n] of Object.entries(agent.hits || {})) {
+            if (!Number.isFinite(n) || n <= 0) continue;
+            if (ruleId === UNKNOWN_RULE) { unclassified += n; continue; }
+            const cur = hits.get(ruleId) || { ruleId, hits: 0, verifier: 0, gate: 0 };
+            cur.hits += n;
+            cur[role] += n;
+            hits.set(ruleId, cur);
+          }
+        }
+      }
+    }
+  }
+  const all = [...hits.values()];
+  const total = all.reduce((s, h) => s + h.hits, 0);
+  const rows = all.sort((a, b) => b.hits - a.hits || a.ruleId.localeCompare(b.ruleId)).slice(0, top)
+    .map((h) => ({ ruleId: h.ruleId, hits: h.hits, share: total ? h.hits / total : 0, verifier: h.verifier, gate: h.gate, kind: isQualifiedRuleId(h.ruleId) ? 'karta:reguła' : 'sam identyfikator' }));
+  return { rows, total, distinct: all.length, unclassified };
+}
+
+function lintCandidatesSection(weekRollups) {
+  const c = lintCandidates(weekRollups);
+  return {
+    heading: `Kandydaci na regułę lintu (${c.rows.length} z ${c.distinct} reguł)`,
+    note: `Reguły najczęściej cytowane w ustaleniach weryfikatora warstwy i bramki końcowej w tygodniu (ustaleń z identyfikatorem: ${c.total}${c.unclassified ? `, bez rozpoznanej reguły: ${c.unclassified}` : ''}). `
+      + 'Kandydat to reguła sprawdzalna kodem: przenieś do lintu projektu (`delegated_rules`) i usuń z karty. Rollup nie rozdziela ustaleń wg werdyktu; ustalenia towarzyszą naruszeniom, więc to w praktyce reguły z NO_GO.',
+    columns: [{ key: 'ruleId', label: 'reguła', fmt: 'text' }, { key: 'hits', label: 'ustaleń', fmt: 'int' }, { key: 'share', label: 'udział', fmt: 'pct' },
+      { key: 'verifier', label: 'weryfikator', fmt: 'int' }, { key: 'gate', label: 'bramka', fmt: 'int' }, { key: 'kind', label: 'forma id', fmt: 'text' }],
+    rows: c.rows,
+  };
+}
+
 /**
  * @param {object} o
  * @param {string} o.week RRRR-Www
@@ -109,6 +156,7 @@ export function buildWeekly({ week, rollups, claimResults, rules }) {
       claimsSection(claimResults),
       { ...quality, heading: 'Jakość danych w tygodniu' },
       rulesSection(rules, cur.to),
+      lintCandidatesSection(weekRollups),
     ],
   };
 }

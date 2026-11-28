@@ -488,7 +488,7 @@ const tests = [
     },
   },
   {
-    name: 'cli-weekly-report-four-sections-deterministic',
+    name: 'cli-weekly-report-five-sections-deterministic',
     run() {
       const hist = path.join(tmp, 'history.md');
       fs.writeFileSync(hist, HISTORY);
@@ -501,8 +501,8 @@ const tests = [
       if (dry.status !== 0) return `dry-run: exit ${dry.status} ${dry.stderr}`;
       if (fs.existsSync(reports)) return '--dry-run zapisał plik raportu';
       const sections = dry.stdout.match(/^## .+$/gm) || [];
-      if (sections.length !== 4) return `oczekiwano 4 sekcji, jest ${sections.length}: ${sections.join(' | ')}`;
-      if (!/Delta tydzień do tygodnia/.test(sections[0]) || !/Claimy/.test(sections[1]) || !/Jakość danych/.test(sections[2]) || !/Reguły bez claimu/.test(sections[3])) return `kolejność/nazwy sekcji: ${sections.join(' | ')}`;
+      if (sections.length !== 5) return `oczekiwano 5 sekcji, jest ${sections.length}: ${sections.join(' | ')}`;
+      if (!/Delta tydzień do tygodnia/.test(sections[0]) || !/Claimy/.test(sections[1]) || !/Jakość danych/.test(sections[2]) || !/Reguły bez claimu/.test(sections[3]) || !/Kandydaci na regułę lintu/.test(sections[4])) return `kolejność/nazwy sekcji: ${sections.join(' | ')}`;
       if (!/ORC-100/.test(dry.stdout) || /\| ORC-999 \| 2026-03-06 \|/.test(dry.stdout)) return 'lista reguł bez claimu: ORC-100 ma być, ORC-999 (z claimem) nie';
       const w1 = run();
       const target = path.join(reports, '2026-W10.md');
@@ -517,6 +517,35 @@ const tests = [
       }
       const bare = spawnSync(process.execPath, [CLI, '--week', '2026-W10'], { encoding: 'utf8', env: { ...process.env, CLAUDE_TELEMETRY_ROLLUPS_DIR: ROLLUPS } });
       return bare.status === 1 ? null : '--week bez --weekly powinno dać exit 1';
+    },
+  },
+  {
+    // TASK-FEEDBACK-LOOP-001: 10 najczęstszych reguł z ustaleń weryfikatora i bramki = kandydaci na regułę lintu.
+    name: 'lint-candidates-top-10-rules-from-verifier-and-gate-findings',
+    run(m) {
+      const rules = (agents) => Object.fromEntries(Object.entries(agents).map(([a, hits]) => [a, { reports: 5, hits }]));
+      const day = (procs) => ({ day: '2026-03-02', host: 'h', project: 'demo', processes: procs });
+      const rollups = [
+        day({ orchestrate: { roles: {
+          verifier: { rules: rules({ cqv: { 'cards:a1': 5, 'cards:a2': 2, new: 9, z9: 1 }, other: { 'cards:a1': 3 } }) },
+          gate: { rules: rules({ sec: { 'cards:a1': 1, 'cards:b1': 4 } }) },
+          implementer: { rules: rules({ impl: { 'cards:a1': 99 } }) },
+        } } }),
+        day({ orchestrate: { roles: { verifier: { rules: rules({ cqv: { b1: 4, c1: 1, c2: 1, c3: 1, c4: 1, c5: 1, c6: 1, c7: 1, c8: 1, c9: 1 } }) } } } }),
+        day({ analyze: { roles: {} } }),
+      ];
+      const c = m.weekly.lintCandidates(rollups);
+      // a1 = 5+3 (verifier) + 1 (gate); implementer nie wchodzi; `new` liczone osobno, nie jako reguła
+      let e = c.rows[0].ruleId === 'cards:a1' && c.rows[0].hits === 9 && c.rows[0].verifier === 8 && c.rows[0].gate === 1 ? null : `nr 1: ${JSON.stringify(c.rows[0])}`;
+      // remis 4:4 rozstrzyga kolejność id (`b1` przed `cards:b1`) — raport musi być deterministyczny
+      e = e || (c.rows[1].ruleId === 'b1' && c.rows[1].hits === 4 && c.rows[1].verifier === 4 ? null : `nr 2: ${JSON.stringify(c.rows[1])}`);
+      e = e || (c.rows[2].ruleId === 'cards:b1' && c.rows[2].hits === 4 && c.rows[2].gate === 4 ? null : `nr 3: ${JSON.stringify(c.rows[2])}`);
+      e = e || (c.rows[1].kind === 'sam identyfikator' && c.rows[2].kind === 'karta:reguła' ? null : 'forma id (karta:reguła) niepoprawna');
+      e = e || (c.rows.length === 10 ? null : `limit 10, jest ${c.rows.length}`);
+      e = e || (c.unclassified === 9 && !c.rows.some((r) => r.ruleId === 'new') ? null : `reguła new: unclassified=${c.unclassified}`);
+      e = e || (c.distinct === 14 && c.total === 9 + 4 + 4 + 2 + 1 + 9 ? null : `distinct=${c.distinct}, total=${c.total}`);
+      const empty = m.weekly.lintCandidates([day({ orchestrate: { roles: {} } })]);
+      return e || (empty.rows.length === 0 && empty.total === 0 ? null : 'pusty tydzień powinien dać pustą listę bez błędu');
     },
   },
   {
@@ -554,6 +583,7 @@ const tests = [
     claims: await import(path.join(LIBS, 'telemetry-claims.mjs')),
     inboxClaims: await import(path.join(LIBS, 'inbox-claims.mjs')),
     inbox: await import(path.join(LIBS, 'inbox.mjs')),
+    weekly: await import(path.join(LIBS, 'telemetry-weekly.mjs')),
   };
   let failed = 0;
   for (const test of tests) {

@@ -29,7 +29,7 @@ Skrzynka ma 519 zgłoszeń, z czego 472 jednorazowe, i żadnego ze statusem `res
 - [ ] Jednorazowa migracja: ponowne policzenie sygnatur istniejących rekordów i scalenie duplikatów.
 - [x] Znacznik `Fixes: DEV-…` w commicie ustawia `resolved` (rozszerzenie `inbox-claims.mjs`; wywołanie: `scripts/inbox-housekeeping.mjs`).
 - [x] Jednorazowe `proposed` bez ruchu przez 30 dni przechodzą na `expired` (`scripts/inbox-housekeeping.mjs`; na dziś 7 kandydatów, niezapisane).
-- [ ] `telemetry-report --weekly`: lista 10 najczęstszych reguł z NO_GO jako kandydatów na regułę lintu.
+- [x] `telemetry-report --weekly`: lista 10 najczęstszych reguł z NO_GO jako kandydatów na regułę lintu (piąta sekcja raportu; źródło: `findings` weryfikatora i bramki).
 
 ## Kryteria akceptacji
 
