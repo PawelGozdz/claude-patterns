@@ -2640,6 +2640,103 @@ const CASES = (c) => [
       return null;
     },
   },
+
+  // ── TASK-ORC-ENGINE-FIXES-001: poprawka dostaje karty z ustaleń, nie komplet ──────────────────────────────────────────────────
+  // Przed zmianą każda próba ≥ 2 niosła pełny zestaw kart warstwy (2-8 KB × liczba kart) mimo listy „plik/linia/reguła".
+  ...(() => {
+    const idCard = (title, ids) => '# ' + title + '\n\n## MUST\n' + ids.map((i) => '- **' + i + '** — reguła ' + i + ' z karty ' + title + '.').join('\n') + '\n';
+    const FIXARGS = {
+      ...ARGS,
+      patterns: [
+        { path: 'infrastructure/repository-pattern.md', card: true, source: 'infrastructure/repository-pattern_summary.md', content: idCard('KARTA-REPO', ['R1', 'R2', 'R12']), origin: 'layer:infrastructure', matchedKeywords: [] },
+        { path: 'cross-layer/conventions-pattern.md', card: true, source: 'cross-layer/conventions-pattern_summary.md', content: idCard('KARTA-KONW', ['C1', 'C2']), origin: 'always', matchedKeywords: [] },
+        { path: 'cross-layer/errors-pattern.md', card: true, source: 'cross-layer/errors-pattern_summary.md', content: idCard('KARTA-BLEDY', ['E1']), origin: 'always', matchedKeywords: [] },
+        { path: 'cross-layer/noid-pattern.md', card: true, source: 'cross-layer/noid-pattern_summary.md', content: '# KARTA-BEZ-ID\n\nSame zasady prozą, bez numerów reguł.\n', origin: 'always', matchedKeywords: [] },
+        { path: 'testing/testing-pyramid-pattern.md', card: false, content: 'PELNY-WZORZEC-BEZ-KARTY (R2 w treści)', origin: 'trigger', matchedKeywords: ['test'] },
+      ],
+    };
+    const fix = (viol) => c.buildImplPrompt(FIXARGS, L.infrastructure, 2, viol, 0, null);
+    return [
+      {
+        name: 'fix-pass-gets-only-cards-whose-rules-the-findings-cite',
+        run() {
+          const p = fix('1. src/infrastructure/a.ts:3 — R2 — repozytorium zwraca encję zamiast modelu');
+          if (!p.includes('KARTA-REPO')) return 'karta z cytowaną regułą R2 wypadła z poprawki';
+          for (const k of ['KARTA-KONW', 'KARTA-BLEDY']) if (p.includes(k)) return 'poprawka niesie kartę ' + k + ', której reguł ustalenia nie cytują';
+          return null;
+        },
+      },
+      {
+        name: 'fix-pass-keeps-cards-that-cannot-be-narrowed-by-id',
+        run() {
+          const p = fix('1. a.ts:3 — R2 — popraw');
+          if (!p.includes('KARTA-BEZ-ID')) return 'karta bez numerów reguł wypadła (nie da się ocenić, czy ustalenie jej dotyczy)';
+          if (!p.includes('PELNY-WZORZEC-BEZ-KARTY')) return 'pełny wzorzec zastępujący brakującą kartę wypadł z poprawki';
+          return null;
+        },
+      },
+      {
+        name: 'fix-pass-matches-rule-ids-on-word-boundaries-and-card-names',
+        run() {
+          // R1 nie jest R12 ani częścią słowa; nazwa karty w ustaleniu też liczy się jako cytat
+          const r1 = fix('a.ts:3 — R1 — popraw');
+          if (!r1.includes('KARTA-REPO')) return 'R1 nie trafiło w kartę z R1';
+          const noR = fix('a.ts:3 — ERROR1 oraz PR12 w opisie, bez cytatu reguły');
+          if (noR.includes('KARTA-REPO') || noR.includes('KARTA-KONW')) return 'ERROR1/PR12 trafiły w reguły R1/R12 (brak granicy słowa)';
+          const byName = fix('a.ts:3 — konwencja z conventions-pattern nie jest zachowana');
+          if (!byName.includes('KARTA-KONW')) return 'nazwa karty w ustaleniu nie wybrała karty';
+          const lower = fix('a.ts:3 — e1 — wyjątek zamiast Result');
+          return lower.includes('KARTA-BLEDY') ? null : 'ID małymi literami (jak w findings telemetrii) nie wybrało karty';
+        },
+      },
+      {
+        name: 'fix-pass-without-any-cited-rule-drops-the-id-cards-and-says-so',
+        run() {
+          const p = fix('deterministyczna bramka na czerwono (typecheck: fail)');
+          for (const k of ['KARTA-REPO', 'KARTA-KONW', 'KARTA-BLEDY']) if (p.includes(k)) return 'poprawka bez cytowanych reguł niesie kartę ' + k;
+          if (!/pominięto|pominięte/.test(p)) return 'brak informacji, że karty pominięto (implementer nie wie, czemu ich nie ma)';
+          return null;
+        },
+      },
+      {
+        name: 'first-attempt-prompt-keeps-the-full-card-set',
+        run() {
+          const p = c.buildImplPrompt(FIXARGS, L.infrastructure, 1, null, 0, null);
+          for (const k of ['KARTA-REPO', 'KARTA-KONW', 'KARTA-BLEDY', 'KARTA-BEZ-ID']) if (!p.includes(k)) return 'pierwsza próba bez karty ' + k;
+          return null;
+        },
+      },
+      {
+        name: 'fix-pass-in-bundle-mode-is-not-narrowed-the-file-is-one-piece',
+        run() {
+          const bundled = { ...FIXARGS, patterns: FIXARGS.patterns.map((q) => ({ ...q, content: undefined })), cardBundles: { infrastructure: '/tmp/bundle.md' } };
+          const p = c.buildImplPrompt(bundled, L.infrastructure, 2, 'a.ts:3 — R2 — popraw', 0, null);
+          return /\/tmp\/bundle\.md/.test(p) && /Karty \(5\)/.test(p) ? null : 'tryb pliku z kartami został zawężony albo zgubił plik';
+        },
+      },
+    ];
+  })(),
+
+  // ── TASK-ORC-ENGINE-FIXES-001: prośba o `gap:` w stopce kart nie ma konsumenta ───────────────────────────────────────────────
+  {
+    name: 'cards-footer-sends-card-gaps-to-deviation-note-not-to-a-dead-field',
+    run() {
+      const p = c.buildImplPrompt(ARGS, L.infrastructure, 1, null, 0);
+      if (/`gap:/.test(p)) return 'stopka kart nadal prosi o pole `gap:` (brak konsumenta, luka ginie w logu przebiegu)';
+      if (!/deviation_note/.test(p) || !/pattern_card/.test(p)) return 'stopka kart nie odsyła luki w karcie do deviation_note (kategoria pattern_card)';
+      return null;
+    },
+  },
+  {
+    name: 'impl-schema-has-no-fields-without-a-consumer',
+    run() {
+      const src = fs.readFileSync(TEMPLATE, 'utf8');
+      const m = /const IMPL_SCHEMA = \{[\s\S]*?\n\}\n/.exec(src);
+      if (!m) return 'nie znaleziono IMPL_SCHEMA';
+      for (const f of ['notes', 'gap']) if (new RegExp('^\\s+' + f + ':', 'm').test(m[0])) return 'IMPL_SCHEMA nadal ma pole ' + f + ' (nikt go nie czyta)';
+      return null;
+    },
+  },
 ];
 
 // ── bieg ─────────────────────────────────────────────────────────────────────────

@@ -40,18 +40,24 @@ const ARGS = {
 
 // round1: 'NO_GO' (domyślnie) albo 'GO'. Zwraca { report, calls, unknown }.
 // implNote / verifyNote: `deviation_note` zwracane przez implementera i weryfikatora warstwy (nie bramki końcowej).
-async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, implNote = null, verifyNote = null } = {}) {
+// layerNoGoOnce: pierwszy werdykt weryfikatora warstwy to NO_GO (druga próba implementera).
+async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, implNote = null, verifyNote = null, layerNoGoOnce = false } = {}) {
+  let layerNoGoLeft = layerNoGoOnce ? 1 : 0;
   const calls = [];
   const unknown = [];
   let fingerprints = 0;
   const agent = async (prompt, opts = {}) => {
     const label = opts.label || '';
-    calls.push({ label, prompt, model: opts.model });
+    calls.push({ label, prompt, model: opts.model, schema: opts.schema });
     const props = (opts.schema && opts.schema.properties) || {};
     if ('changed_files' in props) return { changed_files: ['src/infrastructure/a.ts'], summary: 'ok', ...(implNote ? { deviation_note: implNote } : {}) };
     if ('verdict' in props) {
       if (label === 'final-gate' && round1 === 'NO_GO') {
         return { verdict: 'NO_GO', violations: ['src/infrastructure/a.ts:3 — a1 — popraw'], findings: [{ ruleId: 'a1', line: 3, file: 'src/infrastructure/a.ts' }], rationale: 'r' };
+      }
+      if (layerNoGoLeft && !label.startsWith('final-gate')) {
+        layerNoGoLeft--;
+        return { verdict: 'NO_GO', violations: ['src/infrastructure/a.ts:3 — popraw'], rationale: 'r', ...(verifyNote ? { deviation_note: verifyNote } : {}) };
       }
       return { verdict: 'GO', violations: [], rationale: 'r', ...(verifyNote && !label.startsWith('final-gate') ? { deviation_note: verifyNote } : {}) };
     }
@@ -329,6 +335,55 @@ const CASES = [
       fs.rmSync(dir, { recursive: true, force: true });
       return JSON.stringify(written) === JSON.stringify(['DEV-pattern-card-repository-pattern-r7.md', 'DEV-plan-src-infrastructure-a-ts.md'])
         ? null : `do skrzynki trafiły: ${JSON.stringify(written)}`;
+    },
+  },
+  {
+    // TASK-ORC-ENGINE-FIXES-001: naprawa po bramce końcowej to ta sama ścieżka `buildImplPrompt(…, próba 2, ustalenia)` co poprawka
+    // warstwy. Pierwsza próba niesie komplet kart warstwy, naprawa tylko te, których reguły cytuje ustalenie bramki (`a1`).
+    name: 'final-fix-gets-only-cards-cited-by-the-gate-findings',
+    async run() {
+      const card = (title, ids) => `# ${title}\n\n## MUST\n` + ids.map((i) => `- **${i}** — reguła ${i}.`).join('\n') + '\n';
+      const patterns = [
+        { path: 'infrastructure/repo-pattern.md', card: true, source: 'infrastructure/repo-pattern_summary.md', content: card('KARTA-A', ['A1', 'A2']), origin: 'layer:infrastructure', matchedKeywords: [] },
+        { path: 'cross-layer/other-pattern.md', card: true, source: 'cross-layer/other-pattern_summary.md', content: card('KARTA-B', ['B1']), origin: 'always', matchedKeywords: [] },
+      ];
+      const r = await runFlow({ patterns });
+      const first = promptOf(r, 'infrastructure-impl');
+      const fix = promptOf(r, 'infrastructure-final-fix');
+      if (!first || !fix) return `brak promptów: impl=${!!first} final-fix=${!!fix}`;
+      if (!first.includes('KARTA-A') || !first.includes('KARTA-B')) return 'pierwsza próba implementera nie niesie kompletu kart';
+      if (!fix.includes('KARTA-A')) return 'naprawa bramki zgubiła kartę z cytowaną regułą a1';
+      if (fix.includes('KARTA-B')) return 'naprawa bramki niesie kartę KARTA-B, której reguł ustalenie nie cytuje';
+      return null;
+    },
+  },
+  {
+    // TASK-ORC-ENGINE-FIXES-001: schemat implementera nie ma pól bez konsumenta, a prośba o lukę w karcie idzie do `deviation_note`.
+    name: 'implementer-schema-and-prompt-ask-only-for-fields-with-a-consumer',
+    async run() {
+      const patterns = [{ path: 'infrastructure/repo-pattern.md', card: true, content: '# K\n- **A1** — x\n', origin: 'layer:infrastructure', matchedKeywords: [] }];
+      const r = await runFlow({ patterns }, { round1: 'GO' });
+      const call = r.calls.find((x) => x.label === 'infrastructure-impl');
+      if (!call) return 'brak wywołania implementera';
+      const props = Object.keys((call.schema && call.schema.properties) || {});
+      for (const dead of ['gap', 'notes']) if (props.includes(dead)) return `schemat implementera ma pole ${dead} bez konsumenta`;
+      if (/`gap:/.test(call.prompt)) return 'prompt implementera prosi o `gap:`, którego nikt nie czyta';
+      return /deviation_note/.test(call.prompt) ? null : 'prompt nie odsyła luki w karcie do deviation_note';
+    },
+  },
+  {
+    // TASK-ORC-ENGINE-FIXES-001: hipoteza „weryfikator nadpisuje deviationNote implementera" NIE potwierdziła się na develop
+    // (naprawione w TASK-FEEDBACK-LOOP-001; test wyżej pokrywa jedną próbę). Tu DWIE próby warstwy: weryfikator daje NO_GO
+    // z notatką, implementer poprawia (z tą samą notatką), weryfikator daje GO — obie role zostają, bez duplikatów.
+    name: 'notes-of-both-roles-survive-two-attempts-without-duplicates',
+    async run() {
+      const implNote = { category: 'pattern_card', card: 'repo', ruleId: 'R7', text: 'implementer: karta R7 nie rozstrzyga' };
+      const verifyNote = { category: 'plan', text: 'weryfikator: katalog nie pasuje' };
+      const r = await runFlow({}, { round1: 'GO', implNote, verifyNote, layerNoGoOnce: true });
+      if (r.calls.filter((x) => x.label.startsWith('infrastructure-impl')).length !== 2) return 'warstwa nie przeszła dwóch prób implementera';
+      const layer = r.report.layers.find((l) => l.id === 'infrastructure');
+      const notes = (layer && layer.deviation_notes) || [];
+      return notes.map((n) => n.from).join() === 'implementer,verifier' ? null : `notatki po dwóch próbach: ${JSON.stringify(notes)}`;
     },
   },
   {
