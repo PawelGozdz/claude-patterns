@@ -60,7 +60,7 @@ po 2 tygodniach przebiegów i policzyć udział jednorazowych wśród rekordów 
 
 ### Decyzja właściciela
 
-Co zrobić z kryterium 1? (a) mierzyć je na rekordach utworzonych po wdrożeniu, po 2 tygodniach; (b) scalić stare rekordy
-klasyfikacją modelu (etap 9 programu: łączenie zgłoszeń lokalnym modelem, wymaga kontroli sędziego); (c) zmienić miarę, np. na
-udział wystąpień (57,4% dziś) albo na rekordy `proposed`. 7 jednorazowych `proposed` czeka na `expired`:
+**Rozstrzygnięte 2026-11-28: opcja (a).** Kryterium 1 mierzymy na rekordach utworzonych po 2026-11-28, po 2 tygodniach
+przebiegów (ok. 2026-12-12). Opcje (b) (scalenie starych rekordów klasyfikacją modelu, etap 9 programu) i (c) (zmiana miary,
+np. udział wystąpień 57,4% albo rekordy `proposed`) odrzucone na teraz. 7 jednorazowych `proposed` czeka na `expired`:
 `node scripts/inbox-housekeeping.mjs` pokazuje plan, `--write` go stosuje.
