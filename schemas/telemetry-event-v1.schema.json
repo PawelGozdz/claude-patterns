@@ -90,8 +90,15 @@
             "gateDiff": { "type": "boolean" },
             "gateR2Model": { "enum": ["auto", "sonnet"] },
             "delegation": { "description": "Tryb delegacji reguł do lintu: off = bez listy reguł w projekcie, on = lista aktywna (część kroków idzie jako holdout, ułamek w delegationHoldout).", "enum": ["off", "on"] },
-            "delegationHoldout": { "type": "number", "minimum": 0, "maximum": 0.5 }
+            "delegationHoldout": { "type": "number", "minimum": 0, "maximum": 0.5 },
+            "verifySample": { "description": "TASK-ORC-VERIFY-SAMPLING-001: opcja verifySample włączona, wartość = udział warstw, które weryfikujemy przy w pełni zielonej sondzie w 1. próbie (liczba z przedziału otwartego 0..1). Brak pola = opcja wyłączona.", "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
           }
+        },
+        "verifySkipped": {
+          "description": "TASK-ORC-VERIFY-SAMPLING-001: id warstw, w których weryfikatora pominęło próbkowanie (sonda w pełni zielona, wybór deterministyczny). Pole obecne (nawet puste) tylko przy włączonym verifySample; wtedy warstwa z krokiem weryfikatora jest zweryfikowana, a warstwa z tej listy nie. Brak pola = próbkowanie wyłączone albo przebieg sprzed zmiany.",
+          "type": "array",
+          "items": { "type": "string", "maxLength": 120 },
+          "maxItems": 64
         }
       }
     },

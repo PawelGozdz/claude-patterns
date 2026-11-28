@@ -930,6 +930,47 @@ function gateDelegationFor(a, finalChecks, probe) {
   return delegationModeFor(a, own, probe, 'final-gate')
 }
 
+// TASK-ORC-VERIFY-SAMPLING-001 (ORC-179): opcja `verifySample` (domyślnie wyłączona). Przy zielonej sondzie weryfikator warstwy
+// idzie tylko na części warstw; reszta zamyka się na sondzie i przechodzi do następnej. Wartość = udział warstw, które WERYFIKUJEMY,
+// liczba z przedziału otwartego (0, 1). Wszystko inne (brak, null, false, 0, 1, tekst, liczba spoza przedziału) = opcja wyłączona,
+// więc 0 nigdy nie znaczy „nie weryfikuj niczego”, a błędna wartość zostawia dzisiejsze zachowanie.
+function verifySampleRate(a) {
+  const p = a && a.verifySample
+  return typeof p === 'number' && isFinite(p) && p > 0 && p < 1 ? p : null
+}
+
+// Sonda „w pełni zielona” = dowód, że kontrole przeszły, a nie tylko brak czerwieni: każde pole to `pass`, brak pola albo `skipped`
+// dla kontroli, której warstwa NIE deklaruje; `deferred`, `fail` i `skipped`/brak dla kontroli zadeklarowanej (ślepa sonda,
+// ORC-116) wykluczają próbkowanie. Do tego co najmniej jeden `pass` w typecheck albo testach.
+function probeFullyGreen(layer, probe) {
+  if (!probe || probeIsRed(probe)) return false
+  const blind = finalProbeSkippedFields((layer && layer.checks) || [], probe)
+  const keys = ['typecheck', 'tests', 'lint', 'conformance', 'projectLint']
+  for (const k of keys) {
+    const v = probe[k]
+    if (v == null || v === 'pass') continue
+    if (v === 'skipped' && blind.indexOf(k) === -1) continue
+    return false
+  }
+  return blind.length === 0 && (probe.typecheck === 'pass' || probe.tests === 'pass')
+}
+
+// Decyzja dla warstwy: null = próbkowanie nie dotyczy (opcja wyłączona albo warstwa niekwalifikowana → weryfikator idzie jak dotąd),
+// { skip: true } = weryfikator pominięty, { skip: false } = warstwa trafiła do próby i jest weryfikowana. Kwalifikuje wyłącznie
+// pierwsza próba po zwykłej implementacji (nie naprawa, nie wznowienie po cichej śmierci), niepusty zakres i sonda w pełni zielona:
+// warstwa, która już raz była czerwona albo wymagała poprawki, jest tam, gdzie weryfikator ma największą szansę coś znaleźć.
+// Losowanie jak holdout delegacji (`delegationHash`, FNV-1a: zadanie + SHA startu + zakres), z solą `verify-sample`, żeby nie zbiegało
+// się z podziałem holdoutu (ten sam hash dawałby te same warstwy w obu grupach). Bez `runId` w ziarnie: ten sam wybór przy wznowieniu.
+function verifySampleDecision(a, layer, probe, layerFiles, mode, attempt, silentDeaths) {
+  const p = verifySampleRate(a)
+  if (p === null) return null
+  if (attempt !== 1 || mode !== 'implement' || silentDeaths) return null
+  if (!Array.isArray(layerFiles) || !layerFiles.length) return null
+  if (!probeFullyGreen(layer, probe)) return null
+  const seed = [a.task && a.task.id, a.baseSha, 'verify-sample:' + layer.id].join('|')
+  return { skip: delegationHash(seed) >= p }
+}
+
 // TASK-ORC-LINT-DELEGATION-002 (F1): reguła sprawdzona przez lint nie wchodzi do promptu w całości. W trybie `on` bullet
 // `- **ID** — treść` (z wciętym ciągiem dalszym) zostaje jedną linią `[lint]` (ok. 80 znaków, Q1), wiersz tabeli z samymi ID
 // delegowanymi znika, a karta bez żadnej reguły do oceny wypada w całości. Inne tryby dostają karty bez zmian.
@@ -2441,6 +2482,8 @@ const plan = layerPlan(a, (a.createWhenHits) || {})
 const report = { taskId: a.task && a.task.id, telemetryPlan: a.telemetryPlan || null, engine: a.engine || null, runMeta: a.runMeta || null, layers: [], gaps: [], minorFindings: [], askErrors, finalGate: null, exit: a.exit || 'STAGE_NOT_COMMIT' }
 // ORC-139: zbiorczy wskaźnik wiązania werdyktów z hashem drzewa (bound/unbound liczą werdykty GO)
 report.treeHash = treeBindingOn ? { enabled: true, bound: 0, unbound: 0 } : { enabled: false }
+// ORC-179: ślad próbkowania weryfikatora tylko przy włączonej opcji (bez niej raport bez zmian); kolektor czyta `skipped` do `run.start`.
+if (verifySampleRate(a) !== null) report.verifySample = { rate: verifySampleRate(a), skipped: [], sampledIn: [] }
 const allChangedFiles = []
 // ORC-135: pliki usunięte krokiem mechanicznym (`git rm`) — poza `git add`, poza listą dla bramki końcowej.
 const deletedAll = []
@@ -2804,6 +2847,18 @@ for (const step of plan) {
       log(layer.id + ': brak slotu weryfikatora w runtime.yml — warstwa zamknięta na sondzie')
       settled = { id: layer.id, status: 'GO', files: layerFiles, note: 'brak slotu verify' }
       break
+    }
+    // ORC-179: próbkowanie weryfikatora (opcja `verifySample`, domyślnie wyłączona). Sonda w pełni zielona i pierwsza próba po zwykłej
+    // implementacji: część warstw (deterministycznie, z ziarna) zamyka się tu bez weryfikatora. Brak `treeHash` takiej warstwy jest
+    // zamierzony: nikt nie wydał o niej werdyktu, który dałoby się związać z drzewem.
+    const sample = verifySampleDecision(a, layer, probe, layerFiles, mode, attempt, silentDeaths)
+    if (sample) {
+      report.verifySample[sample.skip ? 'skipped' : 'sampledIn'].push(layer.id)
+      if (sample.skip) {
+        log(layer.id + ': sonda zielona, weryfikator pominięty przez próbkowanie (verifySample ' + report.verifySample.rate + ', ORC-179)')
+        settled = { id: layer.id, status: 'GO', files: layerFiles, attempts: attempt, verifySkipped: 'sample' }
+        break
+      }
     }
     const verifyOpts = Object.assign(
       { label: layer.id + '-verify', agentType: verifyAgent, maxTurns: scaledBudget(a, 'verify', layerFiles.length), schema: VERDICT_SCHEMA },

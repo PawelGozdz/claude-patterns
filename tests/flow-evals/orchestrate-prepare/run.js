@@ -1225,6 +1225,46 @@ CASES.push({
     return on.json.gateDelta === false ? null : 'gateDiff włączył gateDelta (opcje mają być niezależne)';
   },
 });
+// ORC-179 (TASK-ORC-VERIFY-SAMPLING-001): próbkowanie weryfikatora warstwy; domyślnie wyłączone (null), --overrides jak gateDelta/gateDiff
+CASES.push({
+  name: 'verify-sample-option-is-null-by-default-and-switchable-by-overrides',
+  build: () => makeProject({ taskId: 'TS-FIX-001', analysis: analysisFm({}), task: taskFile('Cokolwiek.') }),
+  check(r, root) {
+    if (r.code !== 0) return `exit ${r.code} (${r.stderr.trim().slice(0, 160)})`;
+    if (r.json.verifySample !== null) return `domyślnie verifySample powinno być null, jest ${JSON.stringify(r.json.verifySample)}`;
+    if (r.json.warnings.some((w) => /verifySample/.test(w))) return 'ostrzeżenie o verifySample bez włączonej opcji';
+    if ('verifySample' in (r.json.runMeta.flags || {})) return 'runMeta.flags niesie verifySample bez włączonej opcji: ' + JSON.stringify(r.json.runMeta.flags);
+    const ov = path.join(root, 'ov-verify-sample.json');
+    fs.writeFileSync(ov, JSON.stringify({ verifySample: 0.4 }));
+    const on = run(root, 'TS-FIX-001', ['--overrides', ov]);
+    if (on.code !== 0 || on.json.verifySample !== 0.4) return `--overrides {"verifySample":0.4} nie włączyło opcji: exit ${on.code} ${on.stderr.slice(0, 160)}`;
+    if (!on.json.warnings.some((w) => /verifySample 0\.4.*60%/.test(w))) return 'brak ostrzeżenia o włączonym eksperymencie z udziałem pominięć: ' + on.json.warnings.join(' | ').slice(0, 300);
+    if (on.json.runMeta.flags.verifySample !== 0.4) return 'runMeta.flags bez verifySample przy włączonej opcji: ' + JSON.stringify(on.json.runMeta.flags);
+    if (on.json.gateDelta !== false || on.json.gateDiff !== false) return 'verifySample włączył opcje bramki (opcje mają być niezależne)';
+    fs.writeFileSync(ov, JSON.stringify({ verifySampel: 0.4 }));
+    const typo = run(root, 'TS-FIX-001', ['--overrides', ov]);
+    return typo.code === 1 && /nieznany klucz/.test(typo.stderr) ? null : `literówka w kluczu powinna dać exit 1: exit ${typo.code}`;
+  },
+});
+CASES.push({
+  name: 'verify-sample-out-of-range-values-are-reset-to-null-with-a-warning',
+  build: () => makeProject({ taskId: 'TS-FIX-001', analysis: analysisFm({}), task: taskFile('Cokolwiek.') }),
+  check(r, root) {
+    if (r.code !== 0) return `exit ${r.code} (${r.stderr.trim().slice(0, 160)})`;
+    const ov = path.join(root, 'ov-verify-sample-bad.json');
+    for (const v of [0, 1, 1.5, -0.2, 'połowa', true]) {
+      fs.writeFileSync(ov, JSON.stringify({ verifySample: v }));
+      const bad = run(root, 'TS-FIX-001', ['--overrides', ov]);
+      if (bad.code !== 0) return `wartość ${JSON.stringify(v)} zatrzymała przebieg: exit ${bad.code}`;
+      if (bad.json.verifySample !== null) return `wartość ${JSON.stringify(v)} nie została wyłączona, jest ${JSON.stringify(bad.json.verifySample)}`;
+      if (!bad.json.warnings.some((w) => /verifySample .*poza przedziałem \(0, 1\)/.test(w))) return `brak ostrzeżenia dla ${JSON.stringify(v)}`;
+      if ('verifySample' in (bad.json.runMeta.flags || {})) return `runMeta niesie wyłączoną opcję (${JSON.stringify(v)})`;
+    }
+    fs.writeFileSync(ov, JSON.stringify({ verifySample: null }));
+    const off = run(root, 'TS-FIX-001', ['--overrides', ov]);
+    return off.code === 0 && off.json.verifySample === null && !off.json.warnings.some((w) => /verifySample/.test(w)) ? null : 'jawne null nie wyłącza opcji po cichu';
+  },
+});
 
 // ── wyłącznik pętli NO-GO (ORC-157): zdarzenia syntetyczne ──────────────────────────
 // Na dzień pisania żadne prawdziwe zdarzenie nie ma `step.ruleHits` (TASK-OBS-018 dopiero zaczyna zbierać dane),

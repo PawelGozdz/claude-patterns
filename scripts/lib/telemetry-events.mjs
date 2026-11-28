@@ -111,7 +111,7 @@ export function buildEvent(fields) {
 }
 
 // Minimalny walidator JSON Schema — tylko konstrukcje użyte w schematach repo (type, const,
-// enum, pattern, minimum/maximum, min/maxLength, min/maxItems, anyOf, allOf, if/then/else, not,
+// enum, pattern, minimum/maximum (+ exclusiveMinimum/exclusiveMaximum), min/maxLength, min/maxItems, anyOf, allOf, if/then/else, not,
 // required, properties, additionalProperties:false, items) oraz lokalne `x-equalProperties`.
 // Bez zależności (ajv nie ma w repo), a pełny walidator to przesada dla jednego schematu.
 function typeOk(value, type) {
@@ -133,6 +133,9 @@ function check(value, schema, at, errors) {
   if (typeof value === 'string' && schema.pattern && !new RegExp(schema.pattern).test(value)) errors.push(`${at}: "${value}" nie pasuje do ${schema.pattern}`);
   if (typeof value === 'number' && schema.minimum !== undefined && value < schema.minimum) errors.push(`${at}: < ${schema.minimum}`);
   if (typeof value === 'number' && schema.maximum !== undefined && value > schema.maximum) errors.push(`${at}: > ${schema.maximum}`);
+  // ORC-179: granice otwarte (verifySample ∈ (0, 1)): sam brzeg jest błędem.
+  if (typeof value === 'number' && schema.exclusiveMinimum !== undefined && value <= schema.exclusiveMinimum) errors.push(`${at}: <= ${schema.exclusiveMinimum}`);
+  if (typeof value === 'number' && schema.exclusiveMaximum !== undefined && value >= schema.exclusiveMaximum) errors.push(`${at}: >= ${schema.exclusiveMaximum}`);
   if (typeof value === 'string' && schema.minLength !== undefined && value.length < schema.minLength) errors.push(`${at}: krótsze niż ${schema.minLength}`);
   if (typeof value === 'string' && schema.maxLength !== undefined && value.length > schema.maxLength) errors.push(`${at}: dłuższe niż ${schema.maxLength}`);
   if (Array.isArray(value) && schema.minItems !== undefined && value.length < schema.minItems) errors.push(`${at}: mniej niż ${schema.minItems} pozycji`);
