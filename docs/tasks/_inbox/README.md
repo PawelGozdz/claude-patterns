@@ -18,7 +18,7 @@ domyślna z triggera: `setup_drift`/`analyze_gate`/`workflow_lint` → `config`,
 Notatki agentów (`deviation_note`) niosą pola `category`, `card`, `ruleId`, `file` i `text`
 (ORC-176). Sygnatura liczy się z pól: `category-card-ruleId`, a bez reguły `category-plik`; wolny
 tekst zostaje tylko w `## Occurrences`. Pola trafiają też do frontmattera (`card`, `rule_id`,
-`file`). Kolejność i wyjątki: `scripts/lib/inbox-signature.mjs`.
+`affected_file`). Kolejność i wyjątki: `scripts/lib/inbox-signature.mjs`.
 
 Jeden plik na **sygnaturę** (`rule_ref` + `--layer` gdy oba podane, inaczej slug
 trigger+reason — ORC-068, 2026-09-26: sam `rule_ref` zlewał różne przyczyny tej samej
@@ -38,6 +38,12 @@ Walidatory tego repo (`validate-tasks.mjs`, `tasks-digest.mjs`, `count-assets.mj
 `audit-projects.mjs`) celowo NIE widzą tego katalogu — czytają `docs/tasks/` płytko i
 filtrują wszystko, co nie jest zwykłym `.md` bezpośrednio w `docs/tasks/`. Pliki tutaj nie
 są więc taskami dopóki ktoś ich nie przetriage'uje.
+
+**Zamykanie i wygaszanie** (`node scripts/inbox-housekeeping.mjs [--write]`, codziennie z raportem tygodniowym):
+commit z linią `Fixes: DEV-<id>` w trailerze zamyka rekord `proposed`/`promoted` jako `resolved`
+(`resolved_by: commit <sha>`); `dismissed` zostaje decyzją człowieka. Jednorazowe `proposed` bez ruchu
+przez 30 dni dostają `expired`; nowe wystąpienie otwiera je ponownie. Bez `--write` skrypt tylko
+pokazuje plan, a niczego nie commituje.
 
 **`index.json`** to widok maszynowy skrzynki (id, status, trigger, category, sources, occurrences,
 projects, first_seen, last_seen), generowany z nagłówków rekordów: `node scripts/generate-inbox-index.mjs`

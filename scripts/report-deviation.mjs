@@ -135,7 +135,7 @@ function fieldProps(args) {
   return {
     ...(f.card ? { card: f.card } : {}),
     ...(f.ruleId ? { rule_id: f.ruleId } : {}),
-    ...(f.file ? { file: f.file } : {}),
+    ...(f.file ? { affected_file: f.file } : {}),
   };
 }
 
@@ -177,7 +177,7 @@ function upsert(args) {
     body = m[2];
     // `resolved` (TASK-OBS-017): raport potwierdził claim reguły. Nowe wystąpienie po tym to sygnał, że
     // problem wrócił, więc reopen działa tak samo jak dla `promoted`.
-    const wasClosed = fm.status === 'dismissed' || fm.status === 'promoted' || fm.status === 'resolved';
+    const wasClosed = ['dismissed', 'promoted', 'resolved', 'expired'].includes(fm.status);
     if (args.oncePerProject && !wasClosed && (fm.projects || []).includes(args.project)) {
       console.log(`inbox: ${id} już zna ${args.project} (otwarty) — bez nowego wystąpienia`);
       return { id, category: fm.category || args.category || defaultCategory(fm.trigger || args.trigger, fm.rule_ref || args.rule) };

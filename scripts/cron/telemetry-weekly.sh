@@ -24,4 +24,6 @@ cd "$REPO" || exit 1
 echo "== telemetry-weekly $(date -u +%Y-%m-%dT%H:%MZ)"
 # agregat dzienny najpierw: raport czyta wyłącznie rollupy; błąd agregatu nie blokuje raportu z tego, co jest
 "$NODE" scripts/telemetry-aggregate.mjs --since "$(date -u -d '10 days ago' +%Y-%m-%d)" || echo "telemetry-weekly: agregat zakończył się błędem, raport z istniejących rollupów" >&2
+# zamykanie zgłoszeń z `Fixes: DEV-…` w commitach i wygaszanie jednorazowych `proposed` (TASK-FEEDBACK-LOOP-001); błąd nie blokuje raportu
+"$NODE" scripts/inbox-housekeeping.mjs --write || echo "telemetry-weekly: przegląd skrzynki zakończył się błędem, raport tygodniowy mimo to" >&2
 exec "$NODE" scripts/telemetry-report.mjs --weekly

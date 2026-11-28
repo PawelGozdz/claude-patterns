@@ -33,7 +33,8 @@ export function readInboxEntries(dir = INBOX_DIR) {
       process.stderr.write(`UWAGA: ${f}: uszkodzony frontmatter (${String(e.message).split('\n')[0]}) — pominięty na liście\n`);
       continue;
     }
-    rows.push({ file: f, ...fm });
+    // `file` ustawiamy PO rozwinięciu frontmattera: to nazwa pliku rekordu, a nie pole z jego treści.
+    rows.push({ ...fm, file: f });
   }
   return rows;
 }

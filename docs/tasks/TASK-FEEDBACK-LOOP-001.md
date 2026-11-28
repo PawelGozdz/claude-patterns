@@ -27,12 +27,12 @@ Skrzynka ma 519 zgłoszeń, z czego 472 jednorazowe, i żadnego ze statusem `res
 - [x] `deviation_note` w schematach kroków jako obiekt: `category` (enum), `card`, `ruleId`, `file`, `text`. Wolny tekst zostaje tylko w `text`.
 - [x] `report-deviation.mjs`: sygnatura z `category+card+ruleId`, a dla zgłoszeń bez reguły z `category+plik`.
 - [ ] Jednorazowa migracja: ponowne policzenie sygnatur istniejących rekordów i scalenie duplikatów.
-- [ ] Znacznik `Fixes: DEV-…` w commicie ustawia `resolved` (rozszerzenie `inbox-claims.mjs`).
-- [ ] Jednorazowe `proposed` bez ruchu przez 30 dni przechodzą na `expired`.
+- [x] Znacznik `Fixes: DEV-…` w commicie ustawia `resolved` (rozszerzenie `inbox-claims.mjs`; wywołanie: `scripts/inbox-housekeeping.mjs`).
+- [x] Jednorazowe `proposed` bez ruchu przez 30 dni przechodzą na `expired` (`scripts/inbox-housekeeping.mjs`; na dziś 7 kandydatów, niezapisane).
 - [ ] `telemetry-report --weekly`: lista 10 najczęstszych reguł z NO_GO jako kandydatów na regułę lintu.
 
 ## Kryteria akceptacji
 
 - [ ] Po migracji udział zgłoszeń jednorazowych spada poniżej 50% — dowód: `report-deviation --list` przed i po.
-- [ ] Commit ze znacznikiem zamyka zgłoszenie — dowód: przypadek w `tests/flow-evals`.
+- [x] Commit ze znacznikiem zamyka zgłoszenie — dowód: przypadek w `tests/flow-evals` (`inbox-housekeeping`: `fixes-commit-resolves-proposed-and-promoted`).
 - [x] Notatka implementera i weryfikatora z tego samego kroku trafiają do skrzynki obie — dowód: przypadek w `orchestrate-flow` (`implementer-and-verifier-notes-of-one-layer-both-reach-the-inbox`).

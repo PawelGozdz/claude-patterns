@@ -13,6 +13,7 @@
  *   4. CLI: ta sama kategoria i plik bez reguły → jeden rekord; inna kategoria → osobny
  *   5. CLI: pola zapisane w frontmatterze rekordu
  *   6. szablon: schemat `deviation_note` to obiekt z enumem kategorii zgodnym z CAUSES; wymagane tylko `text`
+ *   6b. wiersz skrzynki: `file` to zawsze nazwa pliku rekordu (pole ze ścieżką to `affected_file`)
  *   7. szablon: notatka implementera i weryfikatora z tego samego kroku zostają OBIE (nie nadpisują się)
  */
 
@@ -92,7 +93,7 @@ const tests = [
       if (files.length !== 2) return `oczekiwano 2 rekordów (plan, config), jest ${files.length}: ${files.join(', ')}`;
       const plan = files.find((f) => /plan/.test(f));
       const text = fs.readFileSync(path.join(inbox, plan), 'utf8');
-      return /^occurrences: 2$/m.test(text) && /^file: src\/app\/main\.py$/m.test(text) ? null : `rekord plan bez occurrences=2 i znormalizowanego pliku:\n${text}`;
+      return /^occurrences: 2$/m.test(text) && /^affected_file: src\/app\/main\.py$/m.test(text) ? null : `rekord plan bez occurrences=2 i znormalizowanego pliku:\n${text}`;
     },
   },
   {
@@ -102,6 +103,16 @@ const tests = [
       report(env, '--trigger', 'halt', '--rule', 'ORC-062', '--layer', 'domain', '--reason', 'x');
       report(env, '--trigger', 'agent_note', '--category', 'other', '--reason', 'Opis bez żadnych pól');
       return eq(records(inbox), ['DEV-agent_note-opis-bez-zadnych-pol.md', 'DEV-orc-062-domain.md'], 'nazwy rekordów bez pól');
+    },
+  },
+  {
+    // Błąd z pierwszej wersji: klucz `file` we frontmatterze rekordu nadpisywał nazwę pliku rekordu w readInboxEntries.
+    name: 'row-file-is-always-the-record-filename',
+    async run({ inboxLib }) {
+      const { inbox } = freshEnv('rowfile');
+      fs.writeFileSync(path.join(inbox, 'DEV-legacy.md'), '---\nid: DEV-legacy\nstatus: proposed\nfile: a/b.ts\naffected_file: c/d.ts\noccurrences: 1\n---\n\n# x\n');
+      const rows = inboxLib.readInboxEntries(inbox);
+      return eq(rows.map((r) => [r.file, r.affected_file]), [['DEV-legacy.md', 'c/d.ts']], 'wiersz skrzynki');
     },
   },
   {
@@ -152,7 +163,8 @@ const tests = [
   const sig = await import(pathToFileURL(path.join(REPO, 'scripts', 'lib', 'inbox-signature.mjs')).href);
   const core = await import(pathToFileURL(path.join(REPO, 'scripts', 'workflow', 'orchestrate-core.mjs')).href);
   const events = await import(pathToFileURL(path.join(REPO, 'scripts', 'lib', 'telemetry-events.mjs')).href);
-  const ctx = { sig, core, causes: events.CAUSES };
+  const inboxLib = await import(pathToFileURL(path.join(REPO, 'scripts', 'lib', 'inbox.mjs')).href);
+  const ctx = { sig, core, causes: events.CAUSES, inboxLib };
   let failed = 0;
   for (const t of tests) {
     let msg;
