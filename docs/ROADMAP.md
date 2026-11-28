@@ -372,3 +372,22 @@ kolizji numeracji** rozwiązanych ręcznym przenumerowaniem (202→204, 211→21
 `TS-DB-DEAD-TABLES-AUDIT-001`) wezmą kolejne numery. Blokada: OQ2.
 
 Each sprint should be a separate atomic milestone with its own commit.
+
+## Engine efficiency programme (2026-11-28)
+
+Umbrella: [`TASK-ENGINE-EFFICIENCY-001`](tasks/TASK-ENGINE-EFFICIENCY-001.md). Priority order; a wave starts when its blockers are merged.
+
+| Priority | Wave | Task | Blocked by |
+|---|---|---|---|
+| 1 | A | `TASK-OBS-020` telemetry fields (run reason, `/analyze` cost, session `taskRef`, turns, first-turn size, experiment flags) | — |
+| 2 | A | `TASK-EVAL-003` replay set (seeded-bug corpus, full-run replays) | — |
+| 3 | A | `TASK-FEEDBACK-LOOP-001` inbox signature, close-from-commit, expiry | — |
+| 4 | B | `TASK-ORC-ENGINE-FIXES-001` four engine defects | — |
+| 5 | B | `TASK-ORC-RERUN-001` rerun cost split, NO_GO loop block | `TASK-OBS-020` + 2 weeks of data |
+| 6 | B | `TASK-ORC-GATE-MODEL-001` gate diff, Opus vs Sonnet decision | `TASK-EVAL-003` |
+| 7 | C | `TASK-ORC-VERIFY-SAMPLING-001` layer verifier on a sample | `TASK-EVAL-003`, `TASK-ORC-ENGINE-FIXES-001` |
+| 8 | C | `TASK-ORC-FIRSTPASS-001` in-loop typecheck, structural rules | `TASK-EVAL-003` |
+| 9 | C | `TASK-COST-CONTEXT-001` K2/K3 fixed step prefix | `TASK-OBS-020` |
+| 10 | D | `TASK-ORC-EXECUTOR-001` step executor: script or local model | `TASK-EVAL-003`, `TASK-FEEDBACK-LOOP-001` |
+
+Wave A tasks run in parallel, one worktree each. No behaviour change in waves B–C lands without a before/after result on the replay set.
