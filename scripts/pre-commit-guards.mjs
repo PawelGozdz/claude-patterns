@@ -107,6 +107,7 @@ runCheck('eval: prompt-structure', 'node', ['tests/flow-evals/prompt-structure/r
 runCheck('eval: session-usage', 'node', ['tests/flow-evals/session-usage/run.js']);
 runCheck('eval: inbox-signature', 'node', ['tests/flow-evals/inbox-signature/run.js']);
 runCheck('eval: inbox-housekeeping', 'node', ['tests/flow-evals/inbox-housekeeping/run.js']);
+runCheck('eval: inbox-migration', 'node', ['tests/flow-evals/inbox-migration/run.js']);
 runCheck('validate-agents', 'node', ['scripts/ci/validate-agents.js']);
 runCheck('validate-business-rules', 'node', ['scripts/ci/validate-business-rules.js']);
 runCheck('validate-commands', 'node', ['scripts/ci/validate-commands.js']);
