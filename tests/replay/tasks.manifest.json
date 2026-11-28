@@ -1,0 +1,1037 @@
+{
+  "schema": "replay-task-corpus/v1",
+  "id": "orchestrate-tasks-2026-11-28",
+  "source": {
+    "repo": "juz-ide-api",
+    "sha": "c58c19ea6e351e551dd0b2f725f338e361a3c5fb"
+  },
+  "seed": "eval-003",
+  "limits": {
+    "minFiles": 2,
+    "maxFiles": 20,
+    "minLines": 30,
+    "maxLines": 800,
+    "maxCommits": 6
+  },
+  "scanned": 593,
+  "tasks": [
+    {
+      "id": "TS-ARCH-REQUIRE-USERID-NE-001",
+      "startSha": "ece990e4407b91eaecd10733c8ec04b0a6de25f8",
+      "endSha": "0607376dd35d80f2f20c37354d23b6c2237ffb0f",
+      "commits": [
+        "0607376dd35d80f2f20c37354d23b6c2237ffb0f"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-ARCH-REQUIRE-USERID-NE-001.md",
+      "analysisFile": "project-orchestration/analysis/TS-ARCH-REQUIRE-USERID-NE-001.analysis.md",
+      "analysisFrom": "end",
+      "files": [
+        {
+          "path": "src/contexts/neighborhood-economy/application/booking/__tests__/require-user-id-no-session.spec.ts",
+          "added": 192,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/booking/commands/cancel-booking/handler.ts",
+          "added": 21,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/booking/commands/confirm-booking/handler.ts",
+          "added": 17,
+          "deleted": 5
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/booking/commands/create-booking/handler.ts",
+          "added": 13,
+          "deleted": 3
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-job-request/__tests__/user-context-no-session.spec.ts",
+          "added": 78,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-job-request/handler.ts",
+          "added": 3,
+          "deleted": 2
+        }
+      ],
+      "testFiles": [
+        "src/contexts/neighborhood-economy/application/booking/__tests__/require-user-id-no-session.spec.ts",
+        "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-job-request/__tests__/user-context-no-session.spec.ts"
+      ],
+      "stats": {
+        "files": 6,
+        "lines": 338,
+        "testFiles": 2
+      }
+    },
+    {
+      "id": "TS-SEC-CACHE-CONTROL-001",
+      "startSha": "30d47ce8b8723ed36388ae0c2677ebf5e3d9b934",
+      "endSha": "8e951759e146294effecfdef45a1715a7b3ddb2c",
+      "commits": [
+        "3057b1b621994aa84201cae7ff28a3cd116206e7",
+        "8e951759e146294effecfdef45a1715a7b3ddb2c"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-SEC-CACHE-CONTROL-001-global-no-store-interceptor.md",
+      "analysisFile": "project-orchestration/analysis/TS-SEC-CACHE-CONTROL-001.analysis.md",
+      "analysisFrom": "end",
+      "files": [
+        {
+          "path": "src/app/api/geographic-auth/geo-platform-public.controller.ts",
+          "added": 5,
+          "deleted": 0
+        },
+        {
+          "path": "src/app/api/geographic-location/__tests__/geo-tiles.e2e.spec.ts",
+          "added": 6,
+          "deleted": 2
+        },
+        {
+          "path": "src/app/api/geographic-location/tile.controller.ts",
+          "added": 4,
+          "deleted": 4
+        },
+        {
+          "path": "src/app/api/service-offerings/service-offerings.controller.ts",
+          "added": 2,
+          "deleted": 3
+        },
+        {
+          "path": "src/shared/response/decorators/__tests__/cache-decorators.spec.ts",
+          "added": 88,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/response/decorators/private-cache.decorator.ts",
+          "added": 20,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/response/decorators/public-cache.decorator.ts",
+          "added": 22,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/response/index.ts",
+          "added": 2,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/security/__tests__/cache-control.guardian.spec.ts",
+          "added": 326,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/security/__tests__/csp-nonce-integration.spec.ts",
+          "added": 7,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/security/__tests__/trusted-proxy-hardening.guardian.spec.ts",
+          "added": 2,
+          "deleted": 2
+        },
+        {
+          "path": "src/shared/security/middleware/security-headers.middleware.ts",
+          "added": 8,
+          "deleted": 0
+        }
+      ],
+      "testFiles": [
+        "src/app/api/geographic-location/__tests__/geo-tiles.e2e.spec.ts",
+        "src/shared/response/decorators/__tests__/cache-decorators.spec.ts",
+        "src/shared/security/__tests__/cache-control.guardian.spec.ts",
+        "src/shared/security/__tests__/csp-nonce-integration.spec.ts",
+        "src/shared/security/__tests__/trusted-proxy-hardening.guardian.spec.ts"
+      ],
+      "stats": {
+        "files": 12,
+        "lines": 503,
+        "testFiles": 5
+      }
+    },
+    {
+      "id": "TS-AUTH-SMS-ERROR-MAPPING-001",
+      "startSha": "92d761850df4951fc1ff8d13f5b48a149519a975",
+      "endSha": "2eb4489c982d37aee7514f869acdeabaea25d564",
+      "commits": [
+        "18dcb81e45cc2fc3a303aa299222689b50b58515",
+        "2eb4489c982d37aee7514f869acdeabaea25d564"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-AUTH-SMS-ERROR-MAPPING-001-awaria-sms-jako-503.md",
+      "analysisFile": "project-orchestration/analysis/TS-AUTH-SMS-ERROR-MAPPING-001.analysis.md",
+      "analysisFrom": "end",
+      "files": [
+        {
+          "path": "src/contexts/auth/application/commands/index.ts",
+          "added": 1,
+          "deleted": 5
+        },
+        {
+          "path": "src/contexts/auth/application/commands/register-with-phone/__tests__/handler.spec.ts",
+          "added": 44,
+          "deleted": 5
+        },
+        {
+          "path": "src/contexts/auth/application/commands/register-with-phone/handler.ts",
+          "added": 32,
+          "deleted": 10
+        },
+        {
+          "path": "src/contexts/auth/application/commands/register-with-phone/index.ts",
+          "added": 1,
+          "deleted": 1
+        },
+        {
+          "path": "src/contexts/auth/BUSINESS_RULES.yaml",
+          "added": 1,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/auth/domain/errors/sms-delivery.errors.ts",
+          "added": 29,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/auth/infrastructure/mappers/__tests__/auth-error.mapper.spec.ts",
+          "added": 44,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/auth/infrastructure/mappers/auth-error.mapper.ts",
+          "added": 24,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/domain/errors/error-codes.ts",
+          "added": 4,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/infrastructure/logging/__tests__/http-logging.interceptor.spec.ts",
+          "added": 106,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/infrastructure/logging/__tests__/logger-service-error-trace.spec.ts",
+          "added": 48,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/infrastructure/logging/http-logging.interceptor.ts",
+          "added": 49,
+          "deleted": 1
+        },
+        {
+          "path": "src/shared/infrastructure/logging/logger.service.ts",
+          "added": 6,
+          "deleted": 1
+        }
+      ],
+      "testFiles": [
+        "src/contexts/auth/application/commands/register-with-phone/__tests__/handler.spec.ts",
+        "src/contexts/auth/infrastructure/mappers/__tests__/auth-error.mapper.spec.ts",
+        "src/shared/infrastructure/logging/__tests__/http-logging.interceptor.spec.ts",
+        "src/shared/infrastructure/logging/__tests__/logger-service-error-trace.spec.ts"
+      ],
+      "stats": {
+        "files": 13,
+        "lines": 412,
+        "testFiles": 4
+      }
+    },
+    {
+      "id": "TS-LOCALSHARES-SP-MARKETCLASS-001",
+      "startSha": "b945745a3227d1b7118416e36df914381142ad4e",
+      "endSha": "61025b1bc42dfce2a6b753e8b041f8d567003f90",
+      "commits": [
+        "61025b1bc42dfce2a6b753e8b041f8d567003f90"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-LOCALSHARES-SP-MARKETCLASS-001-actor-marketclass-audit.md",
+      "analysisFile": "project-orchestration/analysis/TS-LOCALSHARES-SP-MARKETCLASS-001.analysis.md",
+      "analysisFrom": "start",
+      "files": [
+        {
+          "path": "src/contexts/neighborhood-economy/application/shares/__tests__/test-helpers.ts",
+          "added": 3,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/shares/commands/create-local-share/__tests__/create-local-share-actor-resolution.handler.spec.ts",
+          "added": 6,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/shares/commands/create-local-share/__tests__/handler.integration.spec.ts",
+          "added": 154,
+          "deleted": 2
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/shares/commands/create-local-share/handler.ts",
+          "added": 15,
+          "deleted": 2
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/shares/commands/edit-local-share-content/__tests__/handler.spec.ts",
+          "added": 2,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/shares/commands/edit-local-share-operational/__tests__/handler.spec.ts",
+          "added": 2,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/BUSINESS_RULES.yaml",
+          "added": 47,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/__tests__/local-share-activation.spec.ts",
+          "added": 1,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/__tests__/local-share-edit.spec.ts",
+          "added": 5,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/aggregates/__tests__/local-share-claim-expiry.spec.ts",
+          "added": 1,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/aggregates/__tests__/local-share.aggregate.test.ts",
+          "added": 98,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/aggregates/local-share.aggregate.ts",
+          "added": 19,
+          "deleted": 1
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/BUSINESS_RULES.yaml",
+          "added": 52,
+          "deleted": 1
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/infrastructure/shares/repositories/__tests__/local-share-images-media-table.integration.spec.ts",
+          "added": 1,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/infrastructure/shares/repositories/mappers/__tests__/local-share-aggregate.mapper.spec.ts",
+          "added": 57,
+          "deleted": 2
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/infrastructure/shares/repositories/mappers/local-share-aggregate.mapper.ts",
+          "added": 7,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/database/migrations/265_add_market_class_to_local_shares.ts",
+          "added": 69,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/database/migrations/index.ts",
+          "added": 12,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/database/types/database.types.ts",
+          "added": 14,
+          "deleted": 0
+        }
+      ],
+      "testFiles": [
+        "src/contexts/neighborhood-economy/application/shares/__tests__/test-helpers.ts",
+        "src/contexts/neighborhood-economy/application/shares/commands/create-local-share/__tests__/create-local-share-actor-resolution.handler.spec.ts",
+        "src/contexts/neighborhood-economy/application/shares/commands/create-local-share/__tests__/handler.integration.spec.ts",
+        "src/contexts/neighborhood-economy/application/shares/commands/edit-local-share-content/__tests__/handler.spec.ts",
+        "src/contexts/neighborhood-economy/application/shares/commands/edit-local-share-operational/__tests__/handler.spec.ts",
+        "src/contexts/neighborhood-economy/domain/shares/__tests__/local-share-activation.spec.ts",
+        "src/contexts/neighborhood-economy/domain/shares/__tests__/local-share-edit.spec.ts",
+        "src/contexts/neighborhood-economy/domain/shares/aggregates/__tests__/local-share-claim-expiry.spec.ts",
+        "src/contexts/neighborhood-economy/domain/shares/aggregates/__tests__/local-share.aggregate.test.ts",
+        "src/contexts/neighborhood-economy/infrastructure/shares/repositories/__tests__/local-share-images-media-table.integration.spec.ts",
+        "src/contexts/neighborhood-economy/infrastructure/shares/repositories/mappers/__tests__/local-share-aggregate.mapper.spec.ts"
+      ],
+      "stats": {
+        "files": 19,
+        "lines": 573,
+        "testFiles": 11
+      }
+    },
+    {
+      "id": "TS-EVENTS-VENUE-ADDRESS-ID-001",
+      "startSha": "3550af7a58423fa52b7a44a3795b508d8354d1f5",
+      "endSha": "bee0f63b27d3bf7021e5877cae8e58d68b04f4cd",
+      "commits": [
+        "4039cd85e8683b1ebf080649f63cd5abf939af01",
+        "c728356430f66e7c271747005b3cdd56063cdbcc",
+        "bee0f63b27d3bf7021e5877cae8e58d68b04f4cd"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-EVENTS-VENUE-ADDRESS-ID-001-identyfikator-adresu-do-wyboru-miejsca-wydarzenia.md",
+      "analysisFile": "project-orchestration/analysis/TS-EVENTS-VENUE-ADDRESS-ID-001.analysis.md",
+      "analysisFrom": "end",
+      "files": [
+        {
+          "path": "src/app/api/events/group-events.schemas.spec.ts",
+          "added": 24,
+          "deleted": 0
+        },
+        {
+          "path": "src/app/api/geographic-auth/geographic-auth-address-suggestions.e2e.spec.ts",
+          "added": 18,
+          "deleted": 0
+        },
+        {
+          "path": "src/app/api/geographic-auth/geographic-auth.controller.ts",
+          "added": 1,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/community-communication/domain/events/BUSINESS_RULES.yaml",
+          "added": 5,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/geographic-auth/application/geo-platform/queries/suggest-addresses/__tests__/handler-prg.integration.spec.ts",
+          "added": 69,
+          "deleted": 3
+        },
+        {
+          "path": "src/contexts/geographic-auth/application/geo-platform/queries/suggest-addresses/__tests__/handler.spec.ts",
+          "added": 59,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/geographic-auth/application/geo-platform/queries/suggest-addresses/dto.ts",
+          "added": 7,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/geographic-auth/application/geo-platform/queries/suggest-addresses/handler.ts",
+          "added": 6,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/geographic-auth/BUSINESS_RULES.yaml",
+          "added": 25,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/geographic-auth/infrastructure/acl/venue-address-source.query.ts",
+          "added": 2,
+          "deleted": 3
+        },
+        {
+          "path": "src/shared/response/openapi/event-schemas.ts",
+          "added": 12,
+          "deleted": 7
+        },
+        {
+          "path": "src/shared/validation/schemas/geographic-auth/__tests__/address-suggestions.schemas.test.ts",
+          "added": 58,
+          "deleted": 3
+        },
+        {
+          "path": "src/shared/validation/schemas/geographic-auth/address-point-id.format.ts",
+          "added": 20,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/validation/schemas/geographic-auth/address-suggestions.schemas.spec.ts",
+          "added": 143,
+          "deleted": 1
+        },
+        {
+          "path": "src/shared/validation/schemas/geographic-auth/address-suggestions.schemas.ts",
+          "added": 8,
+          "deleted": 0
+        }
+      ],
+      "testFiles": [
+        "src/app/api/events/group-events.schemas.spec.ts",
+        "src/app/api/geographic-auth/geographic-auth-address-suggestions.e2e.spec.ts",
+        "src/contexts/geographic-auth/application/geo-platform/queries/suggest-addresses/__tests__/handler-prg.integration.spec.ts",
+        "src/contexts/geographic-auth/application/geo-platform/queries/suggest-addresses/__tests__/handler.spec.ts",
+        "src/shared/validation/schemas/geographic-auth/__tests__/address-suggestions.schemas.test.ts",
+        "src/shared/validation/schemas/geographic-auth/address-suggestions.schemas.spec.ts"
+      ],
+      "stats": {
+        "files": 15,
+        "lines": 474,
+        "testFiles": 6
+      }
+    },
+    {
+      "id": "TS-MEDIA-STATUS-OWNERSHIP-001",
+      "startSha": "e10d616ae526e2f9e34d33929e7d895949f344b4",
+      "endSha": "ad132b94753ffd69719ee09f5fdd7976572fc104",
+      "commits": [
+        "adf6d48e8eb43cdc0040f481ca39a402dccb6119",
+        "ad132b94753ffd69719ee09f5fdd7976572fc104"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-MEDIA-STATUS-OWNERSHIP-001.md",
+      "analysisFile": "project-orchestration/analysis/TS-MEDIA-STATUS-OWNERSHIP-001.analysis.md",
+      "analysisFrom": "end",
+      "files": [
+        {
+          "path": "src/app/api/uploads/uploads-core.e2e.spec.ts",
+          "added": 57,
+          "deleted": 0
+        },
+        {
+          "path": "src/app/api/uploads/uploads.controller.ts",
+          "added": 3,
+          "deleted": 1
+        },
+        {
+          "path": "src/shared/infrastructure/media/__tests__/media.service.test.ts",
+          "added": 94,
+          "deleted": 6
+        },
+        {
+          "path": "src/shared/infrastructure/media/BUSINESS_RULES.yaml",
+          "added": 99,
+          "deleted": 25
+        },
+        {
+          "path": "src/shared/infrastructure/media/media.repository.ts",
+          "added": 0,
+          "deleted": 13
+        },
+        {
+          "path": "src/shared/infrastructure/media/media.service.ts",
+          "added": 19,
+          "deleted": 23
+        }
+      ],
+      "testFiles": [
+        "src/app/api/uploads/uploads-core.e2e.spec.ts",
+        "src/shared/infrastructure/media/__tests__/media.service.test.ts"
+      ],
+      "stats": {
+        "files": 6,
+        "lines": 340,
+        "testFiles": 2
+      }
+    },
+    {
+      "id": "TS-OBS-LOG-SESSION-REJECT-CAUSE-001",
+      "startSha": "3946fa86260f57b54c9e0240eb6cf849a6189519",
+      "endSha": "01d5e8110531c988156f11b757c7b4809c7db312",
+      "commits": [
+        "01d5e8110531c988156f11b757c7b4809c7db312"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-OBS-LOG-SESSION-REJECT-CAUSE-001-przyczyna-odrzucenia-sesji.md",
+      "analysisFile": "project-orchestration/analysis/TS-OBS-LOG-SESSION-REJECT-CAUSE-001.analysis.md",
+      "analysisFrom": "end",
+      "files": [
+        {
+          "path": "src/contexts/auth/infrastructure/__tests__/log-error-text.spec.ts",
+          "added": 9,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/auth/infrastructure/strategies/jwt.strategy.ts",
+          "added": 11,
+          "deleted": 2
+        },
+        {
+          "path": "src/shared/BUSINESS_RULES.yaml",
+          "added": 49,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/domain/auth/index.ts",
+          "added": 1,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/domain/auth/session-reject-cause.ts",
+          "added": 22,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/domain/auth/session-validation.interface.ts",
+          "added": 4,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/infrastructure/auth/guards/__tests__/authenticated.guard.reject-cause.spec.ts",
+          "added": 157,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/infrastructure/auth/guards/authenticated.guard.ts",
+          "added": 7,
+          "deleted": 3
+        },
+        {
+          "path": "src/shared/infrastructure/auth/services/__tests__/session-validation.service.log-privacy.spec.ts",
+          "added": 394,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/infrastructure/auth/services/session-validation.service.ts",
+          "added": 42,
+          "deleted": 23
+        },
+        {
+          "path": "src/shared/infrastructure/logging/__tests__/log-residue-baseline.ts",
+          "added": 0,
+          "deleted": 1
+        }
+      ],
+      "testFiles": [
+        "src/contexts/auth/infrastructure/__tests__/log-error-text.spec.ts",
+        "src/shared/infrastructure/auth/guards/__tests__/authenticated.guard.reject-cause.spec.ts",
+        "src/shared/infrastructure/auth/services/__tests__/session-validation.service.log-privacy.spec.ts",
+        "src/shared/infrastructure/logging/__tests__/log-residue-baseline.ts"
+      ],
+      "stats": {
+        "files": 11,
+        "lines": 729,
+        "testFiles": 4
+      }
+    },
+    {
+      "id": "TS-LS-LOST-PETS-001",
+      "startSha": "614e68d7bf7db15f57d616ffba8083349f87c408",
+      "endSha": "d39195fbf1562aaf6a23a073b2237cd4be850ce0",
+      "commits": [
+        "d39195fbf1562aaf6a23a073b2237cd4be850ce0"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-LS-LOST-PETS-001-lost-pets-category.md",
+      "analysisFile": "project-orchestration/analysis/TS-LS-LOST-PETS-001.analysis.md",
+      "analysisFrom": "end",
+      "files": [
+        {
+          "path": "src/contexts/discovery/application/event-handlers/__tests__/on-local-share-published.handler.spec.ts",
+          "added": 16,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/discovery/BUSINESS_RULES.yaml",
+          "added": 12,
+          "deleted": 1
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/shares/__tests__/create-local-share.handler.test.ts",
+          "added": 108,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/shares/commands/create-local-share/handler.ts",
+          "added": 21,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/shares/commands/edit-local-share-operational/__tests__/handler.spec.ts",
+          "added": 68,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/application/shares/commands/edit-local-share-operational/handler.ts",
+          "added": 41,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/aggregates/local-share.aggregate.ts",
+          "added": 7,
+          "deleted": 1
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/BUSINESS_RULES.yaml",
+          "added": 99,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/errors/index.ts",
+          "added": 2,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/errors/local-shares-domain-errors.ts",
+          "added": 21,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/repositories/local-share-command.repository.ts",
+          "added": 18,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/specifications/__tests__/tag-allowed-for-category.specification.spec.ts",
+          "added": 52,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/specifications/index.ts",
+          "added": 6,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/domain/shares/specifications/tag-allowed-for-category.specification.ts",
+          "added": 82,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/infrastructure/shares/mappers/local-shares-error.mapper.ts",
+          "added": 12,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/infrastructure/shares/repositories/__tests__/local-share-stale-claims.integration.spec.ts",
+          "added": 19,
+          "deleted": 1
+        },
+        {
+          "path": "src/contexts/neighborhood-economy/infrastructure/shares/repositories/local-share-command-kysely.repository.ts",
+          "added": 30,
+          "deleted": 1
+        },
+        {
+          "path": "src/shared/domain/taxonomy/local-share-categories.taxonomy.ts",
+          "added": 31,
+          "deleted": 1
+        },
+        {
+          "path": "src/shared/domain/taxonomy/local-share-transaction-type.taxonomy.ts",
+          "added": 7,
+          "deleted": 1
+        }
+      ],
+      "testFiles": [
+        "src/contexts/discovery/application/event-handlers/__tests__/on-local-share-published.handler.spec.ts",
+        "src/contexts/neighborhood-economy/application/shares/__tests__/create-local-share.handler.test.ts",
+        "src/contexts/neighborhood-economy/application/shares/commands/edit-local-share-operational/__tests__/handler.spec.ts",
+        "src/contexts/neighborhood-economy/domain/shares/specifications/__tests__/tag-allowed-for-category.specification.spec.ts",
+        "src/contexts/neighborhood-economy/infrastructure/shares/repositories/__tests__/local-share-stale-claims.integration.spec.ts"
+      ],
+      "stats": {
+        "files": 19,
+        "lines": 658,
+        "testFiles": 5
+      }
+    },
+    {
+      "id": "TS-ARCH-REQUIRE-USERID-ORG-001",
+      "startSha": "1415b99c06d017b5d716f9c7307aad84b9b53a1c",
+      "endSha": "df18a51d7bb713baf588ae5209fe7547adcbea32",
+      "commits": [
+        "df18a51d7bb713baf588ae5209fe7547adcbea32"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-ARCH-REQUIRE-USERID-ORG-001.md",
+      "analysisFile": "project-orchestration/analysis/TS-ARCH-REQUIRE-USERID-ORG-001.analysis.md",
+      "analysisFrom": "end",
+      "files": [
+        {
+          "path": "src/contexts/organization/application/__tests__/require-user-id-no-session.spec.ts",
+          "added": 359,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/organization/application/commands/accept-invitation/handler.ts",
+          "added": 13,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/organization/application/commands/change-member-role/handler.ts",
+          "added": 10,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/organization/application/commands/invite-member/handler.ts",
+          "added": 12,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/organization/application/commands/provision-org-user/handler.ts",
+          "added": 12,
+          "deleted": 3
+        },
+        {
+          "path": "src/contexts/organization/application/commands/remove-member/handler.ts",
+          "added": 10,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/organization/application/commands/suspend-organization/handler.ts",
+          "added": 10,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/organization/application/commands/update-cooperative-profile/handler.ts",
+          "added": 10,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/organization/application/commands/update-educational-profile/handler.ts",
+          "added": 10,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/organization/application/commands/update-organization/handler.ts",
+          "added": 10,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/organization/application/commands/update-parish-profile/handler.ts",
+          "added": 10,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/organization/application/commands/verify-organization/handler.ts",
+          "added": 12,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/organization/application/queries/get-my-bindings/handler.ts",
+          "added": 7,
+          "deleted": 1
+        }
+      ],
+      "testFiles": [
+        "src/contexts/organization/application/__tests__/require-user-id-no-session.spec.ts"
+      ],
+      "stats": {
+        "files": 13,
+        "lines": 529,
+        "testFiles": 1
+      }
+    },
+    {
+      "id": "TS-SEC-114",
+      "startSha": "c6daa0398f874426fcbd127afb7d845fee9933cc",
+      "endSha": "24445ef90c9e4cfa3558e59ba0ee7a1156cc2d35",
+      "commits": [
+        "c2d5f83bb6af090f4ea446f41bfcb0eaf6ec3f7e",
+        "24445ef90c9e4cfa3558e59ba0ee7a1156cc2d35"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-SEC-114-credential-management-key-vault-consolidation.md",
+      "analysisFile": "project-orchestration/analysis/TS-SEC-114.analysis.md",
+      "analysisFrom": "end",
+      "files": [
+        {
+          "path": "src/shared/config/__tests__/security-fixes.spec.ts",
+          "added": 0,
+          "deleted": 87
+        },
+        {
+          "path": "src/shared/config/config.module.ts",
+          "added": 10,
+          "deleted": 10
+        },
+        {
+          "path": "src/shared/config/config.schema.ts",
+          "added": 10,
+          "deleted": 4
+        },
+        {
+          "path": "src/shared/config/config.service.ts",
+          "added": 0,
+          "deleted": 54
+        },
+        {
+          "path": "src/shared/config/environments/production.config.ts",
+          "added": 7,
+          "deleted": 2
+        },
+        {
+          "path": "src/shared/config/external-secrets.service.ts",
+          "added": 0,
+          "deleted": 247
+        },
+        {
+          "path": "src/shared/config/index.ts",
+          "added": 0,
+          "deleted": 1
+        },
+        {
+          "path": "src/shared/index.ts",
+          "added": 1,
+          "deleted": 1
+        },
+        {
+          "path": "src/shared/security/secrets/interfaces/secret-provider.interface.ts",
+          "added": 2,
+          "deleted": 2
+        },
+        {
+          "path": "src/shared/security/secrets/secrets.module.ts",
+          "added": 9,
+          "deleted": 29
+        }
+      ],
+      "testFiles": [
+        "src/shared/config/__tests__/security-fixes.spec.ts"
+      ],
+      "stats": {
+        "files": 10,
+        "lines": 476,
+        "testFiles": 1
+      }
+    },
+    {
+      "id": "TS-TAXONOMY-SUBSCRIPTIONS-001",
+      "startSha": "c444758efbc1a55939cadb882559f97db67f663c",
+      "endSha": "1c535f402fb8b7010bab61b781913b041d389771",
+      "commits": [
+        "1c535f402fb8b7010bab61b781913b041d389771"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-TAXONOMY-SUBSCRIPTIONS-001-category-migration-notifications.md",
+      "analysisFile": "project-orchestration/analysis/TS-TAXONOMY-SUBSCRIPTIONS-001-category-migration-notifications.analysis.md",
+      "analysisFrom": "end",
+      "files": [
+        {
+          "path": "src/app/api/notifications/subscriptions.controller.ts",
+          "added": 8,
+          "deleted": 6
+        },
+        {
+          "path": "src/shared/database/migrations/221_notification_subscription_column_comments.ts",
+          "added": 116,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/database/migrations/index.ts",
+          "added": 11,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/infrastructure/notifications/repositories/__tests__/subscriptions-kysely.repository.spec.ts",
+          "added": 96,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/infrastructure/notifications/repositories/subscriptions-kysely.repository.ts",
+          "added": 222,
+          "deleted": 31
+        },
+        {
+          "path": "src/shared/infrastructure/notifications/services/category-subscription.service.ts",
+          "added": 12,
+          "deleted": 12
+        }
+      ],
+      "testFiles": [
+        "src/shared/infrastructure/notifications/repositories/__tests__/subscriptions-kysely.repository.spec.ts"
+      ],
+      "stats": {
+        "files": 6,
+        "lines": 514,
+        "testFiles": 1
+      }
+    },
+    {
+      "id": "TS-SEC-108",
+      "startSha": "86cdb98de6144818099390c9a78984a039899093",
+      "endSha": "255792594af43df786c14fe9b36960152c14f9eb",
+      "commits": [
+        "255792594af43df786c14fe9b36960152c14f9eb"
+      ],
+      "taskFile": "project-orchestration/completed-tasks/TS-SEC-108-jwt-blacklist-fail-open-on-storage-error.md",
+      "analysisFile": "project-orchestration/analysis/TS-SEC-108-jwt-blacklist-fail-open-on-storage-error.analysis.md",
+      "analysisFrom": "end",
+      "files": [
+        {
+          "path": "src/app/api/api.module.ts",
+          "added": 16,
+          "deleted": 0
+        },
+        {
+          "path": "src/app/api/auth/auth-security.e2e.spec.ts",
+          "added": 7,
+          "deleted": 14
+        },
+        {
+          "path": "src/contexts/auth/infrastructure/adapters/__tests__/token-blacklist.adapter.spec.ts",
+          "added": 79,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/auth/infrastructure/adapters/token-blacklist.adapter.ts",
+          "added": 25,
+          "deleted": 4
+        },
+        {
+          "path": "src/contexts/auth/infrastructure/repositories/__tests__/token-blacklist-redis.repository.integration.spec.ts",
+          "added": 174,
+          "deleted": 0
+        },
+        {
+          "path": "src/contexts/auth/infrastructure/repositories/token-blacklist-redis.repository.ts",
+          "added": 16,
+          "deleted": 1
+        },
+        {
+          "path": "src/shared/config/__tests__/config.validator.spec.ts",
+          "added": 4,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/config/config.schema.ts",
+          "added": 11,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/config/environments/development.config.ts",
+          "added": 6,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/config/environments/production.config.ts",
+          "added": 7,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/config/environments/test.config.ts",
+          "added": 6,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/infrastructure/auth/auth.module.ts",
+          "added": 23,
+          "deleted": 2
+        },
+        {
+          "path": "src/shared/infrastructure/auth/config/security.config.ts",
+          "added": 18,
+          "deleted": 1
+        },
+        {
+          "path": "src/shared/infrastructure/auth/services/__tests__/jwt-validation.service.spec.ts",
+          "added": 155,
+          "deleted": 0
+        },
+        {
+          "path": "src/shared/infrastructure/auth/services/jwt-validation.service.ts",
+          "added": 36,
+          "deleted": 6
+        }
+      ],
+      "testFiles": [
+        "src/app/api/auth/auth-security.e2e.spec.ts",
+        "src/contexts/auth/infrastructure/adapters/__tests__/token-blacklist.adapter.spec.ts",
+        "src/contexts/auth/infrastructure/repositories/__tests__/token-blacklist-redis.repository.integration.spec.ts",
+        "src/shared/config/__tests__/config.validator.spec.ts",
+        "src/shared/infrastructure/auth/services/__tests__/jwt-validation.service.spec.ts"
+      ],
+      "stats": {
+        "files": 15,
+        "lines": 611,
+        "testFiles": 5
+      }
+    }
+  ]
+}

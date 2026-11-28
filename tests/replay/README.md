@@ -1,0 +1,60 @@
+# Replay set (TASK-EVAL-003)
+
+A fixed, versioned set of inputs with a known outcome, so a change to the engine is measured against a control instead of
+against whatever production happened to produce that week. Two parts with very different cost.
+
+| Part | What it replays | Cost | Entry point |
+|---|---|---|---|
+| 1. Seeded bugs | the real layer-verifier and final-gate prompts on one file with one injected rule violation (or a clean file) | cents per call | `scripts/replay/replay-seeded-bugs.mjs` |
+| 2. Closed tasks | a full `/orchestrate` run on a closed task, scored against the merged diff | dollars to tens of dollars per task | `scripts/replay/replay-orchestrate.mjs` |
+
+Both write one format, `replay-result/v1` (`scripts/lib/replay/result.mjs`), carrying the engine version and every flag
+that changes prompts or flow (`gateDelta`, `gateDiff`, `gateR2Model`, `delegation`).
+
+## Corpus
+
+- `seeded-bugs.manifest.json` — 36 injected cases (14 rules from 8 rule cards) and 10 clean files from juz-ide-api, pinned to one SHA.
+  Built by `scripts/replay/build-seeded-corpus.mjs` (deterministic: same SHA and seed give the same manifest).
+- `tasks.manifest.json` — 12 closed juz-ide-api tasks: start SHA, approved analysis, merged files and test files.
+  Built by `scripts/replay/build-task-corpus.mjs`.
+
+The manifests hold paths, operator names, hashes and line numbers, never file contents: juz-ide-api is private and this
+repository is MIT. A case is rebuilt from the source repo's git objects (`git show <sha>:<file>`); two hashes per case
+(`baseHash`, `mutatedHash`) fail loudly if the source or an operator drifts. `build-seeded-corpus.mjs --check` verifies all of them.
+
+## Running
+
+Both runners default to a dry run: they print the plan and call no model.
+
+```bash
+# Part 1 — plan only
+node scripts/replay/replay-seeded-bugs.mjs
+# Part 1 — measured sample (limits are mandatory with --run)
+node scripts/replay/replay-seeded-bugs.mjs --run --matrix verifier:sonnet,gate:sonnet,gate:opus \
+  --injected 6 --clean 2 --budget-usd 14 --call-budget-usd 2.5
+# Part 2 — plan only, then one task
+node scripts/replay/replay-orchestrate.mjs --tasks TS-ARCH-REQUIRE-USERID-NE-001
+node scripts/replay/replay-orchestrate.mjs --tasks TS-ARCH-REQUIRE-USERID-NE-001 --run --budget-usd 20
+```
+
+Safety rules built into the runners:
+
+- The source project is read-only. Work happens in a `git clone --local --no-hardlinks` under the temp dir; Part 2 removes the
+  clone's `origin` so nothing can be pushed back. Nothing runs on `develop`.
+- `--run` needs a budget; one call cannot exceed `--call-budget-usd`; Part 2 refuses more tasks than `--max-tasks` (default 1).
+- No `bypassPermissions`. Part 1 allows `Read`, `Grep`, `Glob` only. The clone is not a trusted workspace, so the project's own
+  `.claude/agents/` is ignored by the CLI; the runner passes the same agent definition from `agents/stacks/nestjs-ddd/` with `--agents`.
+- Part 2 sends telemetry to a temp dir (`CLAUDE_TELEMETRY_DIR`) so replayed historical task IDs do not inflate the production
+  "runs per task" metric.
+
+## Reading a result
+
+Part 1 gives a table per rule × model × role: strict detection (the verdict names the injected rule, same normalisation as the
+telemetry collector), lenient detection (right line, or the rule named in free text), false alarms on clean files, no-verdict
+count (kept out of the denominator) and cost. Part 2 gives cost, run and attempt counts per role, gate verdicts, and file- and
+test-level agreement with the merged diff.
+
+Known limits: a "clean" file is only clean of the injected defect, so a NO_GO on it can be a real pre-existing violation;
+Part 2 measures the engine installed under `~/.claude` (which points at the main claude-patterns checkout), and records both versions.
+
+Saved results live in `results/`. Compare only results with the same engine version and flags.
