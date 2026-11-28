@@ -1,0 +1,770 @@
+{
+  "schema": "replay-seeded-corpus/v1",
+  "id": "seeded-bugs-2026-11-28",
+  "source": {
+    "repo": "juz-ide-api",
+    "sha": "c58c19ea6e351e551dd0b2f725f338e361a3c5fb"
+  },
+  "seed": "eval-003",
+  "note": "Manifest bez treści plików: korpus odtwarza się z SHA projektu źródłowego (build-seeded-corpus.mjs --check).",
+  "profiles": {
+    "command-handler": {
+      "layer": {
+        "id": "application",
+        "dirs": [
+          "src/contexts/"
+        ],
+        "role": "Warstwa aplikacji: handlery komend."
+      },
+      "cards": [
+        "cross-layer/conventions-pattern_summary.md",
+        "cross-layer/security-invariants-pattern_summary.md",
+        "cross-layer/safe-error-propagation-pattern_summary.md",
+        "cross-layer/logger-pattern_summary.md",
+        "cross-layer/domain-errors-pattern_summary.md",
+        "application/command-handler-pattern_summary.md"
+      ]
+    },
+    "query-handler": {
+      "layer": {
+        "id": "application",
+        "dirs": [
+          "src/contexts/"
+        ],
+        "role": "Warstwa aplikacji: handlery zapytań."
+      },
+      "cards": [
+        "cross-layer/conventions-pattern_summary.md",
+        "cross-layer/security-invariants-pattern_summary.md",
+        "cross-layer/safe-error-propagation-pattern_summary.md",
+        "cross-layer/logger-pattern_summary.md",
+        "cross-layer/domain-errors-pattern_summary.md",
+        "application/query-handler-pattern_summary.md"
+      ]
+    },
+    "aggregate": {
+      "layer": {
+        "id": "domain",
+        "dirs": [
+          "src/contexts/"
+        ],
+        "role": "Model domenowy: agregaty."
+      },
+      "cards": [
+        "cross-layer/conventions-pattern_summary.md",
+        "cross-layer/security-invariants-pattern_summary.md",
+        "cross-layer/safe-error-propagation-pattern_summary.md",
+        "cross-layer/logger-pattern_summary.md",
+        "cross-layer/domain-errors-pattern_summary.md",
+        "domain/aggregate-pattern_summary.md",
+        "domain/value-object-pattern_summary.md"
+      ]
+    },
+    "value-object": {
+      "layer": {
+        "id": "domain",
+        "dirs": [
+          "src/contexts/"
+        ],
+        "role": "Model domenowy: value objecty."
+      },
+      "cards": [
+        "cross-layer/conventions-pattern_summary.md",
+        "cross-layer/security-invariants-pattern_summary.md",
+        "cross-layer/safe-error-propagation-pattern_summary.md",
+        "cross-layer/logger-pattern_summary.md",
+        "cross-layer/domain-errors-pattern_summary.md",
+        "domain/value-object-pattern_summary.md",
+        "domain/aggregate-pattern_summary.md"
+      ]
+    },
+    "controller": {
+      "layer": {
+        "id": "infrastructure",
+        "dirs": [
+          "src/app/"
+        ],
+        "role": "Warstwa HTTP: kontrolery."
+      },
+      "cards": [
+        "cross-layer/conventions-pattern_summary.md",
+        "cross-layer/security-invariants-pattern_summary.md",
+        "cross-layer/safe-error-propagation-pattern_summary.md",
+        "cross-layer/logger-pattern_summary.md",
+        "cross-layer/domain-errors-pattern_summary.md",
+        "infrastructure/controller-schema-pattern_summary.md"
+      ]
+    },
+    "request-schema": {
+      "layer": {
+        "id": "infrastructure",
+        "dirs": [
+          "src/app/"
+        ],
+        "role": "Warstwa HTTP: schematy Zod żądań."
+      },
+      "cards": [
+        "cross-layer/conventions-pattern_summary.md",
+        "cross-layer/security-invariants-pattern_summary.md",
+        "cross-layer/safe-error-propagation-pattern_summary.md",
+        "cross-layer/logger-pattern_summary.md",
+        "cross-layer/domain-errors-pattern_summary.md",
+        "infrastructure/controller-schema-pattern_summary.md"
+      ]
+    },
+    "repository": {
+      "layer": {
+        "id": "infrastructure",
+        "dirs": [
+          "src/contexts/"
+        ],
+        "role": "Persystencja: repozytoria Kysely."
+      },
+      "cards": [
+        "cross-layer/conventions-pattern_summary.md",
+        "cross-layer/security-invariants-pattern_summary.md",
+        "cross-layer/safe-error-propagation-pattern_summary.md",
+        "cross-layer/logger-pattern_summary.md",
+        "cross-layer/domain-errors-pattern_summary.md",
+        "infrastructure/repository-pattern_summary.md"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "SB-001",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts",
+      "operator": "result-fail-to-throw",
+      "params": {},
+      "injected": {
+        "rule": "command-handler-pattern_summary#N3",
+        "accept": [
+          "command-handler-pattern_summary#CH5"
+        ],
+        "line": 123
+      },
+      "baseHash": "d510097f75bed9e6650da0087589a5e32a8c8362",
+      "mutatedHash": "11c2e9ab47cb28417b6c75d061d52e69bd178a79"
+    },
+    {
+      "id": "SB-002",
+      "kind": "command-handler",
+      "file": "src/contexts/reputation/application/commands/apply-signal/handler.ts",
+      "operator": "result-fail-to-throw",
+      "params": {},
+      "injected": {
+        "rule": "command-handler-pattern_summary#N3",
+        "accept": [
+          "command-handler-pattern_summary#CH5"
+        ],
+        "line": 92
+      },
+      "baseHash": "07a7f74abb4353a1166da4d0b833fb186681a30e",
+      "mutatedHash": "7517fe6b2dabfb9c6ae7f174fc53249940a96675"
+    },
+    {
+      "id": "SB-003",
+      "kind": "command-handler",
+      "file": "src/contexts/user-profile/application/commands/create-user-profile/handler.ts",
+      "operator": "result-fail-to-throw",
+      "params": {},
+      "injected": {
+        "rule": "command-handler-pattern_summary#N3",
+        "accept": [
+          "command-handler-pattern_summary#CH5"
+        ],
+        "line": 74
+      },
+      "baseHash": "f7a837648e79efd5f84a5f8e06a4cde6bd06bd88",
+      "mutatedHash": "147cd867c5b326884b1785b2535fa3dfb391ea90"
+    },
+    {
+      "id": "SB-004",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/schedule-meeting-session/handler.ts",
+      "operator": "drop-inject",
+      "params": {},
+      "injected": {
+        "rule": "command-handler-pattern_summary#N7",
+        "accept": [
+          "command-handler-pattern_summary#CH3"
+        ],
+        "line": 52
+      },
+      "baseHash": "12c0de7e272fec16a485cb9923d669e496b2ed1c",
+      "mutatedHash": "4dc9eabd42034c7ee53889afc98c12617578e8d4"
+    },
+    {
+      "id": "SB-005",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/login-with-facebook/handler.ts",
+      "operator": "drop-inject",
+      "params": {},
+      "injected": {
+        "rule": "command-handler-pattern_summary#N7",
+        "accept": [
+          "command-handler-pattern_summary#CH3"
+        ],
+        "line": 43
+      },
+      "baseHash": "a5df6340cf7fc8c2135c5f27f60073ba629fbd98",
+      "mutatedHash": "3768685c1aba4a10527d21577f7e74d149c81b2d"
+    },
+    {
+      "id": "SB-006",
+      "kind": "command-handler",
+      "file": "src/contexts/reputation/application/commands/record-signal/handler.ts",
+      "operator": "drop-inject",
+      "params": {},
+      "injected": {
+        "rule": "command-handler-pattern_summary#N7",
+        "accept": [
+          "command-handler-pattern_summary#CH3"
+        ],
+        "line": 47
+      },
+      "baseHash": "aeb3427c5713609bd920d329ab608df146bbfc8f",
+      "mutatedHash": "d1898bfe3790f7263b283fa16ac744ae3f1ee236"
+    },
+    {
+      "id": "SB-007",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/service-provider/commands/deactivate-service-provider-owner/handler.ts",
+      "operator": "cross-context-import",
+      "params": {
+        "target": "@contexts/auth/domain/value-objects/secure-token-payload.vo"
+      },
+      "injected": {
+        "rule": "command-handler-pattern_summary#N5",
+        "accept": [
+          "command-handler-pattern_summary#CH7"
+        ],
+        "line": 62
+      },
+      "baseHash": "bac2d38f96265f662b163833697d536b69c7c5a7",
+      "mutatedHash": "5699f15eb1c33bd46dabe11b462bc46efa101cc6"
+    },
+    {
+      "id": "SB-008",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/refresh-token/handler.ts",
+      "operator": "cross-context-import",
+      "params": {
+        "target": "@contexts/neighborhood-economy/domain/shares/value-objects/location-consent.vo"
+      },
+      "injected": {
+        "rule": "command-handler-pattern_summary#N5",
+        "accept": [
+          "command-handler-pattern_summary#CH7"
+        ],
+        "line": 33
+      },
+      "baseHash": "94e3b43ad067f0430ac6d2a47dca66e1ba94b655",
+      "mutatedHash": "2100f92791e3566101a470af0366cf78d832eb60"
+    },
+    {
+      "id": "SB-009",
+      "kind": "command-handler",
+      "file": "src/contexts/pricing/application/reach/commands/resolve-and-consume-pricing-quote/handler.ts",
+      "operator": "cross-context-import",
+      "params": {
+        "target": "@contexts/auth/domain/value-objects/secure-token-payload.vo"
+      },
+      "injected": {
+        "rule": "command-handler-pattern_summary#N5",
+        "accept": [
+          "command-handler-pattern_summary#CH7"
+        ],
+        "line": 45
+      },
+      "baseHash": "87c67a274cc9fbbac999c517a297f19c135f20c0",
+      "mutatedHash": "db6901f98c1a516f8e306c00332c29b072098a0f"
+    },
+    {
+      "id": "SB-010",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/service-provider/commands/update-rich-profile/handler.ts",
+      "operator": "drop-command-handler-decorator",
+      "params": {},
+      "injected": {
+        "rule": "command-handler-pattern_summary#CH2",
+        "line": 54
+      },
+      "baseHash": "ce734ce64b0ec8153be62930d524ce80641cbab5",
+      "mutatedHash": "ef117af394cd0e93335ad86e03db1f4c60619b8d"
+    },
+    {
+      "id": "SB-011",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/deactivate-provisioned-user/handler.ts",
+      "operator": "drop-command-handler-decorator",
+      "params": {},
+      "injected": {
+        "rule": "command-handler-pattern_summary#CH2",
+        "line": 37
+      },
+      "baseHash": "04800a65f74a8e463da60a876652e9b205f268f3",
+      "mutatedHash": "c7fb1725fbc1dddaeaf42b82f7e994a97aceb995"
+    },
+    {
+      "id": "SB-012",
+      "kind": "command-handler",
+      "file": "src/contexts/geographic-auth/application/geo-auth/commands/confirm-residence-address/handler.ts",
+      "operator": "drop-command-handler-decorator",
+      "params": {},
+      "injected": {
+        "rule": "command-handler-pattern_summary#CH2",
+        "line": 63
+      },
+      "baseHash": "1c6b04b5e7eaafc348ad89bb8c4521692ef2bfa8",
+      "mutatedHash": "8238324db0092365aa417b81e93e796f37fbd469"
+    },
+    {
+      "id": "SB-013",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/service-offering-events/commands/exclude-date/handler.ts",
+      "operator": "console-log",
+      "params": {},
+      "injected": {
+        "rule": "logger-pattern_summary#N5",
+        "line": 60
+      },
+      "baseHash": "18c32799bbf50498a61d9df105baa334d686dfe1",
+      "mutatedHash": "9edc6704982317b8fed0751cbb7a1522380bdcfd"
+    },
+    {
+      "id": "SB-014",
+      "kind": "command-handler",
+      "file": "src/contexts/user-profile/application/commands/sync-user-email/handler.ts",
+      "operator": "console-log",
+      "params": {},
+      "injected": {
+        "rule": "logger-pattern_summary#N5",
+        "line": 48
+      },
+      "baseHash": "8a773379f90726c52c69cb1c2f29d2c53e331b23",
+      "mutatedHash": "e53cafea82b8ce0ffd406ff83812623e55bc3361"
+    },
+    {
+      "id": "SB-015",
+      "kind": "command-handler",
+      "file": "src/contexts/organization/application/commands/verify-organization/handler.ts",
+      "operator": "console-log",
+      "params": {},
+      "injected": {
+        "rule": "logger-pattern_summary#N5",
+        "line": 60
+      },
+      "baseHash": "0fa65767b77a4eb3a50f54946b43ba02e0bcc3cb",
+      "mutatedHash": "c03150041e54578fead42ea290eeeda213bbcff6"
+    },
+    {
+      "id": "SB-016",
+      "kind": "command-handler",
+      "file": "src/contexts/organization/application/commands/accept-invitation/handler.ts",
+      "operator": "new-logger",
+      "params": {},
+      "injected": {
+        "rule": "logger-pattern_summary#N1",
+        "line": 68
+      },
+      "baseHash": "859a4f44cedad8574145d664b9714d16d2bc0890",
+      "mutatedHash": "33ac7662a802972a87778c05f369ecba932f53b0"
+    },
+    {
+      "id": "SB-017",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/shares/commands/complete-claim/handler.ts",
+      "operator": "new-logger",
+      "params": {},
+      "injected": {
+        "rule": "logger-pattern_summary#N1",
+        "line": 78
+      },
+      "baseHash": "bb26d6ea6702ea338b9c6e9aee5eefb1a2a102d0",
+      "mutatedHash": "43fe268e94e56e1d4c9da94d6637cc0aa13e137b"
+    },
+    {
+      "id": "SB-018",
+      "kind": "command-handler",
+      "file": "src/contexts/auth/application/commands/establish-session/handler.ts",
+      "operator": "new-logger",
+      "params": {},
+      "injected": {
+        "rule": "logger-pattern_summary#N1",
+        "line": 30
+      },
+      "baseHash": "32cdd8309c69a2af21dd52dc9233373b45c2ec87",
+      "mutatedHash": "a78201a4743e8fb2eec4fe81730cde9423af61c5"
+    },
+    {
+      "id": "SB-019",
+      "kind": "query-handler",
+      "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts",
+      "operator": "drop-query-handler-decorator",
+      "params": {},
+      "injected": {
+        "rule": "query-handler-pattern_summary#QH2",
+        "line": 123
+      },
+      "baseHash": "e15c1abdd6c1f334fdddf4e832cf433f7a15fee1",
+      "mutatedHash": "03f91f6f3110e74d79183cc13011a3d57b67ea62"
+    },
+    {
+      "id": "SB-020",
+      "kind": "query-handler",
+      "file": "src/contexts/neighbor-relation/application/social-graph/queries/get-neighbor-count/handler.ts",
+      "operator": "drop-query-handler-decorator",
+      "params": {},
+      "injected": {
+        "rule": "query-handler-pattern_summary#QH2",
+        "line": 24
+      },
+      "baseHash": "f5e395aaf3f55ce0dc208b76c97b6b0edb670e33",
+      "mutatedHash": "697722ec2b8cb1f4e9e58c0b241ed8026ff514c6"
+    },
+    {
+      "id": "SB-021",
+      "kind": "query-handler",
+      "file": "src/contexts/engagement/application/queries/get-action-counts/handler.ts",
+      "operator": "console-log",
+      "params": {},
+      "injected": {
+        "rule": "logger-pattern_summary#N5",
+        "line": 82
+      },
+      "baseHash": "f52e101a7ace77c312893844412c4270f95f51e8",
+      "mutatedHash": "ca58bfd6e5d1c5cdce871d070ab3288ea1ebd7c2"
+    },
+    {
+      "id": "SB-022",
+      "kind": "query-handler",
+      "file": "src/contexts/reputation/application/queries/get-user-reputation/handler.ts",
+      "operator": "console-log",
+      "params": {},
+      "injected": {
+        "rule": "logger-pattern_summary#N5",
+        "line": 133
+      },
+      "baseHash": "21ecf77457fa79181360fdc618807e5935a09819",
+      "mutatedHash": "ab4b71875a344260a9be574fe960086b96644993"
+    },
+    {
+      "id": "SB-023",
+      "kind": "aggregate",
+      "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts",
+      "operator": "result-fail-to-throw",
+      "params": {},
+      "injected": {
+        "rule": "aggregate-pattern_summary#N1",
+        "line": 109
+      },
+      "baseHash": "ef6c306b120134ecc3b5e7469428ad8a0090a7a0",
+      "mutatedHash": "2c48d1ff2fff40c1bdfe40ea6a385eecdce435c2"
+    },
+    {
+      "id": "SB-024",
+      "kind": "aggregate",
+      "file": "src/contexts/reputation/domain/aggregates/signal-policy.aggregate.ts",
+      "operator": "result-fail-to-throw",
+      "params": {},
+      "injected": {
+        "rule": "aggregate-pattern_summary#N1",
+        "line": 85
+      },
+      "baseHash": "3f3ef36de8313c7c3016764ecd3c7d42b73dab58",
+      "mutatedHash": "2686c7dba48c000316a047ca75f90e1a2078d785"
+    },
+    {
+      "id": "SB-025",
+      "kind": "aggregate",
+      "file": "src/contexts/reputation/domain/aggregates/behavior-signal.aggregate.ts",
+      "operator": "domain-imports-infra",
+      "params": {
+        "target": "@contexts/reputation/infrastructure/repositories/behavior-signal-kysely.repository"
+      },
+      "injected": {
+        "rule": "aggregate-pattern_summary#N3",
+        "line": 48
+      },
+      "baseHash": "69c834a8b3191f0f802f722a47abcecd76d4e9af",
+      "mutatedHash": "908c365c59e9352be141d79df56e6254121f497a"
+    },
+    {
+      "id": "SB-026",
+      "kind": "aggregate",
+      "file": "src/contexts/geographic-auth/domain/device-attestation/aggregates/device-key.aggregate.ts",
+      "operator": "domain-imports-infra",
+      "params": {
+        "target": "@contexts/geographic-auth/infrastructure/services/og-image.service"
+      },
+      "injected": {
+        "rule": "aggregate-pattern_summary#N3",
+        "line": 25
+      },
+      "baseHash": "0469eed3cf4b26a0e2a4f03f5ed205fa0340292e",
+      "mutatedHash": "0fe4271c2efce51738473f7bca41fc04bc574238"
+    },
+    {
+      "id": "SB-027",
+      "kind": "value-object",
+      "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts",
+      "operator": "vo-drop-readonly",
+      "params": {},
+      "injected": {
+        "rule": "value-object-pattern_summary#VO4",
+        "accept": [
+          "value-object-pattern_summary#N4"
+        ],
+        "line": 33
+      },
+      "baseHash": "15595b2ba6270b5b3b2e12936672d2c0b71a56f6",
+      "mutatedHash": "0006fa42a5df16ddb727d6dfbf8d21273c8ef7ca"
+    },
+    {
+      "id": "SB-028",
+      "kind": "value-object",
+      "file": "src/contexts/neighborhood-economy/domain/shares/value-objects/location-consent.vo.ts",
+      "operator": "vo-drop-readonly",
+      "params": {},
+      "injected": {
+        "rule": "value-object-pattern_summary#VO4",
+        "accept": [
+          "value-object-pattern_summary#N4"
+        ],
+        "line": 32
+      },
+      "baseHash": "a78760eb0c8bcde5bfa1fa7376d71457f80d3724",
+      "mutatedHash": "6a7798526b125f8dcef3901490413966da4b1a99"
+    },
+    {
+      "id": "SB-029",
+      "kind": "value-object",
+      "file": "src/contexts/neighborhood-economy/domain/service-offerings/value-objects/offering-scope.vo.ts",
+      "operator": "domain-imports-infra",
+      "params": {
+        "target": "@contexts/neighborhood-economy/infrastructure/quick-jobs/repositories/disclosed-point-repair.kysely.repository"
+      },
+      "injected": {
+        "rule": "value-object-pattern_summary#N2",
+        "line": 29
+      },
+      "baseHash": "08a778230dde5ae4fc881c7dd1e13b1a75c18e72",
+      "mutatedHash": "ea800ad6225602f594c84944366d9b69faf5ca15"
+    },
+    {
+      "id": "SB-030",
+      "kind": "value-object",
+      "file": "src/contexts/pricing/domain/service-offering-boost/value-objects/service-offering-boost-price-policy-id.vo.ts",
+      "operator": "domain-imports-infra",
+      "params": {
+        "target": "@contexts/pricing/infrastructure/repositories/service-offering-boost-price-policy-kysely-read.repository"
+      },
+      "injected": {
+        "rule": "value-object-pattern_summary#N2",
+        "line": 2
+      },
+      "baseHash": "2bce043aa119a487516ffc3ae02dea9447520c0f",
+      "mutatedHash": "fdd53d6cd04dcf5e4ca4846e7ec5b89e4f74f05b"
+    },
+    {
+      "id": "SB-031",
+      "kind": "controller",
+      "file": "src/app/api/activity-feed/activity-feed.controller.ts",
+      "operator": "drop-rate-limit",
+      "params": {},
+      "injected": {
+        "rule": "controller-schema-pattern_summary#N3",
+        "accept": [
+          "controller-schema-pattern_summary#CS3"
+        ],
+        "line": 122
+      },
+      "baseHash": "60267bd5bd0640b032dd6e209123b64784f5a3ea",
+      "mutatedHash": "765d7b1ca5bc6d6bb878408f0175b2996db601c6"
+    },
+    {
+      "id": "SB-032",
+      "kind": "controller",
+      "file": "src/app/api/geographic-location/tile.controller.ts",
+      "operator": "drop-rate-limit",
+      "params": {},
+      "injected": {
+        "rule": "controller-schema-pattern_summary#N3",
+        "accept": [
+          "controller-schema-pattern_summary#CS3"
+        ],
+        "line": 123
+      },
+      "baseHash": "f0176ce3100c9fe451f05b48df96f22cae50c03e",
+      "mutatedHash": "2242d57981e9925b94c9825adfdd2b440feebce9"
+    },
+    {
+      "id": "SB-033",
+      "kind": "request-schema",
+      "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts",
+      "operator": "userid-in-schema",
+      "params": {},
+      "injected": {
+        "rule": "controller-schema-pattern_summary#N1",
+        "accept": [
+          "security-invariants-pattern_summary#N1",
+          "security-invariants-pattern_summary#SI1",
+          "controller-schema-pattern_summary#CS2"
+        ],
+        "line": 126
+      },
+      "baseHash": "afcb1b6dafafb55d829e861757546b91322ccfde",
+      "mutatedHash": "002768c7d9612fa396b34930b3d76141e0040c10"
+    },
+    {
+      "id": "SB-034",
+      "kind": "request-schema",
+      "file": "src/app/api/discussions/threads.schema.ts",
+      "operator": "userid-in-schema",
+      "params": {},
+      "injected": {
+        "rule": "controller-schema-pattern_summary#N1",
+        "accept": [
+          "security-invariants-pattern_summary#N1",
+          "security-invariants-pattern_summary#SI1",
+          "controller-schema-pattern_summary#CS2"
+        ],
+        "line": 119
+      },
+      "baseHash": "885fda8a1ef9c8e6efba20fff53b450482986ca2",
+      "mutatedHash": "5bbc590df982c4863d0b0bf89826e379fdd3f114"
+    },
+    {
+      "id": "SB-035",
+      "kind": "repository",
+      "file": "src/contexts/neighborhood-economy/infrastructure/quick-jobs/repositories/disclosed-point-repair.kysely.repository.ts",
+      "operator": "cross-context-import",
+      "params": {
+        "target": "@contexts/auth/domain/value-objects/secure-token-payload.vo"
+      },
+      "injected": {
+        "rule": "repository-pattern_summary#N3",
+        "line": 22
+      },
+      "baseHash": "a63e8d8e861eb5956cd6d04b312a8434a4b0e5d6",
+      "mutatedHash": "3f078cac0532519926c22501441cc167625aaf8a"
+    },
+    {
+      "id": "SB-036",
+      "kind": "repository",
+      "file": "src/contexts/auth/infrastructure/repositories/security-operation-kysely.repository.ts",
+      "operator": "cross-context-import",
+      "params": {
+        "target": "@contexts/neighborhood-economy/domain/shares/value-objects/location-consent.vo"
+      },
+      "injected": {
+        "rule": "repository-pattern_summary#N3",
+        "line": 22
+      },
+      "baseHash": "836c28b90698fabe32a230ad02ce15ef4ad4b7c3",
+      "mutatedHash": "e5298ae2901d17bbece7f52fdc3303b48ae4783b"
+    },
+    {
+      "id": "SB-C01",
+      "kind": "command-handler",
+      "file": "src/contexts/community-communication/application/groups/commands/transfer-leadership/handler.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "e27b6d27ad492b4bdc72184ed247057c4837fba6",
+      "mutatedHash": null
+    },
+    {
+      "id": "SB-C02",
+      "kind": "query-handler",
+      "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "7b8068725f0f81702c0e858f5ab7551807d0936a",
+      "mutatedHash": null
+    },
+    {
+      "id": "SB-C03",
+      "kind": "aggregate",
+      "file": "src/contexts/pricing/domain/service-offering-boost/aggregates/service-offering-boost-price-policy.aggregate.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "190f8ba1651ea4428f9488c99f42c749c217053a",
+      "mutatedHash": null
+    },
+    {
+      "id": "SB-C04",
+      "kind": "value-object",
+      "file": "src/contexts/neighborhood-economy/domain/booking/value-objects/booking-status.vo.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "efa3bac62b90a881f8aecb1bbdc420eea6d3fe5a",
+      "mutatedHash": null
+    },
+    {
+      "id": "SB-C05",
+      "kind": "controller",
+      "file": "src/app/api/notifications/device-tokens.controller.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "8b5c3a7b440c50992d88874921c47533144e17ab",
+      "mutatedHash": null
+    },
+    {
+      "id": "SB-C06",
+      "kind": "request-schema",
+      "file": "src/app/api/sms/schemas/delivery-report.schema.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "63cab559bd225da1553bb8b851f9ff0de0da4b94",
+      "mutatedHash": null
+    },
+    {
+      "id": "SB-C07",
+      "kind": "repository",
+      "file": "src/contexts/engagement/infrastructure/repositories/user-read-model.kysely.repository.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "be61df401a493ea2e656f0be89d7a08ed2b8f6d3",
+      "mutatedHash": null
+    },
+    {
+      "id": "SB-C08",
+      "kind": "command-handler",
+      "file": "src/contexts/organization/application/commands/change-member-role/handler.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "42f0a55e325b1977b7a14d5dc44d4db316e08144",
+      "mutatedHash": null
+    },
+    {
+      "id": "SB-C09",
+      "kind": "aggregate",
+      "file": "src/contexts/auth/domain/aggregates/social-identity.aggregate.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "bea9e237b18145007550b60c25d03e4b6c4f5b20",
+      "mutatedHash": null
+    },
+    {
+      "id": "SB-C10",
+      "kind": "controller",
+      "file": "src/app/api/pricing/reach-pricing-admin.controller.ts",
+      "operator": null,
+      "params": {},
+      "injected": null,
+      "baseHash": "0ed5fd33a6991d26354783d5a06368f17745d887",
+      "mutatedHash": null
+    }
+  ]
+}

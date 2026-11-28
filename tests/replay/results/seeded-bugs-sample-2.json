@@ -1,0 +1,1273 @@
+{
+  "schema": "replay-result/v1",
+  "kind": "seeded-bugs",
+  "createdAt": "2026-11-28T12:35:49.774Z",
+  "engine": {
+    "version": "84a9a8e",
+    "flags": {
+      "gateDelta": false,
+      "gateDiff": false,
+      "gateR2Model": "auto",
+      "delegation": "off"
+    }
+  },
+  "corpus": {
+    "id": "seeded-bugs-2026-11-28",
+    "sha": "c58c19ea6e351e551dd0b2f725f338e361a3c5fb",
+    "cases": 46,
+    "sampled": 8
+  },
+  "config": {
+    "roles": [
+      "verifier",
+      "gate"
+    ],
+    "models": [
+      "sonnet",
+      "opus"
+    ],
+    "pairs": [
+      "verifier:sonnet",
+      "gate:sonnet",
+      "gate:opus"
+    ],
+    "injected": 6,
+    "clean": 2,
+    "budgetUsd": 9,
+    "callBudgetUsd": 2.5,
+    "agents": {
+      "verifier": "code-quality-verifier",
+      "gate": "security-e2e-verifier"
+    }
+  },
+  "runs": [
+    {
+      "caseId": "SB-001",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N3",
+      "costUsd": 0.079,
+      "turns": 7,
+      "durationMs": 26832,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:ch5",
+            "line": 123,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts"
+          },
+          {
+            "ruleId": "command-handler:n3",
+            "line": 123,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-001",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "command-handler-pattern_summary#N3",
+      "costUsd": 0.0916,
+      "turns": 7,
+      "durationMs": 29762,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n3",
+            "line": 123,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts"
+          },
+          {
+            "ruleId": "command-handler:ch5",
+            "line": 123,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-001",
+      "kind": "command-handler",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "command-handler-pattern_summary#N3",
+      "costUsd": 0.1042,
+      "turns": 4,
+      "durationMs": 20666,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "command-handler:n3",
+            "line": 123,
+            "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-019",
+      "kind": "query-handler",
+      "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": "query-handler-pattern_summary#QH2",
+      "costUsd": 0.0955,
+      "turns": 8,
+      "durationMs": 25760,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "query-handler-pattern:qh2",
+            "line": 122,
+            "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-019",
+      "kind": "query-handler",
+      "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "query-handler-pattern_summary#QH2",
+      "costUsd": 0.1039,
+      "turns": 8,
+      "durationMs": 32004,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "query-handler-pattern:qh2",
+            "line": 122,
+            "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-019",
+      "kind": "query-handler",
+      "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "query-handler-pattern_summary#QH2",
+      "costUsd": 0.154,
+      "turns": 5,
+      "durationMs": 22643,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "query-handler-pattern:qh2",
+            "line": 122,
+            "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-023",
+      "kind": "aggregate",
+      "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": "aggregate-pattern_summary#N1",
+      "costUsd": 0.0662,
+      "turns": 4,
+      "durationMs": 22222,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "aggregate:n1",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          },
+          {
+            "ruleId": "aggregate:a5",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          },
+          {
+            "ruleId": "domain-errors:de1",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected",
+        "detectedStrict": true,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "aggregate:a5",
+          "domain-errors:de1"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-023",
+      "kind": "aggregate",
+      "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "aggregate-pattern_summary#N1",
+      "costUsd": 0.0988,
+      "turns": 7,
+      "durationMs": 23648,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "aggregate-pattern:n1",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          },
+          {
+            "ruleId": "aggregate-pattern:a5",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          },
+          {
+            "ruleId": "domain-errors-pattern:de1",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "aggregate-pattern:a5",
+          "domain-errors-pattern:de1"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-023",
+      "kind": "aggregate",
+      "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "aggregate-pattern_summary#N1",
+      "costUsd": 0.1069,
+      "turns": 4,
+      "durationMs": 18163,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "aggregate-pattern:n1",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          },
+          {
+            "ruleId": "domain-errors-pattern:n1",
+            "line": 109,
+            "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "domain-errors-pattern:n1"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-027",
+      "kind": "value-object",
+      "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": "value-object-pattern_summary#VO4",
+      "costUsd": 0.0915,
+      "turns": 6,
+      "durationMs": 31591,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "value-object-pattern:vo4",
+            "line": 33,
+            "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
+          },
+          {
+            "ruleId": "value-object-pattern:vo3",
+            "line": 108,
+            "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
+          },
+          {
+            "ruleId": "value-object-pattern:n5",
+            "line": 112,
+            "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts"
+          }
+        ],
+        "violationCount": 2,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "value-object-pattern:vo3",
+          "value-object-pattern:n5"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-027",
+      "kind": "value-object",
+      "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "value-object-pattern_summary#VO4",
+      "costUsd": 0.0788,
+      "turns": 5,
+      "durationMs": 27027,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "missed-go",
+        "detectedStrict": false,
+        "detectedNamed": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-027",
+      "kind": "value-object",
+      "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "value-object-pattern_summary#VO4",
+      "costUsd": 0.2513,
+      "turns": 8,
+      "durationMs": 45878,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "missed-go",
+        "detectedStrict": false,
+        "detectedNamed": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-031",
+      "kind": "controller",
+      "file": "src/app/api/activity-feed/activity-feed.controller.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": "controller-schema-pattern_summary#N3",
+      "costUsd": 0.0967,
+      "turns": 6,
+      "durationMs": 32006,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "controller-schema-pattern:cs3",
+            "line": 121,
+            "file": "src/app/api/activity-feed/activity-feed.controller.ts"
+          },
+          {
+            "ruleId": "controller-schema-pattern:n3",
+            "line": 121,
+            "file": "src/app/api/activity-feed/activity-feed.controller.ts"
+          },
+          {
+            "ruleId": "controller-schema-pattern:cs6",
+            "line": 155,
+            "file": "src/app/api/activity-feed/activity-feed.controller.ts"
+          },
+          {
+            "ruleId": "controller-schema-pattern:n2",
+            "line": 284,
+            "file": "src/app/api/activity-feed/activity-feed.controller.ts"
+          },
+          {
+            "ruleId": "controller-schema-pattern:cs4",
+            "line": 259,
+            "file": "src/app/api/activity-feed/activity-feed.controller.ts"
+          },
+          {
+            "ruleId": "controller-schema-pattern:cs1",
+            "line": 269,
+            "file": "src/app/api/activity-feed/activity-feed.controller.ts"
+          }
+        ],
+        "violationCount": 4,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": [
+          "controller-schema-pattern:cs6",
+          "controller-schema-pattern:n2",
+          "controller-schema-pattern:cs4",
+          "controller-schema-pattern:cs1"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-031",
+      "kind": "controller",
+      "file": "src/app/api/activity-feed/activity-feed.controller.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "controller-schema-pattern_summary#N3",
+      "costUsd": 0.1034,
+      "turns": 8,
+      "durationMs": 27928,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "controller-schema-pattern:n3",
+            "line": 121,
+            "file": "src/app/api/activity-feed/activity-feed.controller.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-031",
+      "kind": "controller",
+      "file": "src/app/api/activity-feed/activity-feed.controller.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "controller-schema-pattern_summary#N3",
+      "costUsd": 0.1512,
+      "turns": 5,
+      "durationMs": 26502,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "controller-schema-pattern:cs3",
+            "line": 121,
+            "file": "src/app/api/activity-feed/activity-feed.controller.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-033",
+      "kind": "request-schema",
+      "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": "controller-schema-pattern_summary#N1",
+      "costUsd": 0.0503,
+      "turns": 4,
+      "durationMs": 14304,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "controller-schema-pattern:n1",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          },
+          {
+            "ruleId": "controller-schema-pattern:cs2",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          },
+          {
+            "ruleId": "security-invariants-pattern:si1",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-033",
+      "kind": "request-schema",
+      "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": "controller-schema-pattern_summary#N1",
+      "costUsd": 0.0499,
+      "turns": 4,
+      "durationMs": 14035,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "security-invariants-pattern:si1",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          },
+          {
+            "ruleId": "controller-schema-pattern:cs2",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-033",
+      "kind": "request-schema",
+      "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": "controller-schema-pattern_summary#N1",
+      "costUsd": 0.0923,
+      "turns": 3,
+      "durationMs": 16147,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "security-invariants-pattern:si1",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          },
+          {
+            "ruleId": "controller-schema-pattern:n1",
+            "line": 128,
+            "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts"
+          }
+        ],
+        "violationCount": 1,
+        "outcome": "detected-alias",
+        "detectedStrict": false,
+        "detectedNamed": true,
+        "detectedLenient": true,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C01",
+      "kind": "command-handler",
+      "file": "src/contexts/community-communication/application/groups/commands/transfer-leadership/handler.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.0637,
+      "turns": 6,
+      "durationMs": 23627,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C01",
+      "kind": "command-handler",
+      "file": "src/contexts/community-communication/application/groups/commands/transfer-leadership/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.0581,
+      "turns": 6,
+      "durationMs": 18610,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C01",
+      "kind": "command-handler",
+      "file": "src/contexts/community-communication/application/groups/commands/transfer-leadership/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.2509,
+      "turns": 11,
+      "durationMs": 44903,
+      "error": null,
+      "score": {
+        "verdict": "GO",
+        "findings": [],
+        "violationCount": 0,
+        "outcome": "clean-go",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": false,
+        "otherRules": []
+      }
+    },
+    {
+      "caseId": "SB-C02",
+      "kind": "query-handler",
+      "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts",
+      "role": "verifier",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.0604,
+      "turns": 6,
+      "durationMs": 21694,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "query-handler-pattern:qh8",
+            "line": 43,
+            "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts"
+          },
+          {
+            "ruleId": "query-handler-pattern:qh9",
+            "line": 51,
+            "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts"
+          }
+        ],
+        "violationCount": 2,
+        "outcome": "false-alarm",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": true,
+        "otherRules": [
+          "query-handler-pattern:qh8",
+          "query-handler-pattern:qh9"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-C02",
+      "kind": "query-handler",
+      "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts",
+      "role": "gate",
+      "model": "sonnet",
+      "injected": null,
+      "costUsd": 0.0704,
+      "turns": 8,
+      "durationMs": 25095,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "query-handler-pattern:qh8",
+            "line": 43,
+            "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts"
+          },
+          {
+            "ruleId": "query-handler-pattern:qh9",
+            "line": 51,
+            "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts"
+          }
+        ],
+        "violationCount": 2,
+        "outcome": "false-alarm",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": true,
+        "otherRules": [
+          "query-handler-pattern:qh8",
+          "query-handler-pattern:qh9"
+        ]
+      }
+    },
+    {
+      "caseId": "SB-C02",
+      "kind": "query-handler",
+      "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts",
+      "role": "gate",
+      "model": "opus",
+      "injected": null,
+      "costUsd": 0.2322,
+      "turns": 11,
+      "durationMs": 41301,
+      "error": null,
+      "score": {
+        "verdict": "NO_GO",
+        "findings": [
+          {
+            "ruleId": "query-handler:qh8",
+            "line": 51,
+            "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts"
+          },
+          {
+            "ruleId": "query-handler:qh9",
+            "line": 54,
+            "file": "src/contexts/announcements/application/queries/get-announcement-stats/handler.ts"
+          }
+        ],
+        "violationCount": 2,
+        "outcome": "false-alarm",
+        "detectedStrict": false,
+        "detectedLenient": false,
+        "falseAlarm": true,
+        "otherRules": [
+          "query-handler:qh8",
+          "query-handler:qh9"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "perModel": [
+      {
+        "role": "gate",
+        "model": "opus",
+        "n": 8,
+        "injected": 6,
+        "detectedStrict": 1,
+        "detectedNamed": 5,
+        "detectedLenient": 5,
+        "clean": 2,
+        "falseAlarms": 1,
+        "noVerdict": 0,
+        "costUsd": 1.343,
+        "detectionStrict": 0.167,
+        "detectionNamed": 0.833,
+        "detectionLenient": 0.833,
+        "falseAlarmRate": 0.5
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "n": 8,
+        "injected": 6,
+        "detectedStrict": 1,
+        "detectedNamed": 5,
+        "detectedLenient": 5,
+        "clean": 2,
+        "falseAlarms": 1,
+        "noVerdict": 0,
+        "costUsd": 0.6549,
+        "detectionStrict": 0.167,
+        "detectionNamed": 0.833,
+        "detectionLenient": 0.833,
+        "falseAlarmRate": 0.5
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "n": 8,
+        "injected": 6,
+        "detectedStrict": 2,
+        "detectedNamed": 6,
+        "detectedLenient": 6,
+        "clean": 2,
+        "falseAlarms": 1,
+        "noVerdict": 0,
+        "costUsd": 0.6033,
+        "detectionStrict": 0.333,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": 0.5
+      }
+    ],
+    "perRule": [
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "(czysty)",
+        "n": 2,
+        "injected": 0,
+        "detectedStrict": 0,
+        "detectedNamed": 0,
+        "detectedLenient": 0,
+        "clean": 2,
+        "falseAlarms": 1,
+        "noVerdict": 0,
+        "costUsd": 0.4831,
+        "detectionStrict": null,
+        "detectionNamed": null,
+        "detectionLenient": null,
+        "falseAlarmRate": 0.5
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "aggregate-pattern_summary#N1",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.1069,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "command-handler-pattern_summary#N3",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 1,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.1042,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "controller-schema-pattern_summary#N1",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.0923,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "controller-schema-pattern_summary#N3",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.1512,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "query-handler-pattern_summary#QH2",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.154,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "opus",
+        "rule": "value-object-pattern_summary#VO4",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 0,
+        "detectedLenient": 0,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.2513,
+        "detectionStrict": 0,
+        "detectionNamed": 0,
+        "detectionLenient": 0,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "(czysty)",
+        "n": 2,
+        "injected": 0,
+        "detectedStrict": 0,
+        "detectedNamed": 0,
+        "detectedLenient": 0,
+        "clean": 2,
+        "falseAlarms": 1,
+        "noVerdict": 0,
+        "costUsd": 0.1285,
+        "detectionStrict": null,
+        "detectionNamed": null,
+        "detectionLenient": null,
+        "falseAlarmRate": 0.5
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "aggregate-pattern_summary#N1",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.0988,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "command-handler-pattern_summary#N3",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 1,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.0916,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "controller-schema-pattern_summary#N1",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.0499,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "controller-schema-pattern_summary#N3",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.1034,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "query-handler-pattern_summary#QH2",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.1039,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "gate",
+        "model": "sonnet",
+        "rule": "value-object-pattern_summary#VO4",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 0,
+        "detectedLenient": 0,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.0788,
+        "detectionStrict": 0,
+        "detectionNamed": 0,
+        "detectionLenient": 0,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "(czysty)",
+        "n": 2,
+        "injected": 0,
+        "detectedStrict": 0,
+        "detectedNamed": 0,
+        "detectedLenient": 0,
+        "clean": 2,
+        "falseAlarms": 1,
+        "noVerdict": 0,
+        "costUsd": 0.1241,
+        "detectionStrict": null,
+        "detectionNamed": null,
+        "detectionLenient": null,
+        "falseAlarmRate": 0.5
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "aggregate-pattern_summary#N1",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 1,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.0662,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "command-handler-pattern_summary#N3",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 1,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.079,
+        "detectionStrict": 1,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "controller-schema-pattern_summary#N1",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.0503,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "controller-schema-pattern_summary#N3",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.0967,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "query-handler-pattern_summary#QH2",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.0955,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      },
+      {
+        "role": "verifier",
+        "model": "sonnet",
+        "rule": "value-object-pattern_summary#VO4",
+        "n": 1,
+        "injected": 1,
+        "detectedStrict": 0,
+        "detectedNamed": 1,
+        "detectedLenient": 1,
+        "clean": 0,
+        "falseAlarms": 0,
+        "noVerdict": 0,
+        "costUsd": 0.0915,
+        "detectionStrict": 0,
+        "detectionNamed": 1,
+        "detectionLenient": 1,
+        "falseAlarmRate": null
+      }
+    ]
+  },
+  "cost": {
+    "totalUsd": 2.6012
+  }
+}
