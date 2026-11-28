@@ -1,0 +1,107 @@
+{
+  "schema": "replay-result/v1",
+  "kind": "orchestrate-replay",
+  "createdAt": "2026-11-28T12:26:48.410Z",
+  "engine": {
+    "version": "84a9a8e",
+    "flags": {
+      "gateDelta": false,
+      "gateDiff": false,
+      "gateR2Model": "auto",
+      "delegation": "off"
+    },
+    "installed": {
+      "root": "/opt/projects/claude-patterns",
+      "version": "84a9a8e",
+      "matchesWorktree": true
+    }
+  },
+  "corpus": {
+    "id": "orchestrate-tasks-2026-11-28",
+    "sha": "c58c19ea6e351e551dd0b2f725f338e361a3c5fb",
+    "tasks": 12,
+    "replayed": 1
+  },
+  "config": {
+    "tasks": [
+      "TS-ARCH-REQUIRE-USERID-NE-001"
+    ],
+    "maxTasks": 1,
+    "budgetUsd": 3,
+    "driverModel": "sonnet",
+    "permissionMode": "acceptEdits"
+  },
+  "runs": [
+    {
+      "taskId": "TS-ARCH-REQUIRE-USERID-NE-001",
+      "costUsd": 0.2069,
+      "durationMs": 30950,
+      "turns": 10,
+      "ok": true,
+      "error": null,
+      "answer": "Zatrzymałem się na kroku 1: nie mogę zapisać znacznika przebiegu `.claude/run-state/orchestrating.json`. - `Write` odmówił, bo traktuje ścieżkę `.claude/…` jako plik wrażliwy i wymaga zgody, której ta sesja nie może udzielić. - Wariant przez `Bash` (`mkdir` plus `printf >`) też wymaga zatwierdzenia i też nie przeszedł. - Obejścia tej blokady przez przekierowanie powłoki nie robię. Znacznik włącza tryb STRICT, więc nie pominę go ani nie podrobię (ORC-002). Nic jeszcze nie uruchomiłem: krok 2 (`orchestrate-prepare.mjs`), Workflow i staging czekają. Wystarczy jedno z dwóch: - dodać regułę zezwalającą na zapis w `.claude/run-state/**` (np. `Write(.claude/run-state/*)` w `.claude/settings.local.json`), albo - utworzyć plik ręcznie, z treścią: `{\"task_id\":\"TS-ARCH-REQUIRE-USERID-NE-001\",\"session_id\":\"d7016647-b487-4221-bfad-a4e1e67830e0\",\"ts\":\"2026-11-28T12:26:28Z\"}`. Potem uruchom `/orchestrate TS-ARCH-REQUIRE-USERID-NE-001` ponownie. Analiza `TS-ARCH-REQUIRE-USERID-NE-001.analysis.md` leży w drzewie jako nieśledzona, a `runtime.yml` istnieje.",
+      "changedFiles": 0,
+      "golden": {
+        "files": {
+          "golden": 6,
+          "actual": 0,
+          "hit": 0,
+          "recall": 0,
+          "precision": null,
+          "jaccard": 0,
+          "missing": [
+            "src/contexts/neighborhood-economy/application/booking/__tests__/require-user-id-no-session.spec.ts",
+            "src/contexts/neighborhood-economy/application/booking/commands/cancel-booking/handler.ts",
+            "src/contexts/neighborhood-economy/application/booking/commands/confirm-booking/handler.ts",
+            "src/contexts/neighborhood-economy/application/booking/commands/create-booking/handler.ts",
+            "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-job-request/__tests__/user-context-no-session.spec.ts",
+            "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-job-request/handler.ts"
+          ],
+          "extra": []
+        },
+        "tests": {
+          "golden": 2,
+          "actual": 0,
+          "hit": 0,
+          "recall": 0,
+          "missing": [
+            "src/contexts/neighborhood-economy/application/booking/__tests__/require-user-id-no-session.spec.ts",
+            "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-job-request/__tests__/user-context-no-session.spec.ts"
+          ],
+          "extra": []
+        }
+      },
+      "telemetry": {
+        "runs": 0,
+        "steps": 0,
+        "byRole": {},
+        "finalOutcome": null,
+        "finalGate": [],
+        "costUsdTelemetry": 0
+      },
+      "worktree": "/tmp/claude-1000/-opt-projects--claude-patterns-eval-003/d7016647-b487-4221-bfad-a4e1e67830e0/scratchpad/orch/wt-TS-ARCH-REQUIRE-USERID-NE-001",
+      "telemetryDir": "/tmp/claude-1000/-opt-projects--claude-patterns-eval-003/d7016647-b487-4221-bfad-a4e1e67830e0/scratchpad/orch/telemetry-TS-ARCH-REQUIRE-USERID-NE-001",
+      "injected": null,
+      "score": {
+        "outcome": "not-started"
+      }
+    }
+  ],
+  "summary": {
+    "replayed": 1,
+    "spentUsd": 0.2069
+  },
+  "cost": {
+    "totalUsd": 0.7734
+  },
+  "attempts": [
+    {
+      "costUsd": 0.5665,
+      "note": "1. próba: ten sam efekt (0 plików, 0 zdarzeń); tekst odpowiedzi nie był jeszcze zapisywany"
+    },
+    {
+      "costUsd": 0.2069,
+      "note": "2. próba (diagnostyczna): odpowiedź w runs[0].answer"
+    }
+  ]
+}
