@@ -17,6 +17,12 @@ import { eventsDir, normalizeOutcome } from './telemetry-events.mjs';
 
 export const RUN_REASONS = ['first', 'resume', 'redo', 'rerun'];
 
+// ORC-179: `verifySample` ma sens tylko jako liczba z przedziału otwartego (0, 1): tyle samo rozumie szablon (`verifySampleRate`).
+export const isSampleRate = (v) => typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 1;
+// Id warstwy w `run.verifySkipped`: ten sam kształt co id kroków i `blamed` (bez ścieżek i treści), do 64 sztuk.
+const LAYER_ID_RE = /^[A-Za-z0-9:_.-]{1,80}$/;
+const MAX_SKIPPED = 64;
+
 // Wynik poprzedniego przebiegu → powód następnego. Brak `run.end` (przebieg przerwany, zdarzenie nie dotarło) = wznowienie:
 // nikt nie zamknął poprzedniej pracy, więc następny przebieg ją kontynuuje.
 const INTERRUPTED = new Set(['halted', 'killed', 'failed', 'died', 'unknown']);
@@ -88,6 +94,8 @@ export function buildRunFlags(out) {
   if (flags.delegation === 'on' && typeof o.delegation.holdout === 'number' && o.delegation.holdout >= 0 && o.delegation.holdout <= 0.5) {
     flags.delegationHoldout = o.delegation.holdout;
   }
+  // ORC-179: tylko przy włączonej opcji; bez niej flagi bajt w bajt jak przed zmianą.
+  if (isSampleRate(o.verifySample)) flags.verifySample = o.verifySample;
   return flags;
 }
 
@@ -119,7 +127,13 @@ export function sanitizeRunMeta(raw) {
     if (f.gateR2Model === 'auto' || f.gateR2Model === 'sonnet') flags.gateR2Model = f.gateR2Model;
     if (f.delegation === 'off' || f.delegation === 'on') flags.delegation = f.delegation;
     if (typeof f.delegationHoldout === 'number' && f.delegationHoldout >= 0 && f.delegationHoldout <= 0.5) flags.delegationHoldout = f.delegationHoldout;
+    if (isSampleRate(f.verifySample)) flags.verifySample = f.verifySample;
     if (Object.keys(flags).length) out.flags = flags;
+  }
+  // ORC-179: warstwy, w których weryfikator pominęło próbkowanie (`result.verifySample.skipped`). Pole obecne tylko przy włączonym
+  // próbkowaniu (puste = żadna warstwa nie została pominięta); brak pola = próbkowanie wyłączone albo przebieg sprzed zmiany.
+  if (Array.isArray(raw.verifySkipped)) {
+    out.verifySkipped = [...new Set(raw.verifySkipped.filter((x) => typeof x === 'string' && LAYER_ID_RE.test(x)))].slice(0, MAX_SKIPPED);
   }
   return Object.keys(out).length ? out : null;
 }

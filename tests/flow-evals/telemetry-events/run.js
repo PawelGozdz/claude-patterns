@@ -776,6 +776,52 @@ const tests = [
       return null;
     },
   },
+  {
+    // TASK-ORC-VERIFY-SAMPLING-001 (ORC-179): `run.start` odróżnia warstwę pominiętą przez próbkowanie od zweryfikowanej:
+    // flaga `flags.verifySample` (opcja włączona) i `run.verifySkipped` (id pominiętych warstw). Bez opcji zdarzenia bez zmian.
+    name: 'verify-sample-flag-and-skipped-layers-reach-run-start-and-are-absent-without-the-option',
+    run(t, L, R, RM) {
+      const base = { kind: 'run.start', process: 'orchestrate', project: 'demo', runId: 'wf_vs', taskRef: 'TS-X-001' };
+      const ok = (run) => t.validateEvent(t.buildEvent({ ...base, run }));
+      if (ok({ flags: { verifySample: 0.3 }, verifySkipped: ['application:producer'] }).length) return 'poprawna flaga i lista odrzucone: ' + ok({ flags: { verifySample: 0.3 }, verifySkipped: ['a'] }).join('; ');
+      if (ok({ verifySkipped: [] }).length) return 'pusta lista pominiętych (próbkowanie włączone, nic nie pominięto) odrzucona';
+      const bad = {
+        'verifySample = 0': { flags: { verifySample: 0 } },
+        'verifySample = 1': { flags: { verifySample: 1 } },
+        'verifySample > 1': { flags: { verifySample: 1.5 } },
+        'verifySample tekstem': { flags: { verifySample: '0.3' } },
+        'verifySkipped nie tablicą': { verifySkipped: 'a' },
+        'verifySkipped z liczbą': { verifySkipped: [1] },
+        'verifySkipped > 64': { verifySkipped: Array.from({ length: 65 }, (_, i) => 'l' + i) },
+      };
+      for (const [name, run] of Object.entries(bad)) if (!ok(run).length) return `„${name}" przeszło walidację`;
+      if (!t.validateEvent(t.buildEvent({ ...base, verifySkipped: ['a'] })).length) return '`verifySkipped` poza obiektem `run` przeszło walidację';
+      // prepare → flagi: tylko przy włączonej opcji (stare flagi bajt w bajt)
+      const off = RM.buildRunFlags({ verifySample: null });
+      if (JSON.stringify(off) !== JSON.stringify({ gateDelta: false, gateDiff: false, gateR2Model: 'auto', delegation: 'off' })) return 'flagi bez opcji zmieniły kształt: ' + JSON.stringify(off);
+      for (const v of [0, 1, -1, 2, 'x', NaN]) if ('verifySample' in RM.buildRunFlags({ verifySample: v })) return `buildRunFlags przepuścił ${JSON.stringify(v)}`;
+      if (RM.buildRunFlags({ verifySample: 0.5 }).verifySample !== 0.5) return 'buildRunFlags zgubił poprawną wartość';
+      // sanitize: ważne zostaje (z deduplikacją i odrzuceniem śmieci), pusta lista też, brak pola = brak klucza
+      const s = RM.sanitizeRunMeta({ flags: { verifySample: 0.5 }, verifySkipped: ['a:b', 'a:b', 'x y', 5, '', 'c'] });
+      if (JSON.stringify(s) !== JSON.stringify({ flags: { verifySample: 0.5 }, verifySkipped: ['a:b', 'c'] })) return 'sanitize: ' + JSON.stringify(s);
+      const empty = RM.sanitizeRunMeta({ verifySkipped: [] });
+      if (JSON.stringify(empty) !== JSON.stringify({ verifySkipped: [] })) return 'pusta lista pominiętych zgubiona: ' + JSON.stringify(empty);
+      if ('verifySkipped' in (RM.sanitizeRunMeta({ seq: 1, verifySkipped: 'a' }) || {})) return 'nietablicowe verifySkipped przeszło sanitize';
+      if (RM.sanitizeRunMeta({ flags: { verifySample: 2 } }) !== null) return 'flaga spoza (0, 1) przeszła sanitize';
+      // konwerter: run.start dostaje pola, a przebieg bez nich zdarzenie bez klucza
+      const run = { type: 'run', runId: 'wf_vs-1', ts: '2026-11-29T10:00:00.000Z', workflowName: 'orchestrate', taskRef: 'TS-VS-001', status: 'completed', finalVerdict: 'GO', costUsd: 1, totalToolCalls: 2, durationMs: 9 };
+      const step = { type: 'step', runId: 'wf_vs-1', agentId: 'a1', label: 'domain:rules-impl', outcome: 'ok', ts: '2026-11-29T10:00:01.000Z', workflowName: 'orchestrate', agentType: 'x', model: 'claude-sonnet-5-5', attempt: 1, toolCalls: 1, durationMs: 1, inputTokens: 1, outputTokens: 1, cacheReadTokens: 1, cacheWriteTokens: 1, costUsd: 0.1 };
+      const meta = { seq: 1, reason: 'first', flags: { gateDelta: false, gateDiff: false, gateR2Model: 'auto', delegation: 'off', verifySample: 0.4 }, verifySkipped: ['domain:rules'] };
+      const evs = L.legacyRunToEvents({ steps: [step], run: { ...run, runMeta: meta }, project: 'demo' });
+      const bad2 = evs.map((f) => t.validateEvent(t.buildEvent(f))).find((e) => e.length);
+      if (bad2) return 'zdarzenie niezgodne ze schematem: ' + bad2.join('; ');
+      const start = evs.find((e) => e.kind === 'run.start');
+      if (start.run.flags.verifySample !== 0.4 || JSON.stringify(start.run.verifySkipped) !== JSON.stringify(['domain:rules'])) return 'run.start.run: ' + JSON.stringify(start.run);
+      const plain = L.legacyRunToEvents({ steps: [step], run: { ...run, runMeta: { seq: 1, reason: 'first', flags: { gateDelta: false } } }, project: 'demo' }).find((e) => e.kind === 'run.start');
+      if ('verifySkipped' in plain.run || 'verifySample' in plain.run.flags) return 'przebieg bez próbkowania dostał pola próbkowania: ' + JSON.stringify(plain.run);
+      return null;
+    },
+  },
 ];
 
 (async () => {

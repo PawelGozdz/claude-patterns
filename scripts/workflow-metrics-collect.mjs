@@ -244,7 +244,8 @@ export function runResultFields(wf) {
     plan: sanitizePlan(r.telemetryPlan),
     engine: typeof r.engine === 'string' && /^[0-9a-f]{7,40}$/.test(r.engine) ? r.engine : null,
     // TASK-OBS-020: numer i powód przebiegu + flagi eksperymentów (null = przebieg sprzed zmiany).
-    runMeta: sanitizeRunMeta(r.runMeta),
+    // ORC-179: warstwy pominięte przez próbkowanie weryfikatora (`result.verifySample.skipped`) dochodzą do `run.start.run.verifySkipped`.
+    runMeta: sanitizeRunMeta(r.verifySample && Array.isArray(r.verifySample.skipped) ? { ...(r.runMeta || {}), verifySkipped: r.verifySample.skipped } : r.runMeta),
     // TASK-OBS-012: które warstwy wskazują naruszenia pierwszej bramki końcowej (null = nie da się ustalić).
     gateBlame: blameFromResult(r),
     // ORC-167: powód werdyktu bramki końcowej (przyczyna, reguły, gałąź maszynowa, delta) i miejsce zatrzymania.

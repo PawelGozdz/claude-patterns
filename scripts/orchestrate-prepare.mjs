@@ -1135,6 +1135,9 @@ function main() {
     // ORC-168 (TASK-ORC-GATE-COST-001): 'sonnet' = runda 2 bramki końcowej na Sonnecie, ale TYLKO gdy działa tryb delty
     // (`gateDelta`) i naprawa coś zmieniła. 'auto' (domyślnie) = bez zmian: runda 2 dziedziczy model rundy 1 (Opus dla tasków z threat_model).
     gateR2Model: 'auto',
+    // ORC-179 (TASK-ORC-VERIFY-SAMPLING-001): liczba z (0, 1) (przez --overrides) = udział warstw, które WERYFIKUJEMY, gdy sonda jest w pełni
+    // zielona (pierwsza próba po zwykłej implementacji); reszta zamyka się na sondzie. null (domyślnie) = weryfikator na każdej warstwie jak dotąd.
+    verifySample: null,
     // ORC-139: false (przez --overrides) wyłącza wiązanie werdyktów z hashem drzewa; `treeHashExclude` dokłada
     // ścieżki (względem korzenia repo) pomijane w haszu obok wbudowanych artefaktów silnika.
     treeBinding: true,
@@ -1204,6 +1207,16 @@ function main() {
     try { ov = JSON.parse(readFileSync(args.overrides, 'utf8')); } catch (e) { die(EXIT.USAGE, `--overrides: nie da się wczytać ${args.overrides}: ${e.message}`); }
     out = applyOverrides(out, ov);
     out.overridesFile = args.overrides;
+  }
+  // ORC-179: wartość spoza (0, 1) szablon traktuje jako wyłączoną opcję; ostrzeżenie, żeby literówka nie wyglądała na działający eksperyment.
+  if (out.verifySample !== null && out.verifySample !== undefined) {
+    const p = out.verifySample;
+    if (typeof p === 'number' && Number.isFinite(p) && p > 0 && p < 1) {
+      out.warnings.push(`verifySample ${p}: weryfikator warstwy pominę na ok. ${Math.round((1 - p) * 100)}% warstw z w pełni zieloną sondą w 1. próbie (eksperyment, ORC-179)`);
+    } else {
+      out.warnings.push(`verifySample ${JSON.stringify(p)} poza przedziałem (0, 1) — opcja wyłączona, weryfikator działa na każdej warstwie`);
+      out.verifySample = null;
+    }
   }
   // ORC-130: ORC-124 chroni pliki brudne przed startem jako cudzą pracę. Gdy drzewo niesie pracę
   // SAMEGO taska (wznowienie po layers_done, warstwy zrobione ręcznie), ta ochrona wyłącza z

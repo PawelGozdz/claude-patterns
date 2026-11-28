@@ -2737,7 +2737,130 @@ const CASES = (c) => [
       return null;
     },
   },
+  ...verifySampleCases(c),
 ];
+
+// ── TASK-ORC-VERIFY-SAMPLING-001 (ORC-179): próbkowanie weryfikatora warstwy przy w pełni zielonej sondzie ───────────
+function verifySampleCases(c) {
+  const green = { typecheck: 'pass', tests: 'pass', lint: 'pass' };
+  const mkLayer = (id, checks = ['typecheck', 'test', 'lint']) => ({ id, dirs: ['src/x/'], checks });
+  const base = (extra = {}) => ({ ...ARGS, baseSha: 'abc123', ...extra });
+  const decide = (a, layer, probe = green, over = {}) => c.verifySampleDecision(a, layer, probe, over.files || ['src/x/a.ts'], over.mode || 'implement', over.attempt || 1, over.silentDeaths || 0);
+  // Identyfikatory różniące się na całej długości, jak prawdziwe warstwy (`application:producer`, `infrastructure:audit-append`).
+  // Numeracja `layer-0..999` skupia FNV-1a (zmienia się tylko ostatni bajt), więc dawałaby udziały przesunięte o kilkanaście punktów
+  // procentowych: ta sama własność dotyczy holdoutu delegacji i jest opisana w zadaniu, nie w teście.
+  let lcg = 12345;
+  const word = () => { let s = ''; for (let k = 0; k < 12; k++) { lcg = (Math.imul(lcg, 1103515245) + 12345) >>> 0; s += 'abcdefghijklmnopqrstuvwxyz0123456789:-'[(lcg >>> 16) % 38]; } return s; };
+  const ids = Array.from({ length: 1000 }, () => word());
+  return [
+    {
+      name: 'verify-sample-rate-accepts-only-the-open-interval-0-1',
+      run() {
+        for (const v of [undefined, null, false, true, 0, 1, -0.1, 1.5, '0.5', NaN, Infinity, [], {}]) {
+          if (c.verifySampleRate({ verifySample: v }) !== null) return 'wartość ' + JSON.stringify(v) + ' włączyła próbkowanie';
+        }
+        if (c.verifySampleRate(null) !== null || c.verifySampleRate({}) !== null) return 'brak argumentów nie wyłącza opcji';
+        for (const v of [0.001, 0.3, 0.999]) if (c.verifySampleRate({ verifySample: v }) !== v) return 'poprawna wartość ' + v + ' odrzucona';
+        return null;
+      },
+    },
+    {
+      name: 'verify-sample-draw-is-deterministic-close-to-the-share-and-ignores-the-run-id',
+      run() {
+        const a = base({ verifySample: 0.3 });
+        const verified = (arg) => ids.filter((id) => decide(arg, mkLayer(id)).skip === false);
+        const share = verified(a).length / ids.length;
+        if (share < 0.25 || share > 0.35) return 'udział weryfikowanych ' + share + ' daleko od 0,3';
+        if (JSON.stringify(verified(a)) !== JSON.stringify(verified(a))) return 'wybór nie jest deterministyczny';
+        if (JSON.stringify(verified(a)) !== JSON.stringify(verified({ ...a, runId: 'wf_inny', resumeFromRunId: 'wf_x' }))) return 'runId wpływa na wybór (wznowienie dałoby inną próbę)';
+        const other = base({ verifySample: 0.3, task: { ...ARGS.task, id: 'TS-INNE-002' } });
+        if (JSON.stringify(verified(a)) === JSON.stringify(verified(other))) return 'inne zadanie dostało identyczny podział warstw (ziarno bez zadania)';
+        const wide = ids.filter((id) => decide(base({ verifySample: 0.9 }), mkLayer(id)).skip === false).length / ids.length;
+        const narrow = ids.filter((id) => decide(base({ verifySample: 0.1 }), mkLayer(id)).skip === false).length / ids.length;
+        return narrow < 0.15 && wide > 0.85 ? null : 'udziały dla 0,1 i 0,9: ' + narrow + ', ' + wide;
+      },
+    },
+    {
+      name: 'verify-sample-split-is-independent-of-the-delegation-holdout-split',
+      run() {
+        // Ten sam hash w obu losowaniach dałby: każda warstwa z holdoutu (hash < 0,3) zawsze weryfikowana (hash < 0,3), czyli wspólnie 30%.
+        // Przy niezależnych losowaniach część wspólna to ok. 0,3 × 0,3 = 9%.
+        const probe = { typecheck: 'pass', tests: 'pass', projectLint: 'pass' };
+        const a = base({ patterns: DELEGATION_PATTERNS, delegation: { rules: ['command-handler-pattern_summary#CH5'], holdout: 0.3 }, verifySample: 0.3 });
+        let both = 0;
+        for (const id of ids) {
+          const layer = mkLayer(id, ['lint-ratchet']);
+          const inHoldout = c.delegationFor(a, layer, probe).mode === 'holdout';
+          const sampledIn = decide(a, layer, probe).skip === false;
+          if (inHoldout && sampledIn) both++;
+        }
+        const share = both / ids.length;
+        return share > 0.04 && share < 0.15 ? null : 'część wspólna holdoutu i próby ' + share + ' (niezależne losowania dają ok. 0,09)';
+      },
+    },
+    {
+      name: 'verify-sample-off-gives-no-decision-for-any-layer-and-any-invalid-value',
+      run() {
+        for (const v of [undefined, null, false, 0, 1, -1, 2, 'tak', NaN]) {
+          const a = base(v === undefined ? {} : { verifySample: v });
+          for (const id of ids.slice(0, 50)) if (decide(a, mkLayer(id)) !== null) return 'wartość ' + JSON.stringify(v) + ' dała decyzję dla ' + id;
+        }
+        return null;
+      },
+    },
+    {
+      name: 'verify-sample-qualifies-only-first-attempt-after-plain-implementation-with-full-green-probe',
+      run() {
+        // p tak małe, że niemal każda warstwa jest pominięta, więc `null` może pochodzić wyłącznie z braku kwalifikacji.
+        const a = base({ verifySample: 0.0001 });
+        const layer = mkLayer('application');
+        if (!decide(a, layer) || decide(a, layer).skip !== true) return 'warstwa kwalifikowana nie została pominięta przy p = 0,0001 (zła kalibracja testu?)';
+        const no = (name, got) => (got === null ? null : name + ' dostało decyzję ' + JSON.stringify(got));
+        const cases = [
+          ['druga próba', decide(a, layer, green, { attempt: 2 })],
+          ['tryb verify-existing', decide(a, layer, green, { mode: 'verify-existing' })],
+          ['po cichej śmierci', decide(a, layer, green, { silentDeaths: 1 })],
+          ['pusty zakres', decide(a, layer, green, { files: [] })],
+          ['brak sondy', decide(a, layer, null)],
+          ['typecheck czerwony', decide(a, layer, { ...green, typecheck: 'fail' })],
+          ['testy czerwone', decide(a, layer, { ...green, tests: 'fail' })],
+          ['typecheck odroczony', decide(a, layer, { ...green, typecheck: 'deferred' })],
+          ['testy odroczone', decide(a, layer, { ...green, tests: 'deferred' })],
+          ['lint czerwony', decide(a, layer, { ...green, lint: 'fail' })],
+          ['sonda ślepa (same skipped)', decide(a, layer, { typecheck: 'skipped', tests: 'skipped' })],
+          ['zadeklarowane testy pominięte', decide(a, mkLayer('application', ['typecheck', 'test']), { typecheck: 'pass', tests: 'skipped' })],
+          ['conformance zadeklarowane, brak pola', decide(a, mkLayer('application', ['typecheck', 'conformance']), { typecheck: 'pass', tests: 'pass' })],
+          ['lint-ratchet zadeklarowany, skipped', decide(a, mkLayer('application', ['typecheck', 'lint-ratchet']), { typecheck: 'pass', tests: 'pass', projectLint: 'skipped' })],
+          ['projectLint czerwony', decide(a, mkLayer('application', ['lint-ratchet']), { typecheck: 'pass', tests: 'pass', projectLint: 'fail' })],
+          ['zero `pass` w typecheck i testach', decide(a, layer, { lint: 'pass' })],
+        ];
+        for (const [name, got] of cases) { const e = no(name, got); if (e) return e; }
+        // pozytywy: niezadeklarowana kontrola z `skipped` nie jest ślepą sondą
+        const noTests = decide(a, mkLayer('domain', ['typecheck', 'lint']), { typecheck: 'pass', tests: 'skipped', lint: 'pass' });
+        if (!noTests || noTests.skip !== true) return 'warstwa bez zadeklarowanych testów (tests: skipped) nie kwalifikuje się do próbkowania';
+        const onlyTests = decide(a, mkLayer('testing', ['test']), { tests: 'pass', typecheck: 'skipped' });
+        if (!onlyTests) return 'warstwa z samymi testami (typecheck niezadeklarowany) nie kwalifikuje się';
+        return null;
+      },
+    },
+    {
+      name: 'layer-loop-samples-after-the-verifier-slot-check-and-before-the-verifier-call',
+      run() {
+        const src = fs.readFileSync(TEMPLATE, 'utf8');
+        const at = (re) => { const m = re.exec(src); return m ? m.index : -1; };
+        const delta = at(/const deltaFail = deltaGateFails\(/);
+        const slot = at(/if \(!verifyAgent\) \{/);
+        const sample = at(/const sample = verifySampleDecision\(a, layer, probe, layerFiles, mode, attempt, silentDeaths\)/);
+        const ask = at(/verdict = await ask\(buildVerifierPrompt\(/);
+        if ([delta, slot, sample, ask].some((i) => i < 0)) return 'nie znaleziono jednego z miejsc: ' + JSON.stringify({ delta, slot, sample, ask });
+        if (!(delta < slot && slot < sample && sample < ask)) return 'próbkowanie nie leży między slotem weryfikatora a jego wywołaniem: ' + JSON.stringify({ delta, slot, sample, ask });
+        if (!/settled = \{ id: layer\.id, status: 'GO', files: layerFiles, attempts: attempt, verifySkipped: 'sample' \}/.test(src)) return 'pominięta warstwa nie jest oznaczona w settled';
+        if (!/if \(verifySampleRate\(a\) !== null\) report\.verifySample = \{ rate: verifySampleRate\(a\), skipped: \[\], sampledIn: \[\] \}/.test(src)) return 'ślad próbkowania w raporcie nie jest warunkowany opcją';
+        return null;
+      },
+    },
+  ];
+}
 
 // ── bieg ─────────────────────────────────────────────────────────────────────────
 (async () => {

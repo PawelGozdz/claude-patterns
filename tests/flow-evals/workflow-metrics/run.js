@@ -326,6 +326,14 @@ async function main() {
       check('run: halt na warstwie → finalVerdict null, endedAt=layer, haltLayer/haltCause', h.finalVerdict === null && h.endedAt === 'layer' && h.haltLayer === 'testing:b' && h.haltCause === 'code', JSON.stringify(h));
       check('endedAt: brak wyniku skryptu → no-result', endedAtOf(undefined) === 'no-result' && endedAtOf({ layers: [] }) === 'complete');
       check('ruleIdsOf: brak pola → null, [] → []', ruleIdsOf(undefined) === null && JSON.stringify(ruleIdsOf([])) === '[]');
+      // ORC-179: warstwy pominięte przez próbkowanie weryfikatora (`result.verifySample.skipped`) → `runMeta.verifySkipped`
+      const vs = runResultFields({ result: { runMeta: { seq: 1, reason: 'first', flags: { gateDelta: false, verifySample: 0.3 } }, verifySample: { rate: 0.3, skipped: ['domain:a', 'domain:a', 'x y'], sampledIn: ['testing:b'] } } }).runMeta;
+      check('próbkowanie: runMeta niesie flagę i unikalne, poprawne id pominiętych warstw', vs && vs.flags.verifySample === 0.3 && JSON.stringify(vs.verifySkipped) === JSON.stringify(['domain:a']), JSON.stringify(vs));
+      const vsEmpty = runResultFields({ result: { verifySample: { rate: 0.3, skipped: [], sampledIn: ['a'] } } }).runMeta;
+      check('próbkowanie: nic nie pominięto → pusta lista (włączone, ale bez pominięć), nie brak pola', vsEmpty && Array.isArray(vsEmpty.verifySkipped) && vsEmpty.verifySkipped.length === 0, JSON.stringify(vsEmpty));
+      const vsOff = runResultFields({ result: { runMeta: { seq: 2, reason: 'redo', flags: { gateDelta: true } } } }).runMeta;
+      check('próbkowanie (negatyw): bez `result.verifySample` runMeta bez pola verifySkipped', vsOff && !('verifySkipped' in vsOff) && vsOff.seq === 2, JSON.stringify(vsOff));
+      check('próbkowanie (negatyw): bez runMeta i bez próbkowania runMeta = null jak dotąd', runResultFields({ result: {} }).runMeta === null);
     }
 
     // nieaktualny snapshot (wznowienie pod tym samym runId)

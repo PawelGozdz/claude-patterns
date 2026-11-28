@@ -25,6 +25,25 @@
 
 ---
 
+## 2026-11-28 — Weryfikator warstwy: K5 z telemetrii i opcja `verifySample`, domyślnie wyłączona (TASK-ORC-VERIFY-SAMPLING-001, ORC-179)
+
+**Zmiana:** (1) K5: lista reguł z NO_GO bramki końcowej po GO weryfikatorów, z klasą każdej reguły, w zadaniu; liczby odtwarza `scripts/gate-after-verifier-report.mjs`. (2) Opcja `verifySample` (`--overrides {"verifySample": 0.5}`): przy sondzie w pełni zielonej, w pierwszej próbie po zwykłej implementacji, weryfikator idzie na wylosowanej części warstw, reszta zamyka się na sondzie. Losowanie tym samym hashem co holdout delegacji, z solą. Telemetria: `run.start.run.flags.verifySample` i `run.start.run.verifySkipped`. Bez opcji zachowanie, prompty, raport i zdarzenia bez zmian. Prompt weryfikatora i reguły lintu bez zmian w tej turze.
+**Dlaczego:** w telemetrii 2026-10..11 bramka końcowa dała 164 NO_GO w 124 przebiegach, a każdy z nich dotyczy kodu, który weryfikatory warstw wcześniej przepuściły (bramka startuje dopiero po GO wszystkich warstw). Powód NO_GO niesie tylko `step.ruleHits`, od 2026-11-11: 36 NO_GO (31 przebiegów), z czego w 21 same `new` (ustalenie bez znanej reguły). Z 51 par krok i reguła: 9 sprawdzalnych kodem (`de3`, `ch5`, `a5`, `vo3`, `n2`, `sp10`, `tp5`), 3 widoczne w jednej warstwie (`sep1`, `sep2`, `n6`), 4 widoczne dopiero między warstwami, 7 bez możliwości przypisania (`n4`, `d2`, `d3`, `d7`, `d12`: identyfikator wieloznaczny albo spoza kart tego repo) i 28 `new`. Po jednym wystąpieniu na większość reguł, więc to opis, nie podstawa do zmiany promptu. Górna granica zysku z `verifySample`: weryfikator w 1. próbie to 9,9% kosztu kroków (201 z 2038 USD w listopadzie), a sondę w pełni zieloną ma najwyżej 67,5% warstw, więc przy udziale 0,5 oszczędność nie przekroczy ok. 3,3% kosztu przebiegu. Weryfikator w 1. próbie daje GO w 95,1% kroków (445).
+**Odrzucone:**
+- zmiana promptu weryfikatora albo nowa reguła lintu na podstawie 3 par w jednej warstwie (jedno wystąpienie na regułę, brak pomiaru fałszywych trafień na prawdziwym kodzie bez wejścia do cudzego repo);
+- próbkowanie także po czerwonej sondzie i po NO_GO weryfikatora (tam weryfikator ma największą szansę coś znaleźć; opcja obejmuje tylko pierwszą próbę);
+- wartość 0 jako „nie weryfikuj niczego" (wartość spoza przedziału (0, 1) wyłącza opcję, bo literówka nie może wyłączyć weryfikatora);
+- ta sama sól co holdout delegacji (identyczne ziarno: warstwy z grupy kontrolnej byłyby dokładnie warstwami weryfikowanymi; test niezależności to pilnuje);
+- zmiana `delegationHash`, choć grupuje wyniki przy identyfikatorach różniących się ostatnim znakiem (przesunęłaby przydział holdoutu w trwającym pilotażu);
+- wpis do `config/orchestrate-experiments.json` (ten mechanizm zna tylko wartości logiczne i wyliczenia);
+- podbicie wersji w `METADATA.yml` (wersje zmieniają commity `chore(release)`, a wpis idzie do `[Unreleased]` w `CHANGELOG.md`).
+**Status:** experimental (kod i testy gotowe, opcja wyłączona; pomiar kosztu i NO_GO bramki z opcją i bez czeka na część 2 EVAL-003, nie uruchamiano płatnych przebiegów). Otwarte:
+1. Pola, które rozstrzygnęłyby K5: `ruleHits[].layer` (lokalnie) i lista kart w prompcie weryfikatora. Bez nich nie odróżnię „reguły nie było w kartach" od „weryfikator ją widział i przepuścił" (0 z 51 reguł bramki pokrywa się z trafieniami weryfikatora w tym samym przebiegu, ale weryfikator prawie nie raportuje trafień: 30 niepustych `ruleHits` na 643 kroki).
+2. Normalizacja `ruleId` nie scala `safe-error-propagation:n2` z `safe-error-propagation-pattern:n2` (ta sama reguła, dwie nazwy karty).
+3. Numer ORC-179 wzięto, bo claim ORC-178 leżał jeszcze niezacommitowany w worktree `_claude-patterns-gate-model`; ORC-178 jest od tego czasu scalony (`dc8ebaa`), konfliktów w kodzie nie było.
+
+---
+
 ## 2026-11-28 — Bramka końcowa: wariant A, Sonnet domyślnie, Opus dla zadań wrażliwych (TASK-ORC-GATE-MODEL-001)
 
 **Zmiana:** w wyborze modelu bramki żadnej zmiany (`modelFor` bez zmian); po zgodzie właściciela na odczyt analiz dopisana poprawka regexu `securitySensitive` (ORC-178, uzupełnienie niżej). Właściciel wybrał wariant A: `modelFor('final')` zostaje, tryb `auto` daje Sonneta, a model sesji (Opus) dostają tylko zadania z `securitySensitive`, czyli z niepustym `threat_model` w analizie. Wariant B (Sonnet wszędzie, wyzwalacz po ścieżkach plików zamiast `securitySensitive`) jest odrzucony i nie ma po nim śladu w kodzie. Poprawiony został tylko opis zadania: słowa `auth`, `session`, `token` wyzwalają etap `threat-model` w `/analyze` (`when:` bloku `nestjs`), a bramka patrzy dopiero na wpis `threat_model` w gotowej analizie.

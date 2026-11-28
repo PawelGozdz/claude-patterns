@@ -56,6 +56,9 @@ Powody werdyktów (ORC-167; tylko identyfikatory i krótkie kody, stare rekordy 
   `run.round1Verdict` / `round1Cause` / `round1RuleIds` (bramka przed rundą naprawczą), `run.finalOverrides`
   (które gałęzie maszynowe zmieniły werdykt bramki LLM: `conformance`, `unverified-scope`, `minor-repair-red`,
   `no-verdict`, `stale-tree`, w formie `gałąź@runda`), `run.gateDelta` (czy runda 2 szła w trybie delty).
+- `run.start.run.flags.verifySample` (opcja próbkowania weryfikatora włączona, wartość = udział warstw weryfikowanych; brak pola =
+  wyłączona) i `run.start.run.verifySkipped` (id warstw, w których weryfikatora pominęło próbkowanie; pole obecne, nawet puste,
+  tylko przy włączonej opcji, ORC-179). Warstwa zweryfikowana ma krok `verifier`, pominięta go nie ma.
 - `run.endedAt` (`final-gate` | `layer` | `complete` | `no-result`), `run.haltLayer`, `run.haltCause` — wyjaśniają
   `finalVerdict: null`: przebieg zatrzymał się na warstwie, zanim bramka końcowa mogła się odbyć.
 - Przebieg wznowiony pod tym samym `runId` rośnie po zebraniu; kolektor dopisuje wtedy nowszy rekord `run`

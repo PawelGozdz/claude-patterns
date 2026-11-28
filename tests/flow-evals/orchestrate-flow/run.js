@@ -41,8 +41,9 @@ const ARGS = {
 // round1: 'NO_GO' (domyślnie) albo 'GO'. Zwraca { report, calls, unknown }.
 // implNote / verifyNote: `deviation_note` zwracane przez implementera i weryfikatora warstwy (nie bramki końcowej).
 // layerNoGoOnce: pierwszy werdykt weryfikatora warstwy to NO_GO (druga próba implementera).
-async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, implNote = null, verifyNote = null, layerNoGoOnce = false } = {}) {
+async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, implNote = null, verifyNote = null, layerNoGoOnce = false, probeRedOnce = false } = {}) {
   let layerNoGoLeft = layerNoGoOnce ? 1 : 0;
+  let probeRedLeft = probeRedOnce ? 1 : 0; // pierwsza sonda warstwy czerwona (typecheck), kolejne zielone
   const calls = [];
   const unknown = [];
   let fingerprints = 0;
@@ -61,7 +62,10 @@ async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, impl
       }
       return { verdict: 'GO', violations: [], rationale: 'r', ...(verifyNote && !label.startsWith('final-gate') ? { deviation_note: verifyNote } : {}) };
     }
-    if ('typecheck' in props) return { typecheck: 'pass', tests: 'pass', lint: 'pass' };
+    if ('typecheck' in props) {
+      if (probeRedLeft && label.endsWith('-checks-1')) { probeRedLeft--; return { typecheck: 'fail', tests: 'pass', lint: 'pass', tail: 'TS2322: x' }; }
+      return { typecheck: 'pass', tests: 'pass', lint: 'pass' };
+    }
     if ('fingerprint' in props) return { fingerprint: 'fp' + fingerprints++ };
     if ('files' in props) return { files: ['src/infrastructure/a.ts'], commits: 0 };
     if ('removed' in props) return { removed: [] };
@@ -395,7 +399,94 @@ const CASES = [
       return n && n.category === 'config' && n.text === 'rola agenta nie pasuje do stosu' && n.from === 'implementer' ? null : `notatka tekstowa: ${JSON.stringify(layer && layer.deviation_notes)}`;
     },
   },
+  // ── TASK-ORC-VERIFY-SAMPLING-001 (ORC-179): próbkowanie weryfikatora warstwy ───────────────────────────────────────
+  {
+    // Bez opcji (i przy każdej wartości spoza (0, 1)) przebieg jest ten sam co dotąd: te same wywołania, te same prompty, ten sam raport.
+    name: 'verify-sample-off-leaves-calls-prompts-and-report-unchanged',
+    async run() {
+      const want = await runFlow({}, { round1: 'GO' });
+      if (!want.calls.some((x) => x.label === 'infrastructure-verify')) return 'przebieg bazowy nie woła weryfikatora warstwy (atrapa się rozjechała)';
+      if ('verifySample' in want.report) return 'raport bazowy ma ślad próbkowania';
+      const sig = (r) => JSON.stringify({ calls: r.calls.map((x) => [x.label, x.prompt, x.model]), report: r.report });
+      for (const v of [null, false, 0, 1, -0.5, 1.5, 'tak', NaN]) {
+        const got = await runFlow({ verifySample: v }, { round1: 'GO' });
+        if (sig(got) !== sig(want)) return `verifySample=${JSON.stringify(v)} zmienił przebieg`;
+      }
+      return null;
+    },
+  },
+  {
+    name: 'verify-sample-skips-the-verifier-of-a-green-layer-and-records-it',
+    async run() {
+      const p = pFor('skip');
+      const r = await runFlow({ verifySample: p }, { round1: 'GO' });
+      if (r.unknown.length) return `atrapa nie zna schematu kroku: ${r.unknown.join('; ')}`;
+      if (r.calls.some((x) => x.label === 'infrastructure-verify')) return 'weryfikator warstwy został wywołany mimo wyboru „pomiń”';
+      if (!r.calls.some((x) => x.label === 'infrastructure-checks-1')) return 'sonda warstwy nie została wykonana (próbkowanie nie może jej zastąpić)';
+      const layer = r.report.layers.find((l) => l.id === 'infrastructure');
+      if (!layer || layer.status !== 'GO' || layer.verifySkipped !== 'sample' || layer.attempts !== 1) return `warstwa: ${JSON.stringify(layer)}`;
+      if (JSON.stringify(r.report.verifySample) !== JSON.stringify({ rate: p, skipped: ['infrastructure'], sampledIn: [] })) return `report.verifySample: ${JSON.stringify(r.report.verifySample)}`;
+      if (!r.calls.some((x) => x.label === 'final-gate')) return 'po pominięciu weryfikatora przebieg nie doszedł do bramki końcowej';
+      return r.report.finalGate && r.report.finalGate.verdict === 'GO' ? null : `werdykt końcowy: ${JSON.stringify(r.report.finalGate)}`;
+    },
+  },
+  {
+    name: 'verify-sample-sends-a-sampled-in-layer-to-the-verifier-as-before',
+    async run() {
+      const p = pFor('verify');
+      const r = await runFlow({ verifySample: p }, { round1: 'GO' });
+      if (!r.calls.some((x) => x.label === 'infrastructure-verify')) return 'warstwa wybrana do próby nie dostała weryfikatora';
+      const layer = r.report.layers.find((l) => l.id === 'infrastructure');
+      if (!layer || layer.status !== 'GO' || 'verifySkipped' in layer) return `warstwa: ${JSON.stringify(layer)}`;
+      if (JSON.stringify(r.report.verifySample) !== JSON.stringify({ rate: p, skipped: [], sampledIn: ['infrastructure'] })) return `report.verifySample: ${JSON.stringify(r.report.verifySample)}`;
+      // prompt weryfikatora i sondy bez zmian względem przebiegu bez opcji
+      const base = await runFlow({}, { round1: 'GO' });
+      return promptOf(r, 'infrastructure-verify') === promptOf(base, 'infrastructure-verify') ? null : 'opcja zmieniła prompt weryfikatora warstwy';
+    },
+  },
+  {
+    // Warstwa, której pierwsza sonda była czerwona, ma poprawkę i drugą próbę: tam weryfikator zostaje, nawet przy wyborze „pomiń”.
+    name: 'verify-sample-never-skips-a-layer-after-a-red-first-probe',
+    async run() {
+      const r = await runFlow({ verifySample: pFor('skip') }, { round1: 'GO', probeRedOnce: true });
+      if (r.calls.filter((x) => x.label.startsWith('infrastructure-impl')).length !== 2) return 'warstwa nie przeszła dwóch prób implementera (atrapa czerwonej sondy się rozjechała)';
+      if (!r.calls.some((x) => x.label === 'infrastructure-verify')) return 'po czerwonej sondzie weryfikator został pominięty przez próbkowanie';
+      const layer = r.report.layers.find((l) => l.id === 'infrastructure');
+      if (!layer || 'verifySkipped' in layer) return `warstwa: ${JSON.stringify(layer)}`;
+      return r.report.verifySample.skipped.length === 0 && r.report.verifySample.sampledIn.length === 0 ? null : `report.verifySample: ${JSON.stringify(r.report.verifySample)}`;
+    },
+  },
+  {
+    // Weryfikator, który już raz zwrócił NO_GO, ocenia też poprawkę: próbkowanie dotyczy tylko pierwszej próby.
+    name: 'verify-sample-does-not-bypass-the-verifier-after-it-returned-no-go',
+    async run() {
+      const r = await runFlow({ verifySample: pFor('verify') }, { round1: 'GO', layerNoGoOnce: true });
+      const verifies = r.calls.filter((x) => x.label === 'infrastructure-verify').length;
+      if (verifies !== 2) return `weryfikator wywołany ${verifies}× zamiast 2× (NO_GO, poprawka, GO)`;
+      const layer = r.report.layers.find((l) => l.id === 'infrastructure');
+      return layer && layer.status === 'GO' && layer.attempts === 2 && !('verifySkipped' in layer) ? null : `warstwa: ${JSON.stringify(layer)}`;
+    },
+  },
+  {
+    name: 'verify-sample-decision-is-repeatable-between-runs-of-the-same-task',
+    async run() {
+      const p = pFor('skip');
+      const a = await runFlow({ verifySample: p }, { round1: 'GO' });
+      const b = await runFlow({ verifySample: p, runId: 'wf_inny' }, { round1: 'GO' });
+      return JSON.stringify(a.report.verifySample) === JSON.stringify(b.report.verifySample) ? null : 'dwa przebiegi tego samego zadania wybrały różne warstwy';
+    },
+  },
 ];
+
+// FNV-1a jak `delegationHash` w szablonie: wybiera p tak, żeby warstwa `infrastructure` z ARGS dostała ustalony wynik losowania
+// ('skip' = hash ≥ p, 'verify' = hash < p). Bez tego test zależałby od przypadku, a nie od mechanizmu.
+function pFor(outcome) {
+  const seed = [ARGS.task.id, ARGS.baseSha, 'verify-sample:infrastructure'].join('|');
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  const x = h / 4294967296;
+  return outcome === 'skip' ? x / 2 : (1 + x) / 2;
+}
 
 (async () => {
   let failed = 0;
