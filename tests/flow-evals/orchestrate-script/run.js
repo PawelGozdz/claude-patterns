@@ -1077,7 +1077,7 @@ const CASES = (c) => [
       if (!/potem tylko wynik/.test(p) || !/unverified_scope/.test(p)) return 'brak „potem tylko wynik” i oddania reszty do unverified_scope';
       if (!/WYŁĄCZNIE pliki z listy zmian/.test(p) || !/bez Glob\/Grep po całym repo/.test(p)) return 'brak zakazu przeczesywania repo (zakres tylko z listy zmian)';
       if (!/bez generowania threat-modelu/.test(p)) return 'brak zakazu generowania threat-modelu w bramce';
-      if (!/ZABLOKOWANA EDYCJA przez hook/.test(p) || !/`\[config\]`/.test(p) || !/NIE obchodź/.test(p)) return 'ORC-154: brak zakazu obchodzenia hooka config-protection i znacznika [config]';
+      if (!/ZABLOKOWANA EDYCJA przez hook/.test(p) || !/`category: config`/.test(p) || !/NIE obchodź/.test(p)) return 'ORC-154: brak zakazu obchodzenia hooka config-protection i kategorii config w deviation_note';
       return null;
     },
   },

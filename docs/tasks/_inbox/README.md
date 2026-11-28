@@ -15,6 +15,11 @@ Pole `category` mówi, gdzie zwykle leży naprawa (lista = `cause` zdarzeń tele
 domyślna z triggera: `setup_drift`/`analyze_gate`/`workflow_lint` → `config`, `no_go` →
 `verifier`, reszta → `other`).
 
+Notatki agentów (`deviation_note`) niosą pola `category`, `card`, `ruleId`, `file` i `text`
+(ORC-176). Sygnatura liczy się z pól: `category-card-ruleId`, a bez reguły `category-plik`; wolny
+tekst zostaje tylko w `## Occurrences`. Pola trafiają też do frontmattera (`card`, `rule_id`,
+`file`). Kolejność i wyjątki: `scripts/lib/inbox-signature.mjs`.
+
 Jeden plik na **sygnaturę** (`rule_ref` + `--layer` gdy oba podane, inaczej slug
 trigger+reason — ORC-068, 2026-09-26: sam `rule_ref` zlewał różne przyczyny tej samej
 ogólnej reguły na różnych warstwach w jeden plik), nie na zdarzenie — powtarzający się

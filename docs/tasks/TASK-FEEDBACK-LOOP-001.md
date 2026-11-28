@@ -24,8 +24,8 @@ Skrzynka ma 519 zgłoszeń, z czego 472 jednorazowe, i żadnego ze statusem `res
 
 ## Zakres
 
-- [ ] `deviation_note` w schematach kroków jako obiekt: `category` (enum), `card`, `ruleId`, `file`, `text`. Wolny tekst zostaje tylko w `text`.
-- [ ] `report-deviation.mjs`: sygnatura z `category+card+ruleId`, a dla zgłoszeń bez reguły z `category+plik`.
+- [x] `deviation_note` w schematach kroków jako obiekt: `category` (enum), `card`, `ruleId`, `file`, `text`. Wolny tekst zostaje tylko w `text`.
+- [x] `report-deviation.mjs`: sygnatura z `category+card+ruleId`, a dla zgłoszeń bez reguły z `category+plik`.
 - [ ] Jednorazowa migracja: ponowne policzenie sygnatur istniejących rekordów i scalenie duplikatów.
 - [ ] Znacznik `Fixes: DEV-…` w commicie ustawia `resolved` (rozszerzenie `inbox-claims.mjs`).
 - [ ] Jednorazowe `proposed` bez ruchu przez 30 dni przechodzą na `expired`.
@@ -35,4 +35,4 @@ Skrzynka ma 519 zgłoszeń, z czego 472 jednorazowe, i żadnego ze statusem `res
 
 - [ ] Po migracji udział zgłoszeń jednorazowych spada poniżej 50% — dowód: `report-deviation --list` przed i po.
 - [ ] Commit ze znacznikiem zamyka zgłoszenie — dowód: przypadek w `tests/flow-evals`.
-- [ ] Notatka implementera i weryfikatora z tego samego kroku trafiają do skrzynki obie — dowód: przypadek w `orchestrate-flow`.
+- [x] Notatka implementera i weryfikatora z tego samego kroku trafiają do skrzynki obie — dowód: przypadek w `orchestrate-flow` (`implementer-and-verifier-notes-of-one-layer-both-reach-the-inbox`).

@@ -15,6 +15,12 @@
 //        --reason "<tekst>" [--rule <ORC-062|WL17>] [--task <TASK-ID>] [--run-id <id>] [--layer <id>]
 //        [--source <orchestrate|analyze|audit|setup>] [--once-per-project]
 //        [--category <typecheck|test|lint|verifier|scope|config|infra|silent|budget|pattern_card|plan|other>]
+//        [--card <karta>] [--rule-id <id reguły karty>] [--file <ścieżka>]
+//
+// Sygnatura z pól (TASK-FEEDBACK-LOOP-001): `--rule-id` (z `--card`) albo `--file` razem z kategorią wyznaczają
+// plik zgłoszenia — `category-card-ruleId` albo `category-plik` — zamiast pierwszych 50 znaków `--reason`.
+// Dwie notatki o tej samej regule/pliku, opisane innymi słowami, to jeden rekord z licznikiem. Kolejność i
+// reguły: scripts/lib/inbox-signature.mjs. Bez tych pól sygnatura jest jak dawniej (`--rule` albo trigger+reason).
 //
 // `category` (2026-10-10, ADR 0012): ta sama lista co `cause` w zdarzeniach telemetrii, więc
 // podział na rodzaje błędów jest identyczny w skrzynce i na dashboardzie. Domyślna z triggera
@@ -58,6 +64,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { appendEvent, projectName, defaultCategory, CAUSES } from './lib/telemetry-events.mjs';
 import { INBOX_DIR, readInboxEntries } from './lib/inbox.mjs';
+import { computeSignature, signatureFields } from './lib/inbox-signature.mjs';
 
 const require_ = createRequire(import.meta.url);
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,6 +85,7 @@ function parseArgs(argv) {
     project: null, trigger: null, rule: null, reason: null,
     task: null, runId: null, layer: null, list: false,
     source: 'orchestrate', oncePerProject: false, category: null,
+    card: null, ruleId: null, file: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -92,26 +100,12 @@ function parseArgs(argv) {
     else if (a === '--source') out.source = argv[++i] ?? '';
     else if (a === '--once-per-project') out.oncePerProject = true;
     else if (a === '--category') out.category = argv[++i] ?? '';
+    else if (a === '--card') out.card = argv[++i] ?? '';
+    else if (a === '--rule-id') out.ruleId = argv[++i] ?? '';
+    else if (a === '--file') out.file = argv[++i] ?? '';
     else die(EXIT.USAGE, `nieznany przełącznik: ${a}`);
   }
   return out;
-}
-
-function slugify(s) {
-  return String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'unknown';
-}
-
-// Powody, które agenci opisują za każdym razem innymi słowami (PL/EN), a oznaczają tę samą
-// sygnaturę — bez tego każde sformułowanie dawało osobny plik (2026-10-04: trzy pliki NO_GO
-// z `unverified_scope`, „wymuszona/wymuszone/forced"). Dopasowanie po kluczowym terminie, nie po prozie.
-const CANONICAL_REASONS = [
-  { re: /unverified[_ -]?scope/i, slug: 'unverified-scope' },
-];
-
-function canonicalReasonSlug(reason) {
-  const hit = CANONICAL_REASONS.find((c) => c.re.test(String(reason)));
-  return hit ? hit.slug : slugify(String(reason).slice(0, 50));
 }
 
 function todayIso() {
@@ -135,6 +129,16 @@ function listInbox() {
   }
 }
 
+// Pola sygnatury zapisane w rekordzie (tylko niepuste) — dzięki nim migracja i triage widzą, po czym rekord się łączy.
+function fieldProps(args) {
+  const f = signatureFields(args);
+  return {
+    ...(f.card ? { card: f.card } : {}),
+    ...(f.ruleId ? { rule_id: f.ruleId } : {}),
+    ...(f.file ? { file: f.file } : {}),
+  };
+}
+
 function upsert(args) {
   // Sam `rule_ref` to za gruba sygnatura dla reguł-bezpieczników ogólnego przeznaczenia
   // (np. ORC-062/BLOCKED_BY_PRIOR odpala na dowolnej warstwie z dowolnego powodu) — bez
@@ -142,9 +146,16 @@ function upsert(args) {
   // czy różnych projektów zlewały się w jeden plik (2026-09-26: DEV-orc-062.md pochłonął
   // nowy, inny problem — PII guard w testing:l1-l2 — pod już zamkniętym `status: dismissed`
   // z domain:rules). `--layer`, gdy podany, wchodzi do sygnatury razem z regułą.
-  const signature = args.rule
-    ? slugify(args.layer ? `${args.rule}-${args.layer}` : args.rule)
-    : `${args.trigger}-${canonicalReasonSlug(args.reason)}`;
+  const signature = computeSignature({
+    trigger: args.trigger,
+    reason: args.reason,
+    rule: args.rule,
+    layer: args.layer,
+    category: args.category || defaultCategory(args.trigger, args.rule),
+    card: args.card,
+    ruleId: args.ruleId,
+    file: args.file,
+  });
   const id = `DEV-${signature}`;
   mkdirSync(INBOX_DIR, { recursive: true });
   const target = join(INBOX_DIR, `${id}.md`);
@@ -176,6 +187,7 @@ function upsert(args) {
     fm.occurrences = (fm.occurrences || 0) + 1;
     fm.last_seen = today;
     fm.projects = Array.from(new Set([...(fm.projects || []), args.project]));
+    for (const [key, value] of Object.entries(fieldProps(args))) if (!fm[key]) fm[key] = value;
     if (wasClosed) {
       // Nowe wystąpienie po zamknięciu NIE oznacza automatycznie, że to ten sam, już
       // rozstrzygnięty problem — sygnatura bywa współdzielona przez różne przyczyny
@@ -197,6 +209,7 @@ function upsert(args) {
       category: args.category || defaultCategory(args.trigger, args.rule),
       sources: [args.source],
       rule_ref: args.rule || null,
+      ...fieldProps(args),
       first_seen: today,
       last_seen: today,
       occurrences: 1,

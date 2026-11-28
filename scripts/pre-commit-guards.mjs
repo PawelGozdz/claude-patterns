@@ -105,6 +105,7 @@ runCheck('eval: osv-scan', 'node', ['tests/flow-evals/osv-scan/run.js']);
 runCheck('eval: version-sync', 'node', ['tests/flow-evals/version-sync/run.js']);
 runCheck('eval: prompt-structure', 'node', ['tests/flow-evals/prompt-structure/run.js']);
 runCheck('eval: session-usage', 'node', ['tests/flow-evals/session-usage/run.js']);
+runCheck('eval: inbox-signature', 'node', ['tests/flow-evals/inbox-signature/run.js']);
 runCheck('validate-agents', 'node', ['scripts/ci/validate-agents.js']);
 runCheck('validate-business-rules', 'node', ['scripts/ci/validate-business-rules.js']);
 runCheck('validate-commands', 'node', ['scripts/ci/validate-commands.js']);

@@ -198,7 +198,7 @@ const NO_REVERT =
   'zostają w drzewie roboczym; `git add` jest zbędny (robi go orchestrator po bramce końcowej).' +
   // ORC-154: hook config-protection (ECC) blokuje edycję istniejącej konfiguracji lintu; obejście to osłabianie bramki.
   '\nZABLOKOWANA EDYCJA przez hook (np. `config-protection` na `.eslintrc*`, `eslint.config.*`, `.prettierrc*`): NIE obchodź ' +
-  '(bez Bash/sed/Write, bez `ignores`, bez wyłączania reguł) — pomiń zmianę i opisz ją w `deviation_note` jako `[config]`.'
+  '(bez Bash/sed/Write, bez `ignores`, bez wyłączania reguł) — pomiń zmianę i opisz ją w `deviation_note` z `category: config`.'
 
 // ORC-124: pliki brudne PRZED startem przebiegu to cudza, niezatwierdzona praca (ai-os-bot BOT-041:
 // src/core/llm/models.ts właściciela został uznany za zmianę implementera, weryfikator dał NO_GO z
@@ -2232,13 +2232,73 @@ const DEVIATION_NOTE_DESCRIPTION =
   '(3) rola agenta ze slotu nie pasuje do stosu projektu; ' +
   '(4) reguła lub wzorzec przeczy innemu albo nie rozstrzyga twojego przypadku; ' +
   '(5) pominąłeś poprawkę spoza zakresu warstwy. ' +
-  'Format: "[kategoria] jedno-dwa zdania faktu + ścieżka pliku albo identyfikator reguły/wzorca". ' +
-  'Kategoria w nawiasach jest OBOWIĄZKOWA (notatka bez niej nie trafi do skrzynki z właściwą przyczyną): ' +
+  'Pola: `text` — jedno-dwa zdania faktu (jedyne miejsce na wolny tekst); `category` — OBOWIĄZKOWA przyczyna: ' +
   'pattern_card (karta wzorca z obcego stosu, nie rozstrzyga albo sobie przeczy — pkt 2 i 4), ' +
   'plan (warstwy/katalogi niespójne z taskiem — pkt 1), config (rola agenta albo ustawienie nie pasuje do stosu — pkt 3), ' +
   'scope (poprawka spoza zakresu warstwy — pkt 5), budget (limit kroków/kosztu), infra (narzędzie, środowisko), other ' +
-  '(tylko gdy żadna z powyższych nie pasuje). ' +
+  '(tylko gdy żadna z powyższych nie pasuje); `card` — plik karty reguł bez rozszerzenia (np. `aig-invariants`); ' +
+  '`ruleId` — identyfikator reguły z tej karty (np. `INV-A8`); `file` — ścieżka pliku w repo, której dotyczy odstępstwo. ' +
+  'Wypełnij `card` i `ruleId`, gdy chodzi o regułę, a `file`, gdy o plik: po nich skrzynka łączy powtórzenia, ' +
+  'a bez nich każde zgłoszenie zostaje osobnym, jednorazowym wpisem. ' +
   'NIE wpisuj tu streszczenia zmian ani oceny własnej pracy; brak odstępstwa = pomiń pole.'
+
+// Kategorie = `cause` zdarzeń telemetrii (ADR 0012); zgodność z `CAUSES` pilnuje test orchestrate-script.
+const DEVIATION_CATEGORIES = ['typecheck', 'test', 'lint', 'verifier', 'scope', 'config', 'infra', 'silent', 'budget', 'pattern_card', 'plan', 'other']
+const DEVIATION_NOTES_MAX = 8
+
+// `deviation_note` jako obiekt (TASK-FEEDBACK-LOOP-001): sygnatura zgłoszenia liczy się z pól, nie z prozy.
+// Wymagane jest tylko `text` — błędny kształt nie może kosztować werdyktu (brak poprawnego StructuredOutput
+// = zgon kroku, a bramka to ~5 USD); brakującą kategorię uzupełnia krok 5 /orchestrate jak dotąd.
+const DEVIATION_NOTE_SCHEMA = {
+  type: 'object',
+  required: ['text'],
+  description: DEVIATION_NOTE_DESCRIPTION,
+  properties: {
+    category: { type: 'string', enum: DEVIATION_CATEGORIES },
+    card: { type: 'string' },
+    ruleId: { type: 'string' },
+    file: { type: 'string' },
+    text: { type: 'string' },
+  },
+}
+
+// Notatka z kroku → { text, category?, card?, ruleId?, file? } albo null. Przyjmuje też dawny kształt (tekst,
+// opcjonalnie z prefiksem `[kategoria]`) — agent ze starym schematem w cache nie traci zgłoszenia.
+function normalizeDeviationNote(v) {
+  const str = (x) => (typeof x === 'string' && x.trim() ? x.trim() : undefined)
+  if (typeof v === 'string') {
+    const s = str(v)
+    if (!s) return null
+    const m = s.match(/^\[([a-z_]+)\]\s*([\s\S]*)$/)
+    if (m && DEVIATION_CATEGORIES.indexOf(m[1]) !== -1 && m[2].trim()) return { category: m[1], text: m[2].trim() }
+    return { text: s }
+  }
+  if (!v || typeof v !== 'object') return null
+  const text = str(v.text)
+  if (!text) return null
+  const out = { text: text }
+  const category = str(v.category)
+  if (category && DEVIATION_CATEGORIES.indexOf(category) !== -1) out.category = category
+  const card = str(v.card)
+  if (card) out.card = card
+  const ruleId = str(v.ruleId)
+  if (ruleId) out.ruleId = ruleId
+  const file = str(v.file)
+  if (file) out.file = file
+  return out
+}
+
+// Dopisuje notatkę roli `from` (implementer|verifier|gate) do listy warstwy. Zwraca NOWĄ listę; powtórka tej samej
+// notatki z kolejnej próby nie mnoży wpisów. Do 2026-11-28 była jedna zmienna, więc notatka weryfikatora nadpisywała
+// notatkę implementera z tego samego kroku i do skrzynki trafiała tylko jedna.
+function addDeviationNote(list, from, raw) {
+  const n = normalizeDeviationNote(raw)
+  if (!n) return list
+  const note = Object.assign({ from: from }, n)
+  const key = JSON.stringify([note.from, note.category, note.card, note.ruleId, note.file, note.text])
+  if (list.some((x) => JSON.stringify([x.from, x.category, x.card, x.ruleId, x.file, x.text]) === key)) return list
+  return list.concat([note]).slice(0, DEVIATION_NOTES_MAX)
+}
 
 // Schema implementera zawiera wyłącznie FAKTY („co zmieniłem"), nigdy self-ocenę
 // („czy zrobiłem dobrze") — sukces mierzy bramka git-diff i niezależny weryfikator.
@@ -2259,7 +2319,7 @@ const IMPL_SCHEMA = {
     // Pole FAKTOGRAFICZNE (nie self-ocena, więc nie podlega WL1): „trafiłem na sytuację, którą
     // reguły/wzorce nie opisują" — nie blokuje pracy, tylko zgłasza się do docs/tasks/_inbox/
     // w claude-patterns przez krok 5 /orchestrate (ORC-066), zamiast ginąć w logu przebiegu.
-    deviation_note: { type: 'string', description: DEVIATION_NOTE_DESCRIPTION },
+    deviation_note: DEVIATION_NOTE_SCHEMA,
   },
 }
 
@@ -2272,7 +2332,7 @@ const VERDICT_SCHEMA = {
     rationale: { type: 'string' },
     // Patrz IMPL_SCHEMA.deviation_note — to samo pole, dostępne też weryfikatorowi/bramce
     // końcowej (jedyny schemat obu, patrz VERDICT_SCHEMA powyżej w komentarzu buildera).
-    deviation_note: { type: 'string', description: DEVIATION_NOTE_DESCRIPTION },
+    deviation_note: DEVIATION_NOTE_SCHEMA,
     // Ścieżki, których weryfikator NIE zdążył sprawdzić (budżet tur) — patrz sekcja "TURN
     // BUDGET" w promptach weryfikatorów. Pole FAKTOGRAFICZNE (nie self-ocena — WL1 OK).
     // decideVerdict() i jednorazowa bramka końcowa traktują GO z niepustym unverified_scope
@@ -2404,10 +2464,10 @@ for (const step of plan) {
   let probeRed = null
   let probeRedFacts = null
   let blocksSeen = 0
-  // ORC-066: ostatnia niepusta adnotacja „to nie jest udokumentowane" od implementera albo
-  // weryfikatora tej warstwy — dopisywana do `settled` tuż przed `report.layers.push`, żeby
-  // krok 5 /orchestrate mógł ją zgłosić do docs/tasks/_inbox/ w claude-patterns.
-  let deviationNote = null
+  // ORC-066: adnotacje „to nie jest udokumentowane" od implementera i weryfikatora tej warstwy (WSZYSTKIE,
+  // z rolą autora) — dopisywane do `settled.deviation_notes` tuż przed `report.layers.push`, żeby krok 5
+  // /orchestrate mógł je zgłosić do docs/tasks/_inbox/ w claude-patterns.
+  let deviationNotes = []
   // ORC-139: hash drzewa, dla którego zapadł OSTATNI werdykt weryfikatora tej warstwy (null = niepotwierdzony)
   let layerTreeHash = null
   // ORC-139: ile razy GO tej warstwy odrzucono jako nieaktualne (dopisek do promptu = inny klucz cache, ORC-077)
@@ -2474,7 +2534,7 @@ for (const step of plan) {
         // ORC-091: przejście naprawcze, w którym implementer nic nie zmienił, to nie „brak zmian
         // warstwy" do weryfikacji twierdzenia — warstwa była już GO, idziemy zwykłą ścieżką.
         if (isCleanup) noopClaim = null
-        if (typeof impl.deviation_note === 'string' && impl.deviation_note.trim()) deviationNote = impl.deviation_note.trim()
+        deviationNotes = addDeviationNote(deviationNotes, 'implementer', impl.deviation_note)
         // ORC-135: usunięcia wskazane przez implementera robi krok mechaniczny; usunięty plik nie jest „zmianą" do weryfikacji
         const removedNow = await applyDeletions(layer, impl, String(attempt))
         for (const p of removedNow) if (layerDeleted.indexOf(p) === -1) layerDeleted.push(p)
@@ -2533,7 +2593,7 @@ for (const step of plan) {
         noopVerdict = null
       }
       if (a.autoFixMinor !== false) noopVerdict = reclassifyMinor(noopVerdict) // ORC-141
-      if (noopVerdict && typeof noopVerdict.deviation_note === 'string' && noopVerdict.deviation_note.trim()) deviationNote = noopVerdict.deviation_note.trim()
+      if (noopVerdict) deviationNotes = addDeviationNote(deviationNotes, 'verifier', noopVerdict.deviation_note)
       const noopDecision = decideVerdict(noopVerdict, attempt, maxAttempts, layer, plan.map((s) => s.layer))
       if (noopDecision.next === 'go') {
         log(layer.id + ': brak zmian potwierdzony przez weryfikatora — ' + noopClaim)
@@ -2732,7 +2792,7 @@ for (const step of plan) {
       verdict = null
     }
     if (a.autoFixMinor !== false) verdict = reclassifyMinor(verdict) // ORC-141
-    if (verdict && typeof verdict.deviation_note === 'string' && verdict.deviation_note.trim()) deviationNote = verdict.deviation_note.trim()
+    if (verdict) deviationNotes = addDeviationNote(deviationNotes, 'verifier', verdict.deviation_note)
     const treePost = await treeHash(layer.id + '-tree-post-' + attempt)
     const bound = treeBindingOn ? treeBinding(treePre, treePost) : { state: 'off' }
     layerTreeHash = bound.state === 'fresh' ? bound.hash : null
@@ -2835,7 +2895,7 @@ for (const step of plan) {
   }
 
   if (!settled) settled = { id: layer.id, status: 'ESCALATE_AND_HALT', reason: 'pętla warstwy zamknęła się bez werdyktu', cause: 'machine' }
-  if (deviationNote) settled.deviation_note = deviationNote
+  if (deviationNotes.length) settled.deviation_notes = deviationNotes
   if (layerTreeHash && (settled.status === 'GO' || settled.status === 'GO_WITH_GAPS')) settled.treeHash = layerTreeHash
   report.layers.push(settled)
   for (const f of settled.files || []) if (allChangedFiles.indexOf(f) === -1) allChangedFiles.push(f)
@@ -2973,7 +3033,8 @@ if (!finalAgent) {
         continue
       }
       // ORC-121: pozycje spoza zakresu warstwy implementer POMIJA i opisuje w deviation_note — runda 2 ma o tym wiedzieć
-      if (typeof fixed.deviation_note === 'string' && fixed.deviation_note.trim()) skipped.push(layer.id + ': ' + fixed.deviation_note.trim())
+      const fixedNote = normalizeDeviationNote(fixed.deviation_note)
+      if (fixedNote) skipped.push(layer.id + ': ' + fixedNote.text)
       // ORC-135: usunięcia przed odciskiem — naprawa złożona wyłącznie z usunięć zmienia drzewo
       await applyDeletions(layer, fixed, 'final-fix')
       const fpAfter = await fingerprint('final-fix-fp-' + layer.id)

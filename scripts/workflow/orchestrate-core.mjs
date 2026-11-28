@@ -94,6 +94,10 @@ export const {
   DIFF_PROBE_SCHEMA,
   IMPL_SCHEMA,
   VERDICT_SCHEMA,
+  DEVIATION_CATEGORIES,
+  DEVIATION_NOTES_MAX,
+  normalizeDeviationNote,
+  addDeviationNote,
   leanCards,
   leanCardText,
 } = core;

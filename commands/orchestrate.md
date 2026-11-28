@@ -59,30 +59,24 @@ nie gdy chcesz ją WYKONAĆ.
                            GO_WITH_GAPS = warstwa zamknięta (dopisz do `layers_done:`), luki do przeglądu.
                            `report.docFixes` (drobne poprawki z analizy poza zakresem warstw, ORC-101 — wykonane przed bramką końcową) wymień jednym zdaniem. `report.warnings` (ślepa sonda, commity implementera) wypisz w treści HALT. `report.deleted` (pliki usunięte krokiem mechanicznym `git rm`, ORC-135) wymień w treści HALT i NIE dodawaj do `git add` — usunięcie jest już zestage'owane, a `git add` usuniętej ścieżki przerywa dodawanie całej listy. `report.askErrors` (powód ciszy agenta) też wypisz. `report.minorFindings` (drobne ustalenia, których nie dało się naprawić) i `report.finalFix` (co naprawiła runda po bramce końcowej) też podaj w raporcie.
 5. zgłoszenie odstępstw → best-effort, NIE blokuje HALT z kroku 4 i niczego w nim nie zmienia.
-                         Dla KAŻDEGO z: warstwa w `report` ze statusem ESCALATE_AND_HALT/
-                         BLOCKED_BY_PRIOR ORAZ `cause === 'machine'`, `report.finalGate.verdict
-                         !== 'GO'` ORAZ `report.finalGate.cause === 'machine'`, krok 2 zakończony
-                         exit 4 (workflow-lint — rule id z `[WLn]` w stderr), niepuste
-                         `deviation_note` w dowolnym wyniku warstwy/bramki końcowej — wywołaj.
-                         `cause === 'code'` (weryfikator sam znalazł naruszenia w kodzie, sonda
-                         na czerwono, brak nowych testów) to NIE odstępstwo maszyny — nie zgłaszaj,
-                         wypisz tylko w treści HALT. Brak pola `cause` = traktuj jak `machine`
-                         (stary skrypt). ORC-083:
+                         Dla KAŻDEGO z: warstwa w `report` ze statusem ESCALATE_AND_HALT/BLOCKED_BY_PRIOR ORAZ `cause === 'machine'`,
+                         `report.finalGate.verdict !== 'GO'` ORAZ `report.finalGate.cause === 'machine'`, krok 2 zakończony exit 4 (workflow-lint —
+                         rule id z `[WLn]` w stderr), niepuste `deviation_notes` warstwy (osobno implementer i weryfikator) albo `deviation_note`
+                         bramki końcowej (stary skrypt: tekst z prefiksem `[kategoria]`) — wywołaj, jedno na notatkę. `cause === 'code'` (weryfikator
+                         sam znalazł naruszenia w kodzie, sonda na czerwono, brak nowych testów) to NIE odstępstwo maszyny — nie zgłaszaj, wypisz tylko
+                         w treści HALT. Brak pola `cause` = traktuj jak `machine` (stary skrypt). ORC-083:
                          node <claude-patterns>/scripts/report-deviation.mjs --project {nazwa}
                            --trigger <halt|blocked_by_prior|no_go|workflow_lint|agent_note>
                            [--rule <ORC-NNN|WLn>] --reason "<tekst>" [--task {TASK-ID}]
                            [--run-id <id z Workflow>] [--layer <id warstwy>]
                            [--category <pattern_card|plan|config|scope|budget|infra|other|…>]
-                         `--trigger agent_note` BEZ `--category` kończy się exit 1 i nic nie zapisuje
-                         (ADR 0015 D5). Kategorię bierzesz z prefiksu `[kategoria]` w `deviation_note`
-                         (bez prefiksu w `--reason`); gdy agent go pominął, sklasyfikuj sam: karta
-                         wzorca z obcego stosu / nierozstrzygająca → `pattern_card`, warstwy lub
-                         katalogi niespójne z taskiem → `plan`, rola/ustawienie nie pasuje do stosu →
-                         `config`, poprawka spoza zakresu → `scope`; `other` tylko gdy nic nie pasuje.
-                         PODAWAJ --layer zawsze, gdy dotyczy warstwy — wchodzi do sygnatury
-                         zgłoszenia (ORC-068), bez tego różne przyczyny tej samej ogólnej reguły
-                         (np. ORC-062 na dwóch różnych warstwach) zlewają się w jeden rekord.
-                         Błąd tego wywołania → jedna uwaga w treści HALT, nic więcej.
+                           [--card <c>] [--rule-id <r>] [--file <f>]
+                         `--trigger agent_note` BEZ `--category` kończy się exit 1 i nic nie zapisuje (ADR 0015 D5). `--reason` = `text`, kategoria i
+                         `--card`/`--rule-id`/`--file` = pola notatki 1:1 (sygnatura: category+card+ruleId albo category+file); gdy `category` brak,
+                         sklasyfikuj sam: karta wzorca z obcego stosu / nierozstrzygająca → `pattern_card`, warstwy lub katalogi niespójne z taskiem →
+                         `plan`, rola/ustawienie nie pasuje do stosu → `config`, poprawka spoza zakresu → `scope`; `other` tylko gdy nic nie pasuje.
+                         PODAWAJ --layer zawsze, gdy dotyczy warstwy — wchodzi do sygnatury (ORC-068); bez tego różne przyczyny tej samej ogólnej
+                         reguły (np. ORC-062 na dwóch warstwach) zlewają się w jeden rekord. Błąd tego wywołania → jedna uwaga w treści HALT, nic więcej.
 6. zalążek wpisu      → best-effort, w tle, PO kroku 5; niczego w HALT nie zmienia (ADR 0013).
                          Procedura jak w `commands/analyze.md` → „Krok 5 — zalążek wpisu":
                          `blog-seed-emit.mjs --check --run-id`, ocena tematu przez CIEBIE (masz
