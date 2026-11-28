@@ -1,0 +1,19 @@
+id: logger-n5-console
+language: TypeScript
+severity: error
+message: "logger-pattern_summary#N5 — console.* w kodzie produkcyjnym; użyj wstrzykniętego loggera (ILoggerService)."
+note: "Karta: cross-layer/logger-pattern_summary.md, reguła N5."
+metadata:
+  card_rule: logger-pattern_summary#N5
+rule:
+  pattern: console.$METHOD($$$ARGS)
+constraints:
+  # Karta mówi o console.log; ESLint projektu (no-console) świadomie dopuszcza warn i error (konwencja: repozytoria nie mają loggera).
+  METHOD:
+    regex: ^(log|info|debug|trace)$
+files:
+  - "src/**/*.ts"
+ignores:
+  - "**/__tests__/**"
+  - "**/*.spec.ts"
+  - "**/*.test.ts"

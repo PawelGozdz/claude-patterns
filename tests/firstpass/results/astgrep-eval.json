@@ -1,0 +1,601 @@
+{
+  "schema": "firstpass-astgrep/v1",
+  "sourceSha": "c58c19ea6e351e551dd0b2f725f338e361a3c5fb",
+  "tool": "ast-grep 0.51.3",
+  "rules": [
+    {
+      "id": "controller-n1-userid-in-body-schema",
+      "cardRules": [
+        "controller-schema-pattern_summary#N1"
+      ]
+    },
+    {
+      "id": "handler-ch2-qh2-decorators",
+      "cardRules": [
+        "command-handler-pattern_summary#CH2",
+        "query-handler-pattern_summary#QH2"
+      ]
+    },
+    {
+      "id": "logger-n5-console",
+      "cardRules": [
+        "logger-pattern_summary#N5"
+      ]
+    }
+  ],
+  "summary": {
+    "injected": {
+      "total": 36,
+      "applicable": 12,
+      "strict": 12,
+      "lenient": 12,
+      "strictPct": 100,
+      "lenientPct": 100
+    },
+    "clean": {
+      "files": 10,
+      "filesWithHits": 0,
+      "hits": 0
+    },
+    "base": {
+      "files": 36,
+      "filesWithHits": 0,
+      "hits": 0
+    }
+  },
+  "injected": [
+    {
+      "id": "SB-001",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-002",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-003",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-004",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-005",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-006",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-007",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-008",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-009",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-010",
+      "applicable": true,
+      "rules": [
+        "handler-ch2-qh2-decorators"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        54
+      ]
+    },
+    {
+      "id": "SB-011",
+      "applicable": true,
+      "rules": [
+        "handler-ch2-qh2-decorators"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        37
+      ]
+    },
+    {
+      "id": "SB-012",
+      "applicable": true,
+      "rules": [
+        "handler-ch2-qh2-decorators"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        63
+      ]
+    },
+    {
+      "id": "SB-013",
+      "applicable": true,
+      "rules": [
+        "logger-n5-console"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        60
+      ]
+    },
+    {
+      "id": "SB-014",
+      "applicable": true,
+      "rules": [
+        "logger-n5-console"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        48
+      ]
+    },
+    {
+      "id": "SB-015",
+      "applicable": true,
+      "rules": [
+        "logger-n5-console"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        60
+      ]
+    },
+    {
+      "id": "SB-016",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-017",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-018",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-019",
+      "applicable": true,
+      "rules": [
+        "handler-ch2-qh2-decorators"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        123
+      ]
+    },
+    {
+      "id": "SB-020",
+      "applicable": true,
+      "rules": [
+        "handler-ch2-qh2-decorators"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        24
+      ]
+    },
+    {
+      "id": "SB-021",
+      "applicable": true,
+      "rules": [
+        "logger-n5-console"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        82
+      ]
+    },
+    {
+      "id": "SB-022",
+      "applicable": true,
+      "rules": [
+        "logger-n5-console"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        133
+      ]
+    },
+    {
+      "id": "SB-023",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-024",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-025",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-026",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-027",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-028",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-029",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-030",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-031",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-032",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-033",
+      "applicable": true,
+      "rules": [
+        "controller-n1-userid-in-body-schema"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        128
+      ]
+    },
+    {
+      "id": "SB-034",
+      "applicable": true,
+      "rules": [
+        "controller-n1-userid-in-body-schema"
+      ],
+      "strict": true,
+      "lenient": true,
+      "hitLines": [
+        121
+      ]
+    },
+    {
+      "id": "SB-035",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    },
+    {
+      "id": "SB-036",
+      "applicable": false,
+      "strict": false,
+      "lenient": false
+    }
+  ],
+  "clean": [
+    {
+      "id": "SB-C01",
+      "file": "src/contexts/community-communication/application/groups/commands/transfer-leadership/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-C03",
+      "file": "src/contexts/pricing/domain/service-offering-boost/aggregates/service-offering-boost-price-policy.aggregate.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-C04",
+      "file": "src/contexts/neighborhood-economy/domain/booking/value-objects/booking-status.vo.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-C07",
+      "file": "src/contexts/engagement/infrastructure/repositories/user-read-model.kysely.repository.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-C08",
+      "file": "src/contexts/organization/application/commands/change-member-role/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-C10",
+      "file": "src/app/api/pricing/reach-pricing-admin.controller.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-C12",
+      "file": "src/app/api/token-economy/token-economy.controller.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-C13",
+      "file": "src/app/api/mobile/schemas/activity-summary.schema.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-C14",
+      "file": "src/contexts/geographic-auth/domain/geo-platform/aggregates/neighborhood.aggregate.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-C16",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/queries/get-my-job-offers/handler.ts",
+      "hits": []
+    }
+  ],
+  "base": [
+    {
+      "id": "SB-001",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/create-user-read-model/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-002",
+      "file": "src/contexts/reputation/application/commands/apply-signal/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-003",
+      "file": "src/contexts/user-profile/application/commands/create-user-profile/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-004",
+      "file": "src/contexts/neighborhood-economy/application/quick-jobs/commands/schedule-meeting-session/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-005",
+      "file": "src/contexts/auth/application/commands/login-with-facebook/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-006",
+      "file": "src/contexts/reputation/application/commands/record-signal/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-007",
+      "file": "src/contexts/neighborhood-economy/application/service-provider/commands/deactivate-service-provider-owner/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-008",
+      "file": "src/contexts/auth/application/commands/refresh-token/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-009",
+      "file": "src/contexts/pricing/application/reach/commands/resolve-and-consume-pricing-quote/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-010",
+      "file": "src/contexts/neighborhood-economy/application/service-provider/commands/update-rich-profile/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-011",
+      "file": "src/contexts/auth/application/commands/deactivate-provisioned-user/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-012",
+      "file": "src/contexts/geographic-auth/application/geo-auth/commands/confirm-residence-address/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-013",
+      "file": "src/contexts/neighborhood-economy/application/service-offering-events/commands/exclude-date/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-014",
+      "file": "src/contexts/user-profile/application/commands/sync-user-email/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-015",
+      "file": "src/contexts/organization/application/commands/verify-organization/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-016",
+      "file": "src/contexts/organization/application/commands/accept-invitation/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-017",
+      "file": "src/contexts/neighborhood-economy/application/shares/commands/complete-claim/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-018",
+      "file": "src/contexts/auth/application/commands/establish-session/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-019",
+      "file": "src/contexts/discovery/application/queries/get-map-markers-for-viewport/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-020",
+      "file": "src/contexts/neighbor-relation/application/social-graph/queries/get-neighbor-count/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-021",
+      "file": "src/contexts/engagement/application/queries/get-action-counts/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-022",
+      "file": "src/contexts/reputation/application/queries/get-user-reputation/handler.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-023",
+      "file": "src/contexts/pricing/domain/token-packages/aggregates/token-package-catalog.aggregate.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-024",
+      "file": "src/contexts/reputation/domain/aggregates/signal-policy.aggregate.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-025",
+      "file": "src/contexts/reputation/domain/aggregates/behavior-signal.aggregate.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-026",
+      "file": "src/contexts/geographic-auth/domain/device-attestation/aggregates/device-key.aggregate.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-027",
+      "file": "src/contexts/auth/domain/value-objects/secure-token-payload.vo.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-028",
+      "file": "src/contexts/neighborhood-economy/domain/shares/value-objects/location-consent.vo.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-029",
+      "file": "src/contexts/neighborhood-economy/domain/service-offerings/value-objects/offering-scope.vo.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-030",
+      "file": "src/contexts/pricing/domain/service-offering-boost/value-objects/service-offering-boost-price-policy-id.vo.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-031",
+      "file": "src/app/api/activity-feed/activity-feed.controller.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-032",
+      "file": "src/app/api/geographic-location/tile.controller.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-033",
+      "file": "src/app/api/mobile/schemas/pricing-quote.schemas.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-034",
+      "file": "src/app/api/discussions/threads.schema.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-035",
+      "file": "src/contexts/neighborhood-economy/infrastructure/quick-jobs/repositories/disclosed-point-repair.kysely.repository.ts",
+      "hits": []
+    },
+    {
+      "id": "SB-036",
+      "file": "src/contexts/auth/infrastructure/repositories/security-operation-kysely.repository.ts",
+      "hits": []
+    }
+  ],
+  "wholeSrc": {
+    "ms": 562,
+    "hitsPerRule": {
+      "logger-n5-console": 33,
+      "controller-n1-userid-in-body-schema": 2
+    },
+    "samples": {
+      "logger-n5-console": [
+        "src/shared/database/codegen/type-generator.ts:413",
+        "src/shared/infrastructure/sms/adapters/mock-sms-gateway.adapter.ts:405",
+        "src/shared/response/openapi/swagger.config.ts:244",
+        "src/shared/response/openapi/swagger.config.ts:261",
+        "src/shared/response/openapi/swagger.config.ts:264",
+        "src/shared/response/openapi/swagger.config.ts:265",
+        "src/shared/response/openapi/swagger.config.ts:266",
+        "src/shared/response/openapi/swagger.config.ts:297",
+        "src/shared/response/openapi/swagger.config.ts:464",
+        "src/shared/response/openapi/swagger.config.ts:465",
+        "src/shared/response/openapi/swagger.config.ts:466",
+        "src/shared/response/openapi/swagger.config.ts:467",
+        "src/shared/response/openapi/swagger.config.ts:468",
+        "src/shared/response/openapi/swagger.config.ts:469",
+        "src/shared/response/openapi/swagger.config.ts:470"
+      ],
+      "controller-n1-userid-in-body-schema": [
+        "src/shared/validation/schemas/authorization/roles.schemas.ts:109",
+        "src/shared/validation/schemas/authorization/permissions.schemas.ts:330"
+      ]
+    }
+  },
+  "perCaseMsMedian": 25
+}

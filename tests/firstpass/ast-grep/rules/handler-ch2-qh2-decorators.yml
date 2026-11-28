@@ -1,0 +1,29 @@
+id: handler-ch2-qh2-decorators
+language: TypeScript
+severity: error
+message: "command-handler-pattern_summary#CH2 / query-handler-pattern_summary#QH2 — handler bez @Injectable() albo bez @CommandHandler(...) / @QueryHandler(...)."
+note: "Karty: application/command-handler-pattern_summary.md (CH2), application/query-handler-pattern_summary.md (QH2)."
+metadata:
+  card_rule: command-handler-pattern_summary#CH2,query-handler-pattern_summary#QH2
+rule:
+  kind: class_declaration
+  has:
+    kind: class_heritage
+    regex: \bextends\s+Base(Command|Query)Handler\b
+  any:
+    - all:
+        - has: { kind: class_heritage, regex: \bBaseCommandHandler\b }
+        - not: { has: { kind: decorator, regex: ^@CommandHandler\( } }
+        - not: { inside: { kind: export_statement, has: { kind: decorator, regex: ^@CommandHandler\( } } }
+    - all:
+        - has: { kind: class_heritage, regex: \bBaseQueryHandler\b }
+        - not: { has: { kind: decorator, regex: ^@QueryHandler\( } }
+        - not: { inside: { kind: export_statement, has: { kind: decorator, regex: ^@QueryHandler\( } } }
+    - all:
+        - not: { has: { kind: decorator, regex: ^@Injectable\( } }
+        - not: { inside: { kind: export_statement, has: { kind: decorator, regex: ^@Injectable\( } } }
+files:
+  - "src/**/*.ts"
+ignores:
+  - "**/__tests__/**"
+  - "**/*.spec.ts"
