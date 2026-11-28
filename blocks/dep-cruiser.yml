@@ -21,9 +21,10 @@
 #   - przy EXIT:0 log nie jest czytany (ORC-015), więc ostrzeżenia nie kosztują tokenów, tylko czas skryptu;
 #   - brak skryptu w package.json = `skipped` z raportem (ORC-017), nie błąd i nie zieleń.
 #
-# Pole wyniku w sondzie: silnik nie ma dla tej kontroli własnego pola (jak ma `conformance` i `projectLint`), a prompt
-# sondy nie rozpoznaje `dep:validate` z nazwy. Pole wskazuje więc model sondy wg tego, co komenda robi; oczekiwane
-# jest `lint`, ale to niezmierzone. Osobne pole to zmiana w orchestrate.template.mjs i poza zakresem tego bloku.
+# Pole wyniku w sondzie: od ORC-180 (TASK-ORC-DEPVALIDATE-PROBE-001) silnik ma dla tej kontroli własne pole `depValidate`
+# (z raportem `depValidateReport`), a prompt sondy rozpoznaje `dep:validate` po nazwie skryptu. Czerwone pole cofa warstwę
+# do implementera z liniami `error` z logu, w bramce końcowej zamienia GO na NO_GO, a `skipped` albo brak pola trafia do
+# ostrzeżeń raportu. Czy model sondy trzyma się tego mapowania na żywym przebiegu, nie zmierzono.
 #
 # Bez osi architektury z tagami `*:domain` / `*:app` (np. `flat-service`) blok nic nie wnosi; materializacja ostrzega,
 # że żaden wkład nie trafił w warstwę. Bloku nie wiąże się przez `requires`: wymóg ddd/layers wykluczyłby clean-arch
