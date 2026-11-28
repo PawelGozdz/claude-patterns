@@ -193,6 +193,7 @@
             "lint": { "enum": ["pass", "fail", "skipped"] },
             "conformance": { "enum": ["pass", "fail", "skipped"] },
             "projectLint": { "enum": ["pass", "fail", "skipped"] },
+            "depValidate": { "enum": ["pass", "fail", "skipped"] },
             "shadowLint": { "enum": ["pass", "fail", "skipped"] }
           }
         }

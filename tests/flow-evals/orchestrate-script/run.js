@@ -2496,11 +2496,108 @@ const CASES = (c) => [
     // musi ustawiać cause=code poza nieaktualnym GO (inaczej runda naprawcza ORC-091 się nie uruchomi)
     run() {
       const src = fs.readFileSync(TEMPLATE, 'utf8');
-      if (!/if \(!final && !staleFinalReason && !\(finalProbe && \(finalProbe\.conformance === 'fail' \|\| finalProbe\.projectLint === 'fail'\)\)\) report\.stageForReview/.test(src)) return 'stageForReview nie wyklucza czerwonego conformance ani projectLint';
+      if (!/if \(!final && !staleFinalReason && !\(finalProbe && \(finalProbe\.conformance === 'fail' \|\| finalProbe\.projectLint === 'fail' \|\| finalProbe\.depValidate === 'fail'\)\)\) report\.stageForReview/.test(src)) return 'stageForReview nie wyklucza czerwonego conformance, projectLint ani depValidate';
       // TASK-ORC-LINT-DELEGATION-001: czerwony projectLint z sondy bramki = NO_GO z naruszeniami i cause=code (runda naprawcza), także przy GO LLM
       const block = src.slice(src.indexOf("finalProbe.projectLint === 'fail') {"), src.indexOf('// ORC-087: brak werdyktu przy wszystkich warstwach GO'));
       if (!/noteGateOverride\(report, 'projectLint', round\)/.test(block) || !/verdict: 'NO_GO'/.test(block) || !/lintRatchetViolations\(finalProbe\)/.test(block) || !/cause = undefined/.test(block)) return 'blok nadpisania werdyktu przez projectLint niepełny';
       if (!/if \(!staleFinalReason\) report\.finalGate\.cause = undefined/.test(src)) return 'nadpisanie werdyktu nie ustawia cause=code';
+      return null;
+    },
+  },
+  // ── TASK-ORC-DEPVALIDATE-PROBE-001 (ORC-180): kontrola `dep:validate` ma własne pole sondy ─────────────────────────────
+  {
+    name: 'dep-validate-is-recognized-by-exact-script-name-and-gets-its-own-probe-field',
+    run() {
+      for (const yes of ['dep:validate', ' dep:validate ']) if (!c.isDepValidateCheck(yes)) return `„${yes}" nierozpoznane`;
+      for (const no of ['dep', 'validate', 'dep:validate:ci', 'shadow:dep:validate', 'npm run dep:validate', 'lint', '']) if (c.isDepValidateCheck(no)) return `„${no}" rozpoznane jako dep:validate`;
+      const layer = { id: 'domain', dirs: ['src/domain/'], checks: ['typecheck', 'dep:validate'] };
+      const p = c.buildProbePrompt(ARGS, layer);
+      // uruchomienie generyczne jak każdy skrypt: własny log, kod wyjścia (ORC-014/015), komendy nie składa silnik
+      if (!p.includes('_chk dep:validate > /tmp/check-domain-2.log 2>&1; echo "EXIT:$?"')) return 'sonda nie uruchamia dep:validate generycznie z własnym logiem';
+      if (!/Skrypt `dep:validate` → pole `depValidate` \(EXIT:0 = pass, niezerowy = fail, brak skryptu w package\.json = skipped/.test(p)) return 'brak mapowania po nazwie skryptu';
+      if (!/NIGDY nie trafia do `lint`, `typecheck`, `tests` ani `conformance`/.test(p)) return 'brak zakazu mieszania z innymi polami';
+      if (!/`depValidateReport`/.test(p) || !p.includes("grep -hE '^[[:space:]]*error[[:space:]]' /tmp/check-domain-2.log | head -60") || !p.includes('tail -40 /tmp/check-domain-2.log')) return 'raport dosłowny nie wskazuje właściwego logu (linie error, potem ogon)';
+      if (!/Przy EXIT:0 NIE otwieraj pliku logu wcale/.test(p)) return 'ORC-015 (log nieczytany przy EXIT:0) zgubione';
+      // bramka końcowa: ta sama ścieżka, bez katalogów warstwy (`npm run`)
+      const fin = c.buildProbePrompt(ARGS, { id: 'final', checks: ['typecheck', 'dep:validate'], dirs: [], tests: false });
+      if (!fin.includes('npm run dep:validate > /tmp/check-final-2.log') || !fin.includes('`depValidateReport`')) return 'sonda bramki końcowej bez pola depValidate';
+      return null;
+    },
+  },
+  {
+    name: 'layer-without-dep-validate-gets-a-probe-prompt-without-any-trace-of-the-field',
+    run() {
+      for (const checks of [['typecheck'], ['typecheck', 'lint'], ['typecheck', 'conformance'], ['typecheck', 'test'], ['typecheck', 'shadow:dep:validate'], ['dep', 'validate'], []]) {
+        const p = c.buildProbePrompt(ARGS, { id: 'domain', dirs: ['src/domain/'], checks });
+        if (/depValidate/.test(p)) return 'prompt bez dep:validate zawiera ślad pola: ' + JSON.stringify(checks);
+      }
+      // kontrola cienia dep:validate zostaje w shadowLint, nie dostaje pola blokującego
+      const sh = c.buildProbePrompt(ARGS, { id: 'domain', dirs: ['src/domain/'], checks: ['typecheck', 'shadow:dep:validate'] });
+      if (!/`shadowLint`/.test(sh)) return 'shadow:dep:validate nie trafia do shadowLint';
+      // facty weryfikatora i bramki: bez pola w sondzie ani znaku `depValidate`
+      const probe = { typecheck: 'pass', tests: 'pass' };
+      if (/depValidate/.test(c.buildVerifierPrompt(ARGS, { id: 'domain', dirs: ['src/domain/'], checks: ['typecheck'] }, probe, ['src/domain/a.ts'], 'verify'))) return 'prompt weryfikatora bez dep:validate ma ślad pola';
+      if (/depValidate/.test(c.buildFinalGatePrompt(ARGS, ['typecheck'], ['src/a.ts'], 'tree', [], probe, []))) return 'prompt bramki bez dep:validate ma ślad pola';
+      return null;
+    },
+  },
+  {
+    name: 'red-dep-validate-is-red-everywhere-and-skipped-is-not-green',
+    run() {
+      if (!c.probeIsRed({ typecheck: 'pass', tests: 'pass', depValidate: 'fail' })) return 'czerwony depValidate nie jest czerwienią sondy';
+      for (const v of ['skipped', 'pass']) if (c.probeIsRed({ typecheck: 'pass', tests: 'pass', depValidate: v })) return `depValidate=${v} nie może być czerwienią`;
+      // odroczenia (ORC-082/099/103) wymagają, żeby poza typecheckiem/testami nic nie było czerwone — depValidate też
+      const flaky = { tests: 'fail', typecheck: 'pass', testsRerunPassed: true, testFailFiles: 'FAIL  src/a/x.spec.ts > suite > case', testFilesFailed: 1 };
+      if (c.testsFlakyUnderLoad({ ...flaky, depValidate: 'fail' }) !== false) return 'testsFlakyUnderLoad ignoruje czerwony depValidate';
+      if (c.testsFlakyUnderLoad(flaky) !== true) return 'fixture testsFlakyUnderLoad nie działa bez depValidate (test nic nie dowodzi)';
+      const tc = { typecheck: 'fail', tsErrors: '' };
+      if (c.typecheckDeferralMismatch({ ...tc, depValidate: 'fail' }) !== null) return 'typecheckDeferralMismatch ignoruje czerwony depValidate';
+      if (typeof c.typecheckDeferralMismatch(tc) !== 'string') return 'fixture typecheckDeferralMismatch nie działa bez depValidate (test nic nie dowodzi)';
+      const ts = c.CHECKS_SCHEMA.properties;
+      if (JSON.stringify(ts.depValidate.enum) !== JSON.stringify(['pass', 'fail', 'skipped']) || ts.depValidateReport.type !== 'string') return 'CHECKS_SCHEMA bez depValidate';
+      if (c.CHECKS_SCHEMA.required.includes('depValidate')) return 'depValidate nie może być wymagane (projekt bez kontroli)';
+      // próbkowanie weryfikatora (ORC-179): ślepe albo brakujące dep:validate przy zadeklarowanej kontroli wyklucza „w pełni zieloną"
+      const withDep = { checks: ['typecheck', 'dep:validate'] };
+      if (c.probeFullyGreen(withDep, { typecheck: 'pass', tests: 'pass', depValidate: 'skipped' })) return 'skipped dep:validate nie może dopuszczać próbkowania';
+      if (c.probeFullyGreen(withDep, { typecheck: 'pass', tests: 'pass' })) return 'brak pola dep:validate przy zadeklarowanej kontroli to ślepota';
+      if (!c.probeFullyGreen(withDep, { typecheck: 'pass', tests: 'pass', depValidate: 'pass' })) return 'zielone dep:validate blokuje próbkowanie';
+      if (!c.probeFullyGreen({ checks: ['typecheck'] }, { typecheck: 'pass', tests: 'pass' })) return 'warstwa bez dep:validate zmieniła ocenę próbkowania';
+      return null;
+    },
+  },
+  {
+    name: 'dep-validate-report-reaches-the-implementer-and-the-gate-verbatim',
+    run() {
+      const probe = { depValidate: 'fail', depValidateReport: 'error not-in-allowed: src/domain/a.ts → src/infrastructure/b.ts' };
+      const fix = c.depValidateFixText(probe);
+      if (!fix.includes('error not-in-allowed: src/domain/a.ts → src/infrastructure/b.ts') || !/NIE luzuj konfiguracji dependency-cruiser/.test(fix)) return 'treść poprawki: ' + fix;
+      if (!/sonda nie zwróciła raportu/.test(c.depValidateFixText({ depValidate: 'fail' }))) return 'brak raportu nie jest nazwany';
+      const v = c.depValidateViolations(probe);
+      if (v.length !== 1 || !v[0].includes('src/domain/a.ts → src/infrastructure/b.ts') || !v[0].startsWith('granice warstw (dep:validate)')) return 'violations: ' + JSON.stringify(v);
+      if (!/bez raportu/.test(c.depValidateViolations({ depValidate: 'fail' })[0])) return 'fail bez raportu musi być nazwany';
+      // fakty dla weryfikatora i bramki
+      const layer = { id: 'domain', dirs: ['src/domain/'], checks: ['typecheck', 'dep:validate'] };
+      if (!/checks\.depValidate: fail/.test(c.buildVerifierPrompt(ARGS, layer, { typecheck: 'pass', tests: 'pass', depValidate: 'fail' }, ['src/domain/a.ts'], 'verify'))) return 'weryfikator nie dostaje checks.depValidate';
+      if (!/checks\.depValidate: pass/.test(c.buildFinalGatePrompt(ARGS, ['typecheck', 'dep:validate'], ['src/a.ts'], 'tree', [], { typecheck: 'pass', tests: 'pass', depValidate: 'pass' }, []))) return 'bramka nie dostaje checks.depValidate';
+      // skipped / brak pola w sondzie bramki końcowej to ślepota (ORC-116), nie zieleń
+      if (!c.finalProbeSkippedFields(['typecheck', 'dep:validate'], { typecheck: 'pass', tests: 'pass', depValidate: 'skipped' }).includes('depValidate')) return 'depValidate skipped nie jest ślepotą bramki';
+      if (!c.finalProbeSkippedFields(['typecheck', 'dep:validate'], { typecheck: 'pass', tests: 'pass' }).includes('depValidate')) return 'brak pola depValidate przy zadeklarowanej kontroli to ślepota';
+      // bez tej kontroli w checks.finalGate nic się nie zmienia
+      if (c.finalProbeSkippedFields(['typecheck'], { typecheck: 'pass', tests: 'pass' }).includes('depValidate')) return 'bramka bez dep:validate zgłasza ślepotę depValidate';
+      if (/depValidate/.test(c.finalProbeSummary({ typecheck: 'pass', tests: 'pass' }))) return 'podsumowanie sondy bez pola ma ślad depValidate';
+      if (!/depValidate=fail/.test(c.finalProbeSummary({ typecheck: 'pass', tests: 'pass', depValidate: 'fail' }))) return 'podsumowanie sondy nie pokazuje depValidate';
+      return null;
+    },
+  },
+  {
+    name: 'dep-validate-is-wired-into-the-layer-loop-and-the-final-gate',
+    // statycznie: pętla nie jest w CORE (jak przy conformance i projectLint)
+    run() {
+      const src = fs.readFileSync(TEMPLATE, 'utf8');
+      const block = src.slice(src.indexOf("finalProbe.depValidate === 'fail') {"), src.indexOf('// ORC-087: brak werdyktu przy wszystkich warstwach GO'));
+      if (!/noteGateOverride\(report, 'depValidate', round\)/.test(block) || !/verdict: 'NO_GO'/.test(block) || !/depValidateViolations\(finalProbe\)/.test(block) || !/cause = undefined/.test(block)) return 'blok nadpisania werdyktu przez depValidate niepełny';
+      if (!/\(probe\.depValidate === 'fail' \? '\\n' \+ depValidateFixText\(probe\) : ''\)/.test(src)) return 'pętla warstwy nie dokleja treści poprawki depValidate';
+      if (!/isDepValidateCheck\) && \(probe\.depValidate === 'skipped' \|\| probe\.depValidate == null\)/.test(src)) return 'brak ostrzeżenia o skipped albo braku pola depValidate';
       return null;
     },
   },

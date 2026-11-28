@@ -15,6 +15,13 @@
 
 ---
 
+## 2026-11-29 — Pole sondy `depValidate`: czerwone dep:validate cofa warstwę pod własną nazwą (TASK-ORC-DEPVALIDATE-PROBE-001, ORC-180)
+
+**Zmiana:** silnik dostaje dedykowane pole wyniku sondy dla `dep:validate` (`depValidate` i `depValidateReport`) według wzorca `projectLint`. Prompt sondy rozpoznaje skrypt po nazwie. Czerwone cofa warstwę do implementera z liniami `error` z logu, w bramce końcowej zamienia GO na NO_GO (`cause=code`), a `skipped` i brak pola trafiają do ostrzeżeń raportu (ORC-017, ORC-116). Pole jest też w telemetrii (`step.checks.depValidate`). Blok `dep-cruiser` zostaje nieaktywny, `METADATA.yml` bez zmian.
+**Dlaczego:** wpis o bloku z tego samego dnia zostawił to jako niezmierzone ryzyko. Odtworzenie na atrapie modelu sondy (szablon `33730a8`) pokazało, że czerwone działało tylko wtedy, gdy model wpisał wynik do `lint`. Przy `skipped` albo braku pola wynik znikał bez ostrzeżenia, a w bramce końcowej nic maszynowo nie nadpisywało GO. Liczby i dowód: ORC-180 w `docs/decisions/orchestrate-rule-history.md`.
+**Odrzucone:** (1) Zostawić wybór pola modelowi i dopisać do promptu zdanie „`dep:validate` → `lint`": ten sam wybór, ale bez własnej nazwy w raporcie, telemetrii i ślepocie ORC-116, a czerwony lint z innej kontroli zlewałby się z granicami warstw. (2) Wbudowane id jak `conformance` i `lint-ratchet`, z komendą składaną przez silnik: `dep:validate` to zwykły skrypt projektu, a komenda ze spacją jest w prompcie „nigdy skipped" przy niezerowym EXIT (ORC-088), więc brak skryptu byłby `fail`. (3) Wyciszyć `warn` po stronie silnika: to poprawka skryptu w api, osobne zadanie.
+**Status:** experimental (kod i testy na atrapie modelu, bez przebiegu na żywym modelu; blok nadal nieaktywny do poprawki skryptu w api).
+
 ## 2026-11-29 — Blok dep-cruiser: sonda granic warstw dodana, nieaktywna do poprawki skryptu w api (TASK-ORC-DEPCRUISE-BLOCK-001)
 
 **Zmiana:** nowy blok `blocks/dep-cruiser.yml` (oś `process`, bez parametrów i `requires`). Wkład `*:domain` dopisuje `dep:validate` do `checks:` warstwy i do `final_gate.checks`, wkład `*:app` tylko do `checks:` warstwy. Blok nie jest włączony w żadnym `project.yml` ani w składzie domyślnym. Test: fixture `nestjs-ddd-dep-cruiser` w evalu `materialize-runtime` (złoty plik plus asercje, że sonda jest w domain, application i final_gate, a w infrastructure, testing i składach bez bloku jej nie ma).

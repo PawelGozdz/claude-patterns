@@ -145,7 +145,8 @@ export function ruleSignature(ruleHits) {
 // z werdyktem weryfikatora tej samej warstwy i próby. Zwraca null, gdy wynik nie ma żadnego rozpoznanego pola
 // (weryfikator, implementer), więc pole `checks` nie powstaje poza sondami.
 // `projectLint` (TASK-ORC-LINT-DELEGATION-001) = kontrola `lint-ratchet`: skrypt ratchet projektu na plikach zmiany; blokuje jak `conformance`.
-export const PROBE_CHECK_FIELDS = ['typecheck', 'tests', 'lint', 'conformance', 'projectLint', 'shadowLint'];
+// `depValidate` (TASK-ORC-DEPVALIDATE-PROBE-001, ORC-180) = kontrola `dep:validate` (dependency-cruiser, granice warstw); blokuje jak `conformance`.
+export const PROBE_CHECK_FIELDS = ['typecheck', 'tests', 'lint', 'conformance', 'projectLint', 'depValidate', 'shadowLint'];
 const PROBE_VALUES = new Set(['pass', 'fail', 'skipped']);
 
 export function normalizeProbeChecks(raw) {
