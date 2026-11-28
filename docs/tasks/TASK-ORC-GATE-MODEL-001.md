@@ -16,7 +16,7 @@ source: 'program TASK-ENGINE-EFFICIENCY-001, analiza telemetrii 2026-10..11 i pr
 
 # TASK-ORC-GATE-MODEL-001: Bramka końcowa: diff w prompcie i decyzja o modelu na podstawie wykrywalności
 
-**Stan (2026-11-28): wariant A przyjęty i zapisany w `docs/DECISIONS-LOG.md`, kod bez zmian. Kryterium 3 czeka na rollup ok. 2026-12-12; `gateDiff` bez pomiaru.** Fala B programu `TASK-ENGINE-EFFICIENCY-001`.
+**Stan (2026-11-28): wariant A przyjęty i zapisany w `docs/DECISIONS-LOG.md`; wybór modelu (`modelFor`) bez zmian, poprawiony tylko regex `securitySensitive` (ORC-178). Kryterium 3 czeka na rollup ok. 2026-12-12; `gateDiff` bez pomiaru.** Fala B programu `TASK-ENGINE-EFFICIENCY-001`.
 
 ## Cel
 
@@ -44,7 +44,8 @@ Wariant A: Sonnet jest domyślnym modelem bramki końcowej, a Opus (model sesji)
 
 ## Otwarte po pomiarze
 
-- Regex `securitySensitive` w `scripts/orchestrate-prepare.mjs:1109` dopasowuje cały napis: `nie dotyczy`, `n/a — nie dotyczy`, `brak — …`, `not applicable`, `[]` i `{}` dają `true`. Skala w produkcji nieznana, rozstrzygnie ją odczyt linii `threat_model:` w 19 analizach Opus bez etapu w planie (wymaga zgody właściciela). Kodu nie zmieniono, bo dane tego nie rozstrzygają.
+- Regex `securitySensitive` dopasowywał cały napis, więc `nie dotyczy`, `n/a — nie dotyczy`, `brak — …`, `not applicable`, `[]` i `{}` dawały `true`. Po zgodzie właściciela odczytałem linię `threat_model:` w analizach Opus bez etapu w planie, w zakresie zgody (api-develop, api-1..8): 7 z 19 zadań, **7 z 7 ma realny link do TM, 0 form pustych**, więc na produkcji dziura się nie ujawniła w tej próbce. Pozostałych 12 analiz (ai-gateway, ai-os-bot, iam, api-test) leży poza zgodą i nie było czytane. Poprawka mimo to wdrożona (ORC-178, `hasThreatModel()`, 11 linii, 23 nowe przypadki evalu, 129/129): jej skutek na tych 12 jest nieznany.
+- Odczyt reszty analiz (12) wymaga osobnej zgody właściciela.
 - Telemetria nie zapisuje powodu wyboru modelu bramki. Pole w `run.start` pasuje do etapu 8 programu `TASK-ENGINE-EFFICIENCY-001`.
 
 ## Kryteria akceptacji
@@ -52,4 +53,4 @@ Wariant A: Sonnet jest domyślnym modelem bramki końcowej, a Opus (model sesji)
 - [x] Tabela wykryć obu modeli istnieje — dowód: `tests/replay/results/seeded-bugs-full.json` oraz tabela w `TASK-EVAL-003` („Wykrycie per reguła”).
 - [x] Decyzja o modelu jest zapisana w `docs/DECISIONS-LOG.md` z liczbami — dowód: wpis z 2026-11-28.
 - [ ] Decyzja o `gateDiff` jest zapisana — czeka na pomiar na pełnych przebiegach.
-- [ ] Średni koszt bramki spada bez spadku wykryć — dowód: rollup z 2 tygodni po zmianie (ok. 2026-12-12). Uwaga: wariant A nie zmienia kodu, więc rollup pokaże stan bieżący. Baza z ostatnich 14 dni do 28.11: 111 bramek końcowych, Opus 28%, 3,17 USD na bramkę. Udział Opusa zależy od mieszanki zadań (57% w oknie po ORC-097), więc sam spadek kosztu nie wystarczy za dowód.
+- [ ] Średni koszt bramki spada bez spadku wykryć — dowód: rollup z 2 tygodni po zmianie (ok. 2026-12-12). Uwaga: wariant A nie zmienia wyboru modelu, a ORC-178 przesuwa na Sonneta tylko zadania z markerem braku w `threat_model` (w 7 przeczytanych analizach zero), więc rollup pokaże głównie stan bieżący. Baza z ostatnich 14 dni do 28.11: 111 bramek końcowych, Opus 28%, 3,17 USD na bramkę. Udział Opusa zależy od mieszanki zadań (57% w oknie po ORC-097), więc sam spadek kosztu nie wystarczy za dowód.

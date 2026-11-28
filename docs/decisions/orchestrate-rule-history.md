@@ -3239,3 +3239,19 @@ Lint WL6 ostrzega przed `git diff` bez `--stat/--name-only/--numstat` (incydent 
 **Czego nie wiem.** Realnego `m.firstTurnTokens` przed i po: wymaga żywego przebiegu po synchronizacji silnika. Czy zawężenie po ID nie obniży odsetka poprawek zielonych za pierwszym razem: ryzyko niewielkie (weryfikator w pętli i tak oceni całość), ale pomiar dopiero na przebiegach po wdrożeniu. Czy `session_id` w payloadzie `SubagentStart` zawsze jest obecny: bez niego hook milczy podczas przebiegu, co jest zamierzone.
 
 **Claim.** Pierwsza tura implementera silnika nie niesie drugiego kompletu kart z hooka, a prompt poprawki jest mniejszy o karty, których reguł ustalenia nie cytują.
+
+### ORC-178 — `securitySensitive`: opis braku `threat_model` nie uruchamia bramki na Opusie (2026-11-28)
+
+**Potrzeba.** Bramka końcowa idzie na modelu sesji (Opus) tylko dla zadań z `securitySensitive` (ORC-097), a to pole wynikało z regexu `^(null|none|n/a|brak|-)$` dopasowanego do całego napisu. Pomiar w TASK-ORC-GATE-MODEL-001 pokazał, że 100 z 180 zadań po ORC-097 miało bramkę na Opusie, a 19 z nich nie miało etapu `threat-model` w planie `/analyze`. Podejrzenie: analiza zapisuje `threat_model: "n/a — nie dotyczy"` zamiast `null`.
+
+**Co potwierdzono.** Dziura jest w kodzie: `nie dotyczy`, `not applicable`, `n/a — nie dotyczy`, `brak — …`, `[]` i `{}` dawały `securitySensitive = true` (parser `yaml` z repo, 8 przypadków eval czerwonych przed poprawką).
+
+**Czego nie potwierdzono.** Na produkcji dziura się nie ujawniła w badanej próbce. Z 19 zadań Opus bez etapu w planie w zakresie zgody właściciela (juz-ide-api-develop i -1..-8) leży 7; wszystkie 7 analiz ma realny link w `threat_model` (`docs/security/threat-models/TM-….md`), 0 form pustych. Te zadania są więc wrażliwe zasadnie (TM istniał wcześniej albo został dopisany ręcznie), a Opus w bramce był dla nich właściwy. Pozostałe 12 analiz (ai-gateway, ai-os-bot, iam, api-test) leży poza zgodą i nie było czytane.
+
+**Zmiana.** `hasThreatModel()` w `scripts/orchestrate-prepare.mjs` zastępuje regex. Wartość oznacza brak, gdy jest pusta (`null`, `false`, `""`, `~`), jest listą bez realnego wpisu, pustym obiektem albo po `trim` i bez względu na wielkość liter zaczyna się od `null`, `none`, `n/a`, `brak`, `nie dotyczy`, `not applicable` lub `-`, po którym następuje koniec napisu albo separator (spacja, `:`, `;`, `,`, `.`, `–`, `—`, `-`). Ścieżka, URL i lista linków zostają `true`; separator chroni ścieżki takie jak `braking-system/TM-1.md`. `modelFor` w szablonie bez zmian.
+
+**Dowód.** `orchestrate-prepare`: przed poprawką 121/129 (czerwone: `[]`, `{}`, `nie dotyczy`, `not applicable`, `n/a — nie dotyczy`, `brak — …`, `nie dotyczy: …`, `  Not Applicable  `), po poprawce 129/129. Przypadki: 17 form pustych, 5 realnych wartości (ścieżka, URL, lista linków, dwa prefiksy słów), pole nieobecne. Wynik dla 7 realnych wartości z produkcji bez zmian (wszystkie zaczynają się od `docs/`).
+
+**Czego nie wiem.** Czy 12 analiz spoza zgody ma formy puste (ai-gateway, ai-os-bot i iam mają własne sloty i niektóre mogą mieć override `final_gate.model`, którego tu nie sprawdzano). Jak często analiza zapisuje opis braku zamiast `null`: w badanej próbce zero na 7.
+
+**Claim.** Zadanie, którego analiza ma w `threat_model` marker braku z opisem (`n/a — nie dotyczy`, `brak — …`, `[]`, `{}`), dostaje bramkę końcową na Sonnecie, a nie na modelu sesji; zadania z realnym linkiem do TM nadal idą na modelu sesji.
