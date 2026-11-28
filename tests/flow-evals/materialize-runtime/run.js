@@ -171,6 +171,34 @@ function main() {
     } else process.stdout.write('  ✅ bez bloku lint-delegation runtime.yml nie zawiera lint-ratchet ani verification\n');
   }
 
+  // ── TASK-ORC-DEPCRUISE-BLOCK-001: blok dep-cruiser wnosi `dep:validate` do domain i application oraz do final_gate ──
+  // Golden pilnuje całości; te asercje nazywają, CO ma w nim być, więc `--update` nie przepuści po cichu zmiany zakresu.
+  {
+    const CHECK = 'dep:validate';
+    const checksOf = (runtime, id) => (runtime.orchestrate?.layers ?? []).find((l) => l.id === id)?.checks ?? [];
+    const r = materialize(path.join(FIXTURES, 'nestjs-ddd-dep-cruiser.project.yml'));
+    const cases = [
+      ['dep-cruiser: dep:validate w warstwie domain', () => checksOf(r.runtime, 'domain').includes(CHECK)],
+      ['dep-cruiser: dep:validate w warstwie application', () => checksOf(r.runtime, 'application').includes(CHECK)],
+      ['dep-cruiser: dep:validate w final_gate.checks', () => (r.runtime.orchestrate?.final_gate?.checks ?? []).includes(CHECK)],
+      ['dep-cruiser: infrastructure i testing bez dep:validate', () => !checksOf(r.runtime, 'infrastructure').includes(CHECK) && !checksOf(r.runtime, 'testing').includes(CHECK)],
+      ['dep-cruiser: kontrole istniejące zostają (typecheck w domain, test w final_gate)', () => checksOf(r.runtime, 'domain').includes('typecheck') && (r.runtime.orchestrate?.final_gate?.checks ?? []).includes('test')],
+    ];
+    for (const [name, ok] of cases) {
+      total++;
+      if (r.error || !ok()) { failed++; process.stdout.write(`  ❌ ${name}${r.error ? ' (' + r.error + ')' : ''}\n`); } else process.stdout.write(`  ✅ ${name}\n`);
+    }
+    // Projekt BEZ bloku (skład nestjs-ddd-kysely) i skład z samym lint-delegation: ani śladu sondy
+    for (const fixture of ['nestjs-ddd-kysely', 'nestjs-ddd-lint-delegation']) {
+      const without = materialize(path.join(FIXTURES, `${fixture}.project.yml`));
+      total++;
+      if (without.error || without.runtimeText.includes(CHECK)) {
+        failed++;
+        process.stdout.write(`  ❌ bez bloku dep-cruiser (${fixture}) runtime.yml zawiera ${CHECK}${without.error ? ' (' + without.error + ')' : ''}\n`);
+      } else process.stdout.write(`  ✅ bez bloku dep-cruiser (${fixture}) runtime.yml nie zawiera ${CHECK}\n`);
+    }
+  }
+
   if (UPDATE) {
     process.stdout.write('\ngoldeny zaktualizowane — przejrzyj `git diff` przed commitem\n');
     process.exit(0);

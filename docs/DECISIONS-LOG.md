@@ -15,6 +15,16 @@
 
 ---
 
+## 2026-11-29 — Blok dep-cruiser: sonda granic warstw dodana, nieaktywna do poprawki skryptu w api (TASK-ORC-DEPCRUISE-BLOCK-001)
+
+**Zmiana:** nowy blok `blocks/dep-cruiser.yml` (oś `process`, bez parametrów i `requires`). Wkład `*:domain` dopisuje `dep:validate` do `checks:` warstwy i do `final_gate.checks`, wkład `*:app` tylko do `checks:` warstwy. Blok nie jest włączony w żadnym `project.yml` ani w składzie domyślnym. Test: fixture `nestjs-ddd-dep-cruiser` w evalu `materialize-runtime` (złoty plik plus asercje, że sonda jest w domain, application i final_gate, a w infrastructure, testing i składach bez bloku jej nie ma).
+**Dlaczego:** pomiar FIRSTPASS-001 na klonie api: `dep:validate` (dependency-cruiser 18.7.1) trwa 11 s, kończy się exit 0, łapie 9 z 9 wstrzykniętych naruszeń granic. Osobny blok zamiast wpisu w `ddd/layers.yml`, bo projekt ma się dać włączyć linią w `stack_blocks:` (ADR 0008), a `lint-delegation` pokazuje tę samą drogę. `requires` puste, bo `ddd/layers` wykluczyłoby `clean-arch` i `library-layers`; schemat nie ma pola `conflicts`.
+**Ryzyko do czasu poprawki api:** skrypt `dep:validate` w api wypisuje 23 264 ostrzeżenia (3,9 MB) przy 0 błędów. Przy czerwonym wyniku sonda czyta ostatnie linie logu (ORC-073), więc zalew ostrzeżeń zagłuszy właściwy błąd, a każdy przebieg zapłaci 11 s za wyjście, którego nikt nie czyta. Dlatego włączenie w api następuje dopiero po poprawce (skrypt wypisuje same błędy), którą robi osobny agent po stronie api. Drugie ryzyko: silnik nie ma pola sondy dla tej kontroli, więc wynik trafia do pola wybranego przez model sondy (oczekiwane `lint`). Czy czerwone `dep:validate` faktycznie cofa warstwę przez to pole, nie zostało zmierzone na żywym przebiegu.
+**Odrzucone:** wpis w `blocks/ddd/layers.yml` (włączenie dla każdego projektu DDD naraz, bez wyboru); `requires: [ddd/layers]` (zamyka blok przed innymi osiami architektury); włączenie w `project.yml` api w tej zmianie (zalew ostrzeżeń); osobne pole sondy `depCruise` (zmiana `orchestrate.template.mjs`, poza zakresem); podbicie wersji w `METADATA.yml` (wersje podbija commit `chore(release)`, a `[Unreleased]` ma kilkanaście wpisów bez podbicia).
+**Status:** pending (blok gotowy, włączenie po poprawce skryptu w api).
+
+---
+
 ## 2026-11-28 — Bramka końcowa: wariant A, Sonnet domyślnie, Opus dla zadań wrażliwych (TASK-ORC-GATE-MODEL-001)
 
 **Zmiana:** żadnej zmiany kodu. Właściciel wybrał wariant A: `modelFor('final')` zostaje, tryb `auto` daje Sonneta, a model sesji (Opus) dostają tylko zadania z `securitySensitive`, czyli z niepustym `threat_model` w analizie. Wariant B (Sonnet wszędzie, wyzwalacz po ścieżkach plików zamiast `securitySensitive`) jest odrzucony i nie ma po nim śladu w kodzie. Poprawiony został tylko opis zadania: słowa `auth`, `session`, `token` wyzwalają etap `threat-model` w `/analyze` (`when:` bloku `nestjs`), a bramka patrzy dopiero na wpis `threat_model` w gotowej analizie.

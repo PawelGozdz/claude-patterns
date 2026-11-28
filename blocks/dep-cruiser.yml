@@ -1,0 +1,43 @@
+# Blok: dep-cruiser — sonda `dep:validate` (dependency-cruiser) w warstwach domain i app oraz w bramce końcowej
+# /orchestrate (TASK-ORC-DEPCRUISE-BLOCK-001, część (b) TASK-ORC-FIRSTPASS-001).
+#
+# Po co: granice warstw (domena → infrastruktura, import między kontekstami) weryfikator warstwy sprawdza dziś wzrokiem.
+# Pomiar na klonie juz-ide-api (dependency-cruiser 18.7.1): `dep:validate` trwa 11 s, kończy się exit 0 przy 0 błędów
+# i łapie 9 z 9 wstrzykniętych naruszeń warstw (tests/firstpass/results/). Blok dopisuje tę kontrolę do `checks:` warstw
+# otagowanych `*:domain` i `*:app` oraz do `final_gate.checks`, więc złamana granica wraca do implementera z kodem
+# wyjścia, a nie z opinii modelu.
+#
+# BLOK JEST NIEAKTYWNY I NIE WOLNO GO WŁĄCZAĆ, DOPÓKI NIE POPRAWI SIĘ SKRYPT PO STRONIE PROJEKTU.
+# `dep:validate` w juz-ide-api (package.json:41) wypisuje dziś 23 264 OSTRZEŻEŃ (3,9 MB), prawie wszystkie to
+# `not-in-allowed`. Przy czerwonym wyniku sonda czyta ostatnie linie logu (ORC-073), więc zalew ostrzeżeń zagłuszyłby
+# właściwy błąd, a każdy przebieg płaciłby 11 s za wyjście, którego nikt nie czyta. Poprawka (skrypt wypisuje wyłącznie
+# błędy) należy do projektu api i idzie osobnym zadaniem. Po niej projekt dopisuje `dep-cruiser` do `stack_blocks`
+# w project.yml i uruchamia materialize-runtime → audit-projects → verify-project-setup. Do tego czasu żaden project.yml
+# ani domyślny skład w blocks/ go nie zawiera.
+#
+# MECHANIZM: blok nie ma parametrów i nie zna konfiguracji projektu (`.dependency-cruiser.js`, katalogi `src/`). Wpis
+# `dep:validate` to zwykła nazwa skryptu package.json, jak `validate:schemas` z bloku zod. Kontrakt skryptu:
+#   - exit 0 = granice w porządku, niezerowy = naruszenie reguły o severity `error` (werdykt z kodu wyjścia, ORC-014);
+#   - przy EXIT:0 log nie jest czytany (ORC-015), więc ostrzeżenia nie kosztują tokenów, tylko czas skryptu;
+#   - brak skryptu w package.json = `skipped` z raportem (ORC-017), nie błąd i nie zieleń.
+#
+# Pole wyniku w sondzie: silnik nie ma dla tej kontroli własnego pola (jak ma `conformance` i `projectLint`), a prompt
+# sondy nie rozpoznaje `dep:validate` z nazwy. Pole wskazuje więc model sondy wg tego, co komenda robi; oczekiwane
+# jest `lint`, ale to niezmierzone. Osobne pole to zmiana w orchestrate.template.mjs i poza zakresem tego bloku.
+#
+# Bez osi architektury z tagami `*:domain` / `*:app` (np. `flat-service`) blok nic nie wnosi; materializacja ostrzega,
+# że żaden wkład nie trafił w warstwę. Bloku nie wiąże się przez `requires`: wymóg ddd/layers wykluczyłby clean-arch
+# i library-layers, a to układ projektu, nie ten blok, decyduje, czy tagi istnieją. Schemat nie ma pola `conflicts`.
+#
+# Przykład (po poprawce skryptu w projekcie):
+#   stack_blocks: [nestjs, ddd, kysely, dep-cruiser]
+name: dep-cruiser
+axis: process
+requires: []
+
+# `final_gate: true` dopisuje kontrolę do bramki końcowej: sprawdza CAŁĄ zmianę, także gdy analiza pominęła warstwę
+# domain albo app. Zakres domain + app wynika z zadania; infrastructure i testing kontroli nie dostają. Rozszerzenie
+# to osobna decyzja po pierwszych przebiegach w projekcie.
+layer_contributions:
+  - { match: "*:domain", checks: ["dep:validate"], final_gate: true }
+  - { match: "*:app", checks: ["dep:validate"] }
