@@ -149,9 +149,49 @@ export function ruleSignature(ruleHits) {
 export const PROBE_CHECK_FIELDS = ['typecheck', 'tests', 'lint', 'conformance', 'projectLint', 'depValidate', 'shadowLint'];
 const PROBE_VALUES = new Set(['pass', 'fail', 'skipped']);
 
+export const MAX_TYPECHECK_FILES = 20;
+
+// Kopia `typecheckErrorPaths` z scripts/workflow/orchestrate.template.mjs: ten sam parser linii błędów (tsc, mypy/pyright, dart).
+// Szablon Workflow nie ma `import`, więc nie da się go tu zaciągnąć; zgodność pilnuje test `typecheck-diagnostics-parse-like-the-engine`.
+function parseTypecheckErrors(raw) {
+  const text = String(raw || '');
+  const tsTotal = (text.match(/\berror\s+TS\d+/g) || []).length;
+  const pyTotal = (text.match(/^.*\berror:/gm) || []).length;
+  const dartTotal = (text.match(/^\s*error\s+•/gm) || []).length;
+  const paths = [];
+  const res = [
+    /^\s*(\S+\.(?:tsx?|mts|cts))[(:]\d+[,:]\d+\)?:?\s*(?:-\s*)?error\s+TS\d+/gm,
+    /^\s*(\S+\.pyi?):\d+(?::\d+)?(?::|\s+-)\s*error:/gm,
+    /^\s*error\s+•\s.*?•\s+(\S+\.dart):\d+:\d+\s+•/gm,
+  ];
+  for (const re of res) {
+    let m;
+    while ((m = re.exec(text)) !== null) paths.push(m[1]);
+  }
+  return { total: tsTotal + pyTotal + dartTotal, paths };
+}
+
+/**
+ * Diagnostyka czerwonego typechecku sondy (TASK-ORC-IMPL-BUDGET-001, ORC-182): `typecheckErrors` (liczba linii błędów) i
+ * `typecheckFiles` (unikalne ścieżki z tych linii, kolejność pierwszego wystąpienia, do MAX_TYPECHECK_FILES), bez treści błędów.
+ * Źródło to `tsErrors` (dosłowne linie z logów bieżącej sondy, `head -60`, więc liczba błędów jest dolnym ograniczeniem do 60),
+ * a gdy puste — `tail`; model sondy niczego nie liczy ani nie przepisuje. Już znormalizowane pola przechodzą bez zmian
+ * (konwerter starszych zdarzeń normalizuje wynik drugi raz). Tylko przy `typecheck: fail`; `typecheckErrors: 0` przy fail
+ * znaczy „sonda nie przekazała parsowalnych linii błędów", a nie „brak błędów". Ścieżki wyłącznie w lokalnych surowych
+ * zdarzeniach (ADR 0012, aneks ORC-182), tak jak `ruleHits[].file`; `normalizeRuleFile` odrzuca bezwzględne i podejrzane.
+ */
+export function typecheckDiagnostics(raw) {
+  if (!raw || typeof raw !== 'object' || raw.typecheck !== 'fail') return null;
+  const given = Number.isInteger(raw.typecheckErrors) && raw.typecheckErrors >= 0 && Array.isArray(raw.typecheckFiles);
+  const parsed = given ? { total: raw.typecheckErrors, paths: raw.typecheckFiles } : parseTypecheckErrors(raw.tsErrors || raw.tail);
+  const files = [...new Set(parsed.paths.map(normalizeRuleFile).filter(Boolean))].slice(0, MAX_TYPECHECK_FILES);
+  return { typecheckErrors: parsed.total, typecheckFiles: files };
+}
+
 export function normalizeProbeChecks(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const out = {};
   for (const field of PROBE_CHECK_FIELDS) if (PROBE_VALUES.has(raw[field])) out[field] = raw[field];
+  if (out.typecheck === 'fail') Object.assign(out, typecheckDiagnostics(raw));
   return Object.keys(out).length ? out : null;
 }
