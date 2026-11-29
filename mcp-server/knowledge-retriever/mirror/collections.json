@@ -18,10 +18,10 @@
   "code_juz_ide_api": {
     "model": "ct301:multilingual-e5-large",
     "dim": 1024,
-    "repo": "juz-ide-api",
+    "repo": "juz-ide-api-develop",
     "ref": "origin/develop",
-    "sha": "8e951759e146294effecfdef45a1715a7b3ddb2c",
-    "indexedAt": "2026-09-07T22:10:24.643Z"
+    "sha": "e8571d84fe4c594ca7312cca2815a04574cb5216",
+    "indexedAt": "2026-11-28T21:28:03.489Z"
   },
   "patterns_global": {
     "model": "ct301:multilingual-e5-large",
