@@ -61,8 +61,8 @@ export function readRunHistory({ project, taskRef, dir = eventsDir(), excludeRun
   let files;
   try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl')).sort(); } catch { return []; }
   const needle = `"taskRef":${JSON.stringify(String(taskRef))}`;
-  const starts = new Map();
-  const ends = new Map();
+  const starts = new Map(); // runId → [ts startów] (wznowienie Workflow to kolejne starty tego samego runId)
+  const ends = new Map(); // runId → [{ ts, outcome }] w kolejności zapisu
   for (const f of files) {
     let text;
     try { text = fs.readFileSync(path.join(dir, f), 'utf8'); } catch { continue; }
@@ -72,11 +72,30 @@ export function readRunHistory({ project, taskRef, dir = eventsDir(), excludeRun
       try { ev = JSON.parse(line); } catch { continue; }
       if (!ev || ev.process !== 'orchestrate' || ev.project !== project || ev.taskRef !== taskRef) continue;
       if (ev.runId === excludeRunId) continue;
-      if (ev.kind === 'run.start') starts.set(ev.runId, ev.ts);
-      else if (ev.kind === 'run.end') ends.set(ev.runId, normalizeOutcome(ev.outcome));
+      if (ev.kind === 'run.start') pushTo(starts, ev.runId, ev.ts);
+      else if (ev.kind === 'run.end') pushTo(ends, ev.runId, { ts: ev.ts, outcome: normalizeOutcome(ev.outcome) });
     }
   }
-  return [...starts].map(([runId, ts]) => ({ runId, ts, outcome: ends.get(runId) ?? null }));
+  const out = [];
+  for (const [runId, startList] of starts) {
+    const sorted = [...startList].sort();
+    const endList = ends.get(runId) || [];
+    sorted.forEach((ts, i) => {
+      // Jeden start: koniec to ostatni run.end tego runId w kolejności zapisu (jak przed segmentami). Kilka startów: koniec segmentu to
+      // ostatni run.end po jego starcie i przed startem następnego; run.end nie niesie numeru segmentu, więc parujemy po czasie.
+      const next = sorted[i + 1];
+      const last = sorted.length === 1
+        ? endList.at(-1)
+        : endList.filter((e) => e.ts >= ts && (next === undefined || e.ts < next)).sort((a, b) => String(a.ts).localeCompare(String(b.ts))).at(-1);
+      out.push({ runId, ts, outcome: last ? last.outcome : null });
+    });
+  }
+  return out;
+}
+
+function pushTo(map, key, value) {
+  if (!map.has(key)) map.set(key, []);
+  map.get(key).push(value);
 }
 
 /**
@@ -122,6 +141,8 @@ export function sanitizeRunMeta(raw) {
   const out = {};
   if (Number.isInteger(raw.seq) && raw.seq >= 1) out.seq = raw.seq;
   if (RUN_REASONS.includes(raw.reason)) out.reason = raw.reason;
+  // TASK-ORC-RUN-RESUME-TELEMETRY-001: numer startu Workflow w ramach runId; nadaje go kolektor, nie skrypt (segment 1 bez pola).
+  if (Number.isInteger(raw.segment) && raw.segment >= 2) out.segment = raw.segment;
   const f = raw.flags;
   if (f && typeof f === 'object' && !Array.isArray(f)) {
     const flags = {};

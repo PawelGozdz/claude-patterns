@@ -67,6 +67,32 @@ const reasonBlock = (r, reason, process) => {
 };
 const runKey = (ev) => `${ev.host}|${ev.project}|${ev.runId}`;
 
+// Wznowienie Workflow zachowuje runId, więc jeden runId ma kilka `run.start` (TASK-ORC-RUN-RESUME-TELEMETRY-001). Zdarzenie
+// należy do segmentu, którego start jest ostatni przed jego `ts` (albo pierwszy, gdy zdarzenie wyprzedza wszystkie starty).
+// Dla runId z jednym startem wynik jest taki jak dotąd. Silnik bez własnego pola dziedziczy z innego startu tego runId; powód nie.
+function indexRunStarts(events) {
+  const idx = new Map();
+  for (const ev of events) {
+    if (ev.kind !== 'run.start') continue;
+    const k = runKey(ev);
+    if (!idx.has(k)) idx.set(k, []);
+    idx.get(k).push({ ts: String(ev.ts), engine: ev.engine || null, reason: (ev.run && ev.run.reason) || null });
+  }
+  for (const list of idx.values()) list.sort((a, b) => a.ts.localeCompare(b.ts));
+  return idx;
+}
+
+function startOf(idx, ev) {
+  const list = idx.get(runKey(ev));
+  if (!list) return { engine: null, reason: null };
+  let hit = list[0];
+  for (const s of list) {
+    if (s.ts <= String(ev.ts)) hit = s;
+    else break;
+  }
+  return { engine: hit.engine || (list.find((s) => s.engine) || {}).engine || null, reason: hit.reason };
+}
+
 const isVerdict = (e) => e.kind === 'step.end' && e.step && e.step.role === 'verifier' && VERDICTS.has(e.outcome);
 
 // Pierwszy werdykt jednostki w przebiegu liczy się do dnia, w którym zapadł — nie dnia końca
@@ -98,18 +124,14 @@ export function buildRollups(events) {
     if (!rollups.has(k)) rollups.set(k, emptyRollup(ev.project, day, ev.host));
     return rollups.get(k);
   };
-  const engineOf = new Map();
-  for (const ev of events) if (ev.kind === 'run.start' && ev.engine) engineOf.set(runKey(ev), ev.engine);
-  const reasonOf = new Map();
-  for (const ev of events) if (ev.kind === 'run.start' && ev.run && ev.run.reason) reasonOf.set(runKey(ev), ev.run.reason);
+  const startsOf = indexRunStarts(events);
   const verdicts = events.filter(isVerdict).sort((a, b) => a.ts.localeCompare(b.ts));
 
   for (const ev of events) {
     const r = get(ev);
     r.events++;
-    const engine = engineOf.get(runKey(ev));
+    const { engine, reason } = startOf(startsOf, ev);
     const eb = engine && ev.kind !== 'deviation' && ev.kind !== 'seed' ? engineBlock(r, engine, ev.process) : null;
-    const reason = reasonOf.get(runKey(ev));
     const rsb = reason && ev.kind !== 'deviation' && ev.kind !== 'seed' ? reasonBlock(r, reason, ev.process) : null;
 
     if (ev.kind === 'run.start') {

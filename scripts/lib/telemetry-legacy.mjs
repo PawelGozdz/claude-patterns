@@ -18,7 +18,8 @@ import { normalizeOutcome, deterministicId } from './telemetry-events.mjs';
 import { firstFinalGates } from './final-gate-blame.mjs';
 import { normalizeRuleHits, normalizeRulesChecked, normalizeProbeChecks, normalizeStepDelegation } from './telemetry-rules.mjs';
 import { resolveProjectSlug } from '../workflow-metrics-lib.mjs';
-import { sanitizeRunMeta } from './run-meta.mjs';
+import { sanitizeRunMeta, classifyRun } from './run-meta.mjs';
+import { segmentInfo, segmentEventKey, haltCauseOf, isLayerHalt } from './telemetry-segments.mjs';
 
 // Slug '-opt-projects-juz-ide-api-1' → 'juz-ide-api-1'. Najpierw prawdziwy katalog (slug jest
 // niejednoznaczny), a gdy projekt już nie istnieje na dysku — odcięcie znanego prefiksu.
@@ -95,11 +96,14 @@ const SAFE_REF = /^[A-Za-z0-9._-]{1,80}$/;
 
 // Kanoniczny skrypt zawsze kończy się `completed` (STAGE_NOT_COMMIT) — „czy praca przeszła"
 // mówi dopiero werdykt bramki końcowej. Bez tego wszystkie 420 przebiegów wyglądało na udane.
-// Kolejność źródeł: eskalacja → status inny niż ok → werdykt z result → ostatni krok bramki.
+// Kolejność źródeł: eskalacja → status inny niż ok → zatrzymanie warstwy → werdykt z result → ostatni krok bramki.
+// Zatrzymanie warstwy (ESCALATE_AND_HALT, BLOCKED_BY_PRIOR) skrypt oddaje zwykłym `return report`, więc status to
+// `completed`; bez rozpoznania go segment zatrzymany przed bramką wychodził jako `ok` (api-5, 2026-11-28).
 function runOutcome(run, events) {
   if (run.escalatedAt) return 'halted';
   const status = normalizeOutcome(run.status);
   if (status !== 'ok') return status;
+  if (isLayerHalt(run)) return 'halted';
   const verdict = run.finalVerdict ? normalizeOutcome(run.finalVerdict) : null;
   if (verdict === 'no_go') return 'no_go';
   if (verdict) return status;
@@ -109,12 +113,18 @@ function runOutcome(run, events) {
 
 // steps — rekordy 'step' JEDNEGO przebiegu; run — jego rekord 'run' (może brakować);
 // project — nazwa katalogu projektu (nie slug). Zwraca listę pól zdarzeń dla appendEventsDedup.
-export function legacyRunToEvents({ steps = [], run = null, project }) {
+// siblings — wcześniej zapisane rekordy 'run' tego samego runId (wznowienia Workflow: ten sam runId, kolejne starty).
+// Bez nich (albo przy jednym starcie) wynik jest taki jak przed TASK-ORC-RUN-RESUME-TELEMETRY-001.
+export function legacyRunToEvents({ steps = [], run = null, project, siblings = [] }) {
   const first = run || steps[0];
   if (!first) return [];
   const runId = first.runId;
   const process = processOf(first.workflowName);
+  const seg = run ? segmentInfo(siblings, run) : null;
+  const n = seg ? seg.n : 1;
+  // taskRef segmentu ubitego (bez `result`) bierzemy z innych segmentów tego runId: bez niego jego kroki wypadają z kosztu zadania.
   const taskRef = (run && SAFE_REF.test(run.taskRef || '') ? run.taskRef : null)
+    || (seg && seg.taskRef)
     || taskRefFromWorkflowName(first.workflowName);
   const base = { process, project, runId, ...(taskRef ? { taskRef } : {}) };
 
@@ -196,24 +206,53 @@ export function legacyRunToEvents({ steps = [], run = null, project }) {
 
   const runTs = run ? iso(run.ts) : null;
   const stepTs = ordered.map((x) => x.ts);
-  const startTs = [runTs, stepTs[0]].filter(Boolean).sort()[0];
+  // Snapshot wznowienia niesie też agentów z cache (czas startu z poprzedniego segmentu), więc start segmentu n ≥ 2
+  // liczymy z `startedAt` (wf.startTime) albo z pierwszego świeżego kroku, nie z najstarszego kroku w pliku.
+  const isCached = (x) => normalizeOutcome(x.s.outcome) === 'cached';
+  const freshTs = ordered.filter((x) => !isCached(x)).map((x) => x.ts);
+  const startedTs = run ? iso(run.startedAt) : null;
+  const startTs = [runTs, startedTs, (n > 1 ? freshTs : stepTs)[0]].filter(Boolean).sort()[0];
   if (startTs) {
+    const engine = (run && run.engine) || (seg && seg.engine) || null;
+    const meta = runMetaOf(run, seg, n);
     events.unshift({
-      id: deterministicId(`${runId}::start`), ts: startTs, kind: 'run.start', ...base,
-      ...(run && run.engine ? { engine: run.engine } : {}),
+      id: deterministicId(segmentEventKey(runId, 'start', n)), ts: startTs, kind: 'run.start', ...base,
+      ...(engine ? { engine } : {}),
       ...(run && Array.isArray(run.plan) && run.plan.length ? { plan: run.plan } : {}),
-      ...(() => { const meta = run && sanitizeRunMeta(run.runMeta); return meta ? { run: meta } : {}; })(),
+      ...(meta ? { run: meta } : {}),
     });
   }
 
   if (run) {
     const endTs = [runTs, stepTs[stepTs.length - 1]].filter(Boolean).sort().pop();
+    const outcome = runOutcome(run, events);
+    // `wf.totalToolCalls` obejmuje agentów z cache; gdy snapshot ich ma, liczymy wywołania ze świeżych kroków tego segmentu.
+    const hasCached = ordered.some(isCached);
+    const toolCalls = hasCached
+      ? ordered.filter((x) => !isCached(x)).reduce((sum, x) => sum + (Number.isFinite(x.s.toolCalls) ? x.s.toolCalls : 0), 0)
+      : int(run.totalToolCalls);
     events.push({
-      id: deterministicId(`${runId}::end`),
+      id: deterministicId(segmentEventKey(runId, 'end', n)),
       ts: endTs, kind: 'run.end', ...base,
-      outcome: runOutcome(run, events),
-      m: { toolCalls: int(run.totalToolCalls), durationMs: int(run.durationMs), costUsd: Number.isFinite(run.costUsd) ? run.costUsd : null },
+      outcome,
+      ...(outcome === 'halted' && isLayerHalt(run) ? { cause: haltCauseOf(run) } : {}),
+      m: { toolCalls, durationMs: int(run.durationMs), costUsd: Number.isFinite(run.costUsd) ? run.costUsd : null },
     });
   }
   return events;
+}
+
+// Pole `run` zdarzenia run.start. Segment 1: jak dotąd (z `result.runMeta` snapshotu). Segment n ≥ 2: `runMeta` snapshotu nie jest
+// wiarygodny (prepare liczył go z historii, w której zatrzymany segment widniał jako `ok`), więc `reason` wynika z wyniku poprzednich
+// segmentów (classifyRun), `seq` = seq segmentu 1 + n − 1, a `segment` = n. Flagi z własnego `runMeta`, w razie braku z innego segmentu.
+function runMetaOf(run, seg, n) {
+  const own = run ? sanitizeRunMeta(run.runMeta) : null;
+  if (!seg || n === 1) return own;
+  const prior = seg.prev.map((r) => ({ ts: iso(r.ts) || '', outcome: runOutcome(r, []) }));
+  const out = { ...(own || {}), reason: classifyRun({ prior }).reason, seq: (seg.seq1 ?? 1) + n - 1, segment: n };
+  if (!out.flags && seg.flags) {
+    const inherited = sanitizeRunMeta({ flags: seg.flags });
+    if (inherited && inherited.flags) out.flags = inherited.flags;
+  }
+  return out;
 }
