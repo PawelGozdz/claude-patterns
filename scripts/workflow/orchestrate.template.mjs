@@ -321,7 +321,7 @@ const RED_PROBE_RULE =
   'Przebieg zatrzyma się jako BLOCKED_BY_PRIOR do decyzji człowieka; to poprawny wynik, ' +
   'nie porażka.'
 
-function buildImplPrompt(a, layer, attempt, violations, silentDeaths, probeRed) {
+function buildImplPrompt(a, layer, attempt, violations, silentDeaths, probeRed, turnsLimit) {
   const spec = 'ZADANIE ' + a.task.id + (a.task.title ? ' — ' + a.task.title : '') +
     (a.task.taskFile ? '\nSpec: ' + a.task.taskFile + ' (przeczytaj go)' : '') +
     (a.task.analysisFile ? '\nAnaliza (zatwierdzona): ' + a.task.analysisFile : '')
@@ -329,9 +329,18 @@ function buildImplPrompt(a, layer, attempt, violations, silentDeaths, probeRed) 
     ? '\n\nDECYZJE ZATWIERDZONE PRZEZ CZŁOWIEKA — stosuj, nie re-decyduj:\n' +
       a.task.decisions.map((d) => '- ' + d.id + ' ' + (d.topic || '') + ': ' + (d.choice || '')).join('\n')
     : ''
-  const turns = budgetFor(a, 'implement', DEFAULTS.implTurns)
-  const soft = '\n\nBUDŻET: ~' + turns + ' tur. Gdy się kończy — NATYCHMIAST oddaj wynik ' +
-    'w wymaganej formie ze stanem częściowym. Częściowy wynik jest wart więcej niż brak wyniku. ' +
+  // ORC-182: ta sama liczba trafia do `maxTurns` kroku (wołający podaje `turnsLimit`) i do promptu.
+  // Bez `turnsLimit` (poprawka po bramce, testy) liczymy ją tak samo z samego zakresu warstwy.
+  const turns = typeof turnsLimit === 'number' && turnsLimit > 0 ? turnsLimit : implBudget(a, layer, 0)
+  const warnAt = Math.max(1, Math.floor(turns * IMPL_WARN_RATIO))
+  const soft = '\n\nBUDŻET: twardy limit ' + turns + ' wywołań narzędzi (Read, Edit, Bash i każde inne). ' +
+    'Po przekroczeniu krok kończy się BEZ wyniku, a cała praca z niego przepada. Licz wywołania. ' +
+    // ORC-182: dotąd prompt mówił „~40 tur", a krok i tak padał na dokładnie 40. wywołaniu: agent mierzył w limit,
+    // nie w margines przed nim. Próg ostrzegawczy leży przed limitem i jest liczbą, nie „gdy się kończy".
+    'Przy ' + warnAt + '. wywołaniu PRZESTAŃ zaczynać nowe pliki: dokończ ten, który edytujesz, i ' +
+    'NATYCHMIAST oddaj wynik w wymaganej formie ze stanem częściowym (w `changed_files` tylko to, co ' +
+    'faktycznie zapisałeś; resztę opisz jako niedokończoną). Częściowy wynik jest wart więcej niż ' +
+    'brak wyniku, a brak wyniku kosztuje powtórkę całej pracy. ' +
     // TS-MH-005: 4/4 ciche śmierci implementera infra na dokładnie 40. turze, po 13-35 wywołaniach
     // Bash — głównie pętle kompilacji. Sonda robi to samo raz, tanio, zaraz po implementerze.
     'Nie uruchamiaj kompilacji ani testów w pętli — sonda zrobi to zaraz po Tobie, a czerwień ' +
@@ -1699,6 +1708,37 @@ function scaledBudget(a, slot, nFiles) {
   return Math.min(50, DEFAULTS.verifyCalls + Math.max(0, (nFiles || 0) - 10))
 }
 
+// ORC-182: budżet implementera rośnie z rozmiarem warstwy. Dane z telemetrii (listopad 2026): 23 z 1115 kroków
+// implementera skończyło jako `died` (68 USD), dwa w api-5 na dokładnie 40 wywołaniach; p50 udanych = 11
+// wywołań, p90 = 41, max = 280. Limit 40 leży więc na p90 — warstwa większa niż typowa pada na ścianie, nie
+// na pracy. Dla weryfikatora jest to rozwiązane od ORC-085 (`scaledBudget`); implementer dostaje to samo:
+// do 10 plików bez zmian (40), potem +2 wywołania na plik (odczyt + zapis), sufit 80 = dwukrotność domyślnej
+// i dwukrotność p90. Wyżej nie idziemy: krok, który potrzebuje 280 wywołań, jest za duży na jedną warstwę
+// i ma być podzielony (`units[]`), a nie dostać budżet. `DEFAULTS.implTurns` zostaje 40 — nie podnosimy
+// wartości dla wszystkich, bo p50 = 11 pokazuje, że większość kroków jej nie potrzebuje.
+// Jawny `budgets.implement` z runtime.yml wygrywa jak dotąd.
+const IMPL_SCALE_FROM = 10
+const IMPL_TURNS_PER_FILE = 2
+const IMPL_TURNS_CAP = 80
+// Ostrzeżenie w prompcie przy 80% twardego limitu (32 z 40, 64 z 80).
+const IMPL_WARN_RATIO = 0.8
+
+// Pliki, które zakres warstwy wymienia z nazwy: wpisy `dirs` (zakres jednostki / `layers_scope`) z rozszerzeniem
+// (por. ORC-098b). Katalog nic nie mówi o liczbie plików, więc liczy się jako 0 — szablon nie ma dostępu do
+// filesystemu, a policzenie całego katalogu zawyżałoby budżet warstwy, która dotyka trzech plików.
+function scopeFileCount(layer) {
+  return effectiveDirs(layer).filter((d) => /\.[a-z0-9]+$/i.test(String(d).replace(/\/+$/, ''))).length
+}
+
+// `priorFiles` = ile plików warstwa zmieniła w poprzedniej próbie (poprawka, odzysk po cichej śmierci): to
+// liczba zmierzona, nie szacowana, więc wygrywa, gdy jest większa od liczby plików wymienionych w zakresie.
+function implBudget(a, layer, priorFiles) {
+  const explicit = budgetFor(a, 'implement', null)
+  if (explicit != null) return explicit
+  const n = Math.max(scopeFileCount(layer), priorFiles || 0)
+  return Math.min(IMPL_TURNS_CAP, DEFAULTS.implTurns + IMPL_TURNS_PER_FILE * Math.max(0, n - IMPL_SCALE_FROM))
+}
+
 // Bramka końcowa nie wymusza NO_GO za pozycje, które warstwa już zapisała jako znaną lukę
 // (GO_WITH_GAPS) — trafiają do raportu dla człowieka, bez drugiego liczenia. Dopasowanie po
 // ścieżce/tekście luki zawartym w pozycji bramki (albo odwrotnie).
@@ -2673,13 +2713,15 @@ for (const step of plan) {
     if (mode === 'implement') {
       const isCleanup = cleanupNext
       cleanupNext = false
+      // ORC-182: budżet z rozmiaru warstwy; `layerFiles` to pliki poprzedniej próby (pusta przy pierwszej)
+      const implTurns = implBudget(a, layer, layerFiles.length)
       const implOpts = Object.assign(
-        { label: layer.id + '-impl', agentType: layer.agent, maxTurns: budgetFor(a, 'implement', DEFAULTS.implTurns), schema: IMPL_SCHEMA },
+        { label: layer.id + '-impl', agentType: layer.agent, maxTurns: implTurns, schema: IMPL_SCHEMA },
         modelFor('implement'),
       )
       let impl = null
       try {
-        impl = await ask(buildImplPrompt(a, layer, attempt, violations, silentDeaths, probeRed), implOpts)
+        impl = await ask(buildImplPrompt(a, layer, attempt, violations, silentDeaths, probeRed, implTurns), implOpts)
       } catch (e) {
         log(layer.id + ': implementer rzucił mimo helpera — ' + (e && e.message ? e.message : String(e)))
         impl = null
@@ -3141,7 +3183,7 @@ if (orphanFixes.length) {
       'pliki mechanicznie, bez zmiany zachowania kodu i bez dotykania czegokolwiek poza listą:\n' +
       orphanFixes.map((x, i) => (i + 1) + '. ' + x).join('\n')
     const docOpts = Object.assign(
-      { label: docOwner.id + '-doc-fixes', agentType: docOwner.agent, maxTurns: budgetFor(a, 'implement', DEFAULTS.implTurns), schema: IMPL_SCHEMA },
+      { label: docOwner.id + '-doc-fixes', agentType: docOwner.agent, maxTurns: implBudget(a, docOwner, 0), schema: IMPL_SCHEMA },
       modelFor('implement'),
     )
     let docFixed = null
@@ -3236,7 +3278,7 @@ if (!finalAgent) {
         // ORC-144: pliki z ustaleń grupy, których nie obejmuje żadna warstwa, to jawny wyjątek od zakresu
         orphanFindingNote(orphanFindingFiles(groups[id], ranLayers))
       const fixOpts = Object.assign(
-        { label: layer.id + '-final-fix', agentType: layer.agent, maxTurns: budgetFor(a, 'implement', DEFAULTS.implTurns), schema: IMPL_SCHEMA },
+        { label: layer.id + '-final-fix', agentType: layer.agent, maxTurns: implBudget(a, layer, 0), schema: IMPL_SCHEMA },
         modelFor('implement'),
       )
       const fixed = await ask(buildImplPrompt(a, layer, 2, text, 0, null), fixOpts)
