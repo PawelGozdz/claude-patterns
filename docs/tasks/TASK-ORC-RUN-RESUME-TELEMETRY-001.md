@@ -16,7 +16,7 @@ source: 'pomiar na żywym przebiegu juz-ide-api-5, runId wf_9503e6de-dd6, zadani
 
 # TASK-ORC-RUN-RESUME-TELEMETRY-001: telemetria wznowień Workflow
 
-**Stan (2026-11-29): diagnoza gotowa, implementacja w toku.** Zmiana dotyka tylko claude-patterns. `orchestrate.template.mjs` zostaje bez zmian (zmienia go równolegle inny agent).
+**Stan (2026-11-29): zaimplementowane, eval `telemetry-run-segments` 9/9 (na kodzie sprzed zmiany 0/9), pozostałe evale 46/48 (dwa padają na brakującym module `mcp-server/knowledge-retriever`, niezależnie od zmiany).** Zmiana dotyka tylko claude-patterns. `orchestrate.template.mjs` zostaje bez zmian (zmienia go równolegle inny agent).
 
 ## 🎯 Goal
 
@@ -70,20 +70,20 @@ Segment = jeden start narzędzia Workflow = jeden snapshot `wf_*.json`, rozpozna
 ## Zakres
 
 - [x] Diagnoza na danych api-5 i w kodzie (sekcja wyżej).
-- [ ] `scripts/lib/telemetry-segments.mjs`: numer segmentu, dziedziczenie `taskRef` i `engine`, wynik i przyczyna segmentu.
-- [ ] `telemetry-legacy.mjs`, `telemetry-gate-fields.mjs`, `workflow-metrics-collect.mjs`: zdarzenia segmentów, `BLOCKED_BY_PRIOR`, `haltStatus`, `isStaleRunSnapshot`.
-- [ ] Schemat (`run.segment`), `run-meta.mjs` (`sanitizeRunMeta`, `readRunHistory`), `telemetry-rollup.mjs`, `telemetry-tasks.mjs`.
-- [ ] Test `tests/flow-evals/telemetry-run-segments/run.js`: przypadek siedmiu startów na zdarzeniach syntetycznych, zgodność wsteczna starych zdarzeń.
-- [ ] CHANGELOG i aneks ADR 0012 o polu `run.segment`.
+- [x] `scripts/lib/telemetry-segments.mjs`: numer segmentu, dziedziczenie `taskRef` i `engine`, wynik i przyczyna segmentu.
+- [x] `telemetry-legacy.mjs`, `telemetry-gate-fields.mjs`, `workflow-metrics-collect.mjs`: zdarzenia segmentów, `BLOCKED_BY_PRIOR`, `haltStatus`, `isStaleRunSnapshot`.
+- [x] Schemat (`run.segment`), `run-meta.mjs` (`sanitizeRunMeta`, `readRunHistory`), `telemetry-rollup.mjs`, `telemetry-tasks.mjs`.
+- [x] Test `tests/flow-evals/telemetry-run-segments/run.js`: przypadek siedmiu startów na zdarzeniach syntetycznych, zgodność wsteczna starych zdarzeń.
+- [x] CHANGELOG i aneks ADR 0012 o polu `run.segment`.
 
 ## Kryteria akceptacji
 
-- [ ] Siedem startów jednego `runId` daje siedem `run.start` i siedem `run.end`, z `run.segment` 2..7 (segment 1 bez pola) i rosnącym `run.seq`.
-- [ ] Segment zatrzymany na `BLOCKED_BY_PRIOR` ma `run.end` `halted`, a tylko segment kończący GO bramki ma `ok`.
-- [ ] Koszt `run.end` każdego segmentu to suma kosztu jego świeżych kroków, a suma po segmentach równa się kosztowi wszystkich `step.end`.
-- [ ] Każde `step.end` ma `taskRef`, jeśli jakikolwiek segment tego `runId` go znał.
-- [ ] Po zatrzymanym segmencie `classifyRun` nad `readRunHistory` daje `resume`, po segmencie GO `rerun`.
-- [ ] Zdarzenia sprzed zmiany (bez `segment`) dają w rollupach, raportach i `telemetry-tasks` te same liczby co przed zmianą (test porównawczy).
+- [x] Siedem startów jednego `runId` daje siedem `run.start` i siedem `run.end`, z `run.segment` 2..7 (segment 1 bez pola) i rosnącym `run.seq`.
+- [x] Segment zatrzymany na `BLOCKED_BY_PRIOR` ma `run.end` `halted`, a tylko segment kończący GO bramki ma `ok`.
+- [x] Koszt `run.end` każdego segmentu to suma kosztu jego świeżych kroków, a suma po segmentach równa się kosztowi wszystkich `step.end`.
+- [x] Każde `step.end` ma `taskRef`, jeśli jakikolwiek segment tego `runId` go znał.
+- [x] Po zatrzymanym segmencie `classifyRun` nad `readRunHistory` daje `resume`, po segmencie GO `rerun`.
+- [x] Zdarzenia sprzed zmiany (bez `segment`) dają w rollupach, raportach i `telemetry-tasks` te same liczby co przed zmianą (test porównawczy).
 
 ## Poza zakresem i niepewne
 

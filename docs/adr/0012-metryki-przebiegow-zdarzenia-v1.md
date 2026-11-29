@@ -288,6 +288,17 @@ Zmiana addytywna (`v` zostaje 1), stare zdarzenia przechodzą schemat bez zmian:
 - Rollup: blok `reasons.<powód>.<proces>` = `{started, ended, steps, died, costUsd, stepsWithoutCost}` (leniwy, tylko przebiegi z `run.reason`),
   widok `telemetry-report --by reason`. Eksport go nie niesie (biała lista), flagi eksperymentów i `seq` zostają lokalnie.
 
+### Aneks: segmenty wznowionego Workflow (TASK-ORC-RUN-RESUME-TELEMETRY-001, 2026-11-29)
+
+Zmiana addytywna (`v` zostaje 1). Poprawia zdanie z aneksu TASK-OBS-020 o przebiegu wznowionym w miejscu: taki przebieg dostaje teraz własne `run.start` i `run.end` na każdy start narzędzia.
+
+- Segment to jeden start narzędzia Workflow. Wznowienie zachowuje `runId`, nadpisuje `wf_*.json` i nadaje nowe `taskId`, więc kolektor rozpoznaje segment po `taskId` (`scripts/lib/telemetry-segments.mjs`). Id zdarzeń segmentu 1 bez zmian; segment n ≥ 2 ma sufiks `#n`.
+- `run.segment` (tylko w `run.start`, od segmentu 2; brak pola oznacza segment 1). Dla segmentu ≥ 2 kolektor liczy `run.reason` z wyniku poprzednich segmentów (`classifyRun`), a `run.seq` jako `seq` segmentu 1 plus n − 1. `result.runMeta` snapshotu jest pomijany, bo `prepare` liczył go z historii, w której zatrzymany segment widniał jako `ok`.
+- `run.end` segmentu: `killed` i `failed` ze statusu przebiegu, `halted` przy zatrzymaniu warstwy (`ESCALATE_AND_HALT`, `BLOCKED_BY_PRIOR`) z `cause` (`verifier` dla eskalacji z kodu warstwy, w pozostałych przypadkach `other`), `no_go` przy NO_GO bramki końcowej, `ok` przy GO bramki. `m.costUsd` to koszt świeżych kroków segmentu (agenci z cache mają 0), a `m.toolCalls` liczy świeże kroki, gdy snapshot ma agentów z cache.
+- `taskRef` i `engine` są dziedziczone po innych segmentach tego `runId`: segment ubity nie ma `result`, więc bez tego jego kroki traciły `taskRef`.
+- Rekord `run` w `workflow-steps.jsonl` dostaje `startedAt` i `haltStatus`. Czytniki: `readRunHistory` zwraca wpis na start i paruje `run.end` z segmentem po czasie; rollup przypisuje zdarzenie do powodu i silnika jego segmentu; blok `tasks` liczy `runs` jako starty i dolicza kroki bez `taskRef` po `runId`. Dla danych bez `segment` wyniki są takie same jak przed zmianą.
+- Backfillu nie ma: zdarzenia zapisane przed zmianą (w tym siedem startów api-5 pod jednym `run.start`) zostają. Starty bez snapshotu (zgubione przed zbiorem) nie wchodzą do numeracji, więc `seq` jest wtedy dolnym oszacowaniem.
+
 ## Kolejność wdrożenia
 
 1. **(2026-10-10)** Schemat v1, `scripts/lib/telemetry-events.mjs`, `scripts/telemetry-emit.mjs`,
