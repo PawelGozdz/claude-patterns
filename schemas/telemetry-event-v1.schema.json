@@ -195,7 +195,9 @@
             "conformance": { "enum": ["pass", "fail", "skipped"] },
             "projectLint": { "enum": ["pass", "fail", "skipped"] },
             "depValidate": { "enum": ["pass", "fail", "skipped"] },
-            "shadowLint": { "enum": ["pass", "fail", "skipped"] }
+            "shadowLint": { "enum": ["pass", "fail", "skipped"] },
+            "typecheckErrors": { "description": "Tylko przy typecheck=fail (ORC-182): liczba linii błędów z tsErrors sondy (dolne ograniczenie do 60, bo `head -60`). 0 przy fail = sonda nie przekazała parsowalnych linii.", "type": "integer", "minimum": 0 },
+            "typecheckFiles": { "description": "Tylko przy typecheck=fail (ORC-182): unikalne ścieżki plików z błędami, do 20, bez treści błędów. Wyłącznie surowe zdarzenia lokalne; rollup i eksport ich nie niosą (ADR 0012, aneks ORC-182).", "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 200 } }
           }
         }
       }

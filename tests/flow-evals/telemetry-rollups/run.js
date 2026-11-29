@@ -497,6 +497,26 @@ const tests = [
     },
   },
   {
+    name: 'typecheck-files-never-reach-the-rollup',
+    run(T) {
+      // ORC-182: `step.checks.typecheckFiles` żyje tylko w lokalnych surowych zdarzeniach (jak `ruleHits[].file`).
+      // Te same zdarzenia ze ścieżkami i bez nich muszą dać identyczny rollup, bez śladu ścieżki.
+      const D = '2026-03-07';
+      const rid = 'wf_tc-run';
+      const probe = (checks) => ev({ kind: 'step.end', process: 'orchestrate', ts: `${D}T10:01:00.000Z`, outcome: 'ok', runId: rid, step: { id: 'domain:u:probe#1', role: 'probe', checks } });
+      const withFiles = [
+        ev({ kind: 'run.start', process: 'orchestrate', ts: `${D}T10:00:00.000Z`, runId: rid }),
+        probe({ typecheck: 'fail', tests: 'pass', typecheckErrors: 2, typecheckFiles: ['src/contexts/secret-project/a.ts', 'src/b.ts'] }),
+      ];
+      const without = [withFiles[0], probe({ typecheck: 'fail', tests: 'pass' })];
+      const a = [...T.buildRollups(withFiles).values()][0];
+      const b = [...T.buildRollups(without).values()][0];
+      const json = JSON.stringify(a);
+      if (/secret-project|src\/b\.ts|typecheckFiles|typecheckErrors/.test(json)) return 'diagnostyka typechecku trafiła do rollupu: ' + json.slice(0, 200);
+      return json === JSON.stringify(b) ? null : 'rollup z diagnostyką różni się od rollupu bez niej';
+    },
+  },
+  {
     // TASK-OBS-020: koszt wg powodu przebiegu. Przebiegi bez `run.reason` nie tworzą bloku (stare agregaty nie drgną).
     name: 'counters-split-per-run-reason-and-old-runs-leave-no-block',
     run(T) {

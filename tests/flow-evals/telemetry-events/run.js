@@ -876,6 +876,74 @@ const tests = [
       return null;
     },
   },
+  // ── ORC-182: diagnostyka czerwonego typechecku sondy (pliki z błędami i liczba błędów, bez treści) ──────────────────
+  {
+    name: 'typecheck-diagnostics-appear-only-on-a-red-typecheck-and-carry-paths-and-count-without-error-text',
+    run(t, L, R) {
+      const tsErrors = [
+        "src/domain/a.ts(3,5): error TS2322: Type 'string' is not assignable to type 'number'.",
+        'src/domain/a.ts(9,1): error TS2304: Cannot find name tajny_klucz.',
+        'src/application/b.ts:12:7 - error TS2339: Property x does not exist.',
+        'error TS6053: File x not found.',
+      ].join('\n');
+      const red = R.normalizeProbeChecks({ typecheck: 'fail', tests: 'pass', tsErrors });
+      if (red.typecheckErrors !== 4) return 'liczba błędów: ' + JSON.stringify(red);
+      if (JSON.stringify(red.typecheckFiles) !== JSON.stringify(['src/domain/a.ts', 'src/application/b.ts'])) return 'pliki (unikalne, kolejność pierwszego wystąpienia): ' + JSON.stringify(red.typecheckFiles);
+      if (/TS2322|tajny_klucz|assignable/.test(JSON.stringify(red))) return 'treść błędu trafiła do zdarzenia';
+      for (const typecheck of ['pass', 'skipped']) {
+        const c = R.normalizeProbeChecks({ typecheck, tests: 'pass', tsErrors });
+        if ('typecheckErrors' in c || 'typecheckFiles' in c) return 'diagnostyka przy typecheck=' + typecheck;
+      }
+      // zgodność wsteczna: wynik sprzed zmiany i czerwony bez tsErrors/tail
+      if (JSON.stringify(R.normalizeProbeChecks({ typecheck: 'pass', tests: 'pass', depValidate: 'fail' })) !== JSON.stringify({ typecheck: 'pass', tests: 'pass', depValidate: 'fail' })) return 'wynik zielony zmienił kształt';
+      const blind = R.normalizeProbeChecks({ typecheck: 'fail', tests: 'pass' });
+      if (blind.typecheckErrors !== 0 || blind.typecheckFiles.length !== 0) return 'czerwony bez linii błędów: ' + JSON.stringify(blind);
+      // `tail` zastępuje puste `tsErrors`, jak w silniku
+      const viaTail = R.normalizeProbeChecks({ typecheck: 'fail', tests: 'pass', tsErrors: '', tail: 'src/x.ts(1,1): error TS1005: y' });
+      if (viaTail.typecheckErrors !== 1 || viaTail.typecheckFiles[0] !== 'src/x.ts') return 'tail nie zastąpił pustego tsErrors: ' + JSON.stringify(viaTail);
+      // limit 20 plików, liczba błędów nie jest obcinana do 20
+      const many = Array.from({ length: 30 }, (_, i) => `src/m/f${i}.ts(1,1): error TS1: x`).join('\n');
+      const cap = R.normalizeProbeChecks({ typecheck: 'fail', tests: 'pass', tsErrors: many });
+      if (cap.typecheckFiles.length !== 20 || cap.typecheckErrors !== 30 || R.MAX_TYPECHECK_FILES !== 20) return 'limit plików: ' + cap.typecheckFiles.length + ', błędów ' + cap.typecheckErrors;
+      // ścieżki bezwzględne i z `..` nie wchodzą do zdarzenia, a liczba błędów zostaje prawdziwa
+      const bad = R.normalizeProbeChecks({ typecheck: 'fail', tests: 'pass', tsErrors: '/home/u/x.ts(1,1): error TS1: a\n../y.ts(1,1): error TS1: b\nsrc/ok.ts(1,1): error TS1: c' });
+      if (JSON.stringify(bad.typecheckFiles) !== JSON.stringify(['src/ok.ts']) || bad.typecheckErrors !== 3) return 'ścieżki bezwzględne/z .. : ' + JSON.stringify(bad);
+      // drugie przejście przez normalizację (konwerter starszych zdarzeń) niczego nie zmienia
+      if (JSON.stringify(R.normalizeProbeChecks(red)) !== JSON.stringify(red)) return 'normalizacja nie jest idempotentna: ' + JSON.stringify(R.normalizeProbeChecks(red));
+      // schemat: pola przechodzą, zła postać jest odrzucana, zdarzenie bez pól nadal poprawne
+      const mk = (checks) => t.buildEvent({ kind: 'step.end', process: 'orchestrate', project: 'demo', runId: 'wf_tc', outcome: 'no_go', step: { id: 'domain:u:probe#1', role: 'probe', checks } });
+      const ok = t.validateEvent(mk(red));
+      if (ok.length) return 'schemat odrzucił diagnostykę: ' + ok.join('; ');
+      if (t.validateEvent(mk({ typecheck: 'pass', tests: 'pass' })).length) return 'schemat odrzucił wynik bez diagnostyki';
+      if (!t.validateEvent(mk({ typecheck: 'fail', typecheckFiles: Array.from({ length: 21 }, (_, i) => 'a' + i + '.ts') })).length) return 'schemat przyjął 21 plików';
+      if (!t.validateEvent(mk({ typecheck: 'fail', typecheckErrors: -1 })).length) return 'schemat przyjął ujemną liczbę błędów';
+      if (!t.validateEvent(mk({ typecheck: 'fail', typecheckFiles: ['a.ts'], tsErrors: 'x' })).length) return 'schemat przyjął surowe tsErrors';
+      return null;
+    },
+  },
+  {
+    // parser jest kopią `typecheckErrorPaths` z szablonu: te same wejścia muszą dawać te same liczby i ścieżki
+    name: 'typecheck-diagnostics-parse-like-the-engine',
+    run(t, L, R, RM, ENGINE) {
+      const samples = [
+        "src/a.ts(3,5): error TS2322: x\nsrc/b.tsx:4:1 - error TS2304: y\nFound 2 errors in 2 files.",
+        'engine/a.py:12: error: Incompatible types\nengine/a.py:13: note: see\nb.pyi:4:9 - error: zły',
+        '  error • Undefined name x • lib/a.dart:12:5 • undefined_identifier\n  info • coś • lib/b.dart:1:1 • x',
+        'error: Cannot find implementation or library stub\nnic tu nie ma',
+        '',
+        'src/m.mts(1,2): error TS1: a\nsrc/c.cts(3,4): error TS2: b',
+      ];
+      for (const text of samples) {
+        const want = ENGINE.typecheckErrorPaths(text);
+        const got = R.typecheckDiagnostics({ typecheck: 'fail', tsErrors: text });
+        const wantFiles = [...new Set(want.paths)].slice(0, 20);
+        if (got.typecheckErrors !== want.total || JSON.stringify(got.typecheckFiles) !== JSON.stringify(wantFiles)) {
+          return 'rozbieżność z silnikiem dla ' + JSON.stringify(text.slice(0, 60)) + ': ' + JSON.stringify(got) + ' vs ' + JSON.stringify({ total: want.total, paths: wantFiles });
+        }
+      }
+      return null;
+    },
+  },
 ];
 
 (async () => {
@@ -883,10 +951,11 @@ const tests = [
   const L = await import(path.join(REPO, 'scripts', 'lib', 'telemetry-legacy.mjs'));
   const R = await import(path.join(REPO, 'scripts', 'lib', 'telemetry-rules.mjs'));
   const RM = await import(path.join(REPO, 'scripts', 'lib', 'run-meta.mjs'));
+  const ENGINE = (await import(path.join(REPO, 'scripts', 'workflow', 'orchestrate-core.mjs'))).default;
   let failed = 0;
   for (const test of tests) {
     let err;
-    try { err = test.run(t, L, R, RM); } catch (e) { err = 'wyjątek: ' + (e && e.stack || e); }
+    try { err = test.run(t, L, R, RM, ENGINE); } catch (e) { err = 'wyjątek: ' + (e && e.stack || e); }
     console.log(`  ${err ? '❌' : '✅'} ${test.name}${err ? ' — ' + err : ''}`);
     if (err) failed++;
   }

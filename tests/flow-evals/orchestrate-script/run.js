@@ -1118,6 +1118,58 @@ const CASES = (c) => [
       return null;
     },
   },
+  {
+    // ORC-182: dane z telemetrii (23 z 1115 kroków `died`, p50 11, p90 41 wywołań) — domyślna wartość zostaje 40, rośnie tylko skalowanie
+    name: 'impl-budget-default-stays-40-and-scales-two-calls-per-file-above-ten-to-cap-80',
+    run() {
+      if (c.DEFAULTS.implTurns !== 40) return 'DEFAULTS.implTurns zmieniono na ' + c.DEFAULTS.implTurns + ' — podnoszenie wartości dla wszystkich kroków wymaga pomiaru, nie tego zadania';
+      const files = (n) => Array.from({ length: n }, (_, i) => 'src/x/f' + i + '.ts');
+      const L = (n) => ({ id: 'application', dirs: ['src/application/'], scope: { dirs: files(n), reason: 't' } });
+      const table = [[0, 40], [10, 40], [11, 42], [20, 60], [30, 80], [31, 80], [100, 80]];
+      for (const [n, want] of table) {
+        const got = c.implBudget({}, L(n), 0);
+        if (got !== want) return n + ' plików w zakresie → ' + want + ', jest ' + got;
+      }
+      return null;
+    },
+  },
+  {
+    name: 'impl-budget-counts-named-files-only-and-prefers-the-measured-count-of-the-previous-attempt',
+    run() {
+      // katalogi nie mówią o liczbie plików: 50 katalogów to nadal 0 plików, nie 50
+      const dirsOnly = { id: 'domain', dirs: Array.from({ length: 50 }, (_, i) => 'src/d' + i + '/') };
+      if (c.scopeFileCount(dirsOnly) !== 0 || c.implBudget({}, dirsOnly, 0) !== 40) return 'katalogi liczone jako pliki';
+      // przy zawężeniu liczy się `scope.dirs`, nie `dirs` warstwy
+      const narrowed = { id: 'domain', dirs: ['src/a.ts', 'src/b.ts'], scope: { dirs: ['src/only.ts'], reason: 't' } };
+      if (c.scopeFileCount(narrowed) !== 1) return 'zawężenie zignorowane: ' + c.scopeFileCount(narrowed);
+      // pliki poprzedniej próby wygrywają, gdy jest ich więcej niż wymienionych w zakresie; mniejsza liczba nie obniża
+      if (c.implBudget({}, dirsOnly, 25) !== 70) return '25 plików poprzedniej próby → 70, jest ' + c.implBudget({}, dirsOnly, 25);
+      if (c.implBudget({}, narrowed, 3) !== 40) return 'mała poprzednia próba nie może zmienić budżetu';
+      // jawny budżet z runtime.yml wygrywa, także nad sufitem i nad liczbą plików; max_turns jak max_tool_calls
+      if (c.implBudget({ budgets: { implement: { max_tool_calls: 25 } } }, dirsOnly, 99) !== 25) return 'jawny max_tool_calls nie wygrał';
+      if (c.implBudget({ budgets: { implement: { max_turns: 120 } } }, dirsOnly, 99) !== 120) return 'jawny max_turns ponad sufit nie wygrał';
+      if (c.implBudget({ budgets: { implement: { max_tool_calls: 0 } } }, dirsOnly, 0) !== 40) return 'zero w budgets.implement ma być ignorowane jak dotąd (budgetFor)';
+      return null;
+    },
+  },
+  {
+    name: 'impl-prompt-states-the-hard-limit-warns-at-80-percent-and-demands-a-partial-result',
+    run() {
+      const warn = (limit) => Math.floor(limit * 0.8);
+      for (const limit of [40, 70, 80, 25]) {
+        const p = c.buildImplPrompt(ARGS, L.infrastructure, 1, null, 0, null, limit);
+        if (!p.includes('twardy limit ' + limit + ' wywołań narzędzi')) return 'brak twardego limitu ' + limit;
+        if (!p.includes('Przy ' + warn(limit) + '. wywołaniu PRZESTAŃ zaczynać nowe pliki')) return 'brak progu ' + warn(limit) + ' dla limitu ' + limit;
+      }
+      const p = c.buildImplPrompt(ARGS, L.infrastructure, 1, null, 0, null, 40);
+      for (const [re, what] of [[/BEZ wyniku/, 'skutek przekroczenia (krok bez wyniku)'], [/NATYCHMIAST oddaj wynik/, 'polecenie oddania wyniku'], [/`changed_files` tylko to, co faktycznie zapisałeś/, 'co wpisać w changed_files'], [/Nie uruchamiaj kompilacji ani testów w pętli/, 'zakaz pętli kompilacji (TS-MH-005)']]) {
+        if (!re.test(p)) return 'prompt bez: ' + what;
+      }
+      // bez `turnsLimit` (poprawka po bramce, wywołania starszego kształtu) prompt liczy limit sam, z zakresu warstwy
+      if (!c.buildImplPrompt(ARGS, L.infrastructure, 1, null, 0).includes('twardy limit 40 wywołań narzędzi')) return 'brak limitu domyślnego bez turnsLimit';
+      return null;
+    },
+  },
 
   // ── ORC-086: weryfikator bez wyniku przy zielonej sondzie nie zatrzymuje ─────────────────
   {

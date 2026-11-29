@@ -43,7 +43,7 @@ const ARGS = {
 // layerNoGoOnce: pierwszy werdykt weryfikatora warstwy to NO_GO (druga próba implementera).
 // layerProbes / finalProbes (ORC-180): kolejne wyniki sondy warstwy (`<warstwa>-checks-N`) i sondy bramki końcowej (`final-checks[-r2]`),
 // ostatni powtarza się bez końca; domyślnie null = dotychczasowe zachowanie atrapy.
-async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, implNote = null, verifyNote = null, layerNoGoOnce = false, probeRedOnce = false, layerProbes = null, finalProbes = null } = {}) {
+async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, implNote = null, verifyNote = null, layerNoGoOnce = false, probeRedOnce = false, layerProbes = null, finalProbes = null, implFiles = null } ={}) {
   let layerProbeIdx = 0;
   let finalProbeIdx = 0;
   let layerNoGoLeft = layerNoGoOnce ? 1 : 0;
@@ -53,9 +53,9 @@ async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, impl
   let fingerprints = 0;
   const agent = async (prompt, opts = {}) => {
     const label = opts.label || '';
-    calls.push({ label, prompt, model: opts.model, schema: opts.schema });
+    calls.push({ label, prompt, model: opts.model, schema: opts.schema, maxTurns: opts.maxTurns });
     const props = (opts.schema && opts.schema.properties) || {};
-    if ('changed_files' in props) return { changed_files: ['src/infrastructure/a.ts'], summary: 'ok', ...(implNote ? { deviation_note: implNote } : {}) };
+    if ('changed_files' in props) return { changed_files: implFiles || ['src/infrastructure/a.ts'], summary: 'ok',...(implNote ? { deviation_note: implNote } : {}) };
     if ('verdict' in props) {
       if (label === 'final-gate' && round1 === 'NO_GO') {
         return { verdict: 'NO_GO', violations: ['src/infrastructure/a.ts:3 — a1 — popraw'], findings: [{ ruleId: 'a1', line: 3, file: 'src/infrastructure/a.ts' }], rationale: 'r' };
@@ -73,7 +73,7 @@ async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, impl
       return { typecheck: 'pass', tests: 'pass', lint: 'pass' };
     }
     if ('fingerprint' in props) return { fingerprint: 'fp' + fingerprints++ };
-    if ('files' in props) return { files: ['src/infrastructure/a.ts'], commits: 0 };
+    if ('files' in props) return { files: implFiles || ['src/infrastructure/a.ts'], commits: 0 };
     if ('removed' in props) return { removed: [] };
     unknown.push(label + ' ' + JSON.stringify(Object.keys(props)));
     return {};
@@ -759,6 +759,94 @@ const COMP_MUTATIONS = [
   ['tryb włączany każdą wartością', "return a && a.verifierScope === 'completeness' ? 'completeness' : 'full'", "return a && a.verifierScope ? 'completeness' : 'full'", 1, compStrictScenario],
   ['delegacja warstwy działa w trybie completeness', "if (verifierScopeOf(a) === 'completeness') return { mode: 'off', rules: [] }", 'void 0', 1, compDelegationScenario],
 ];
+
+// ── ORC-182: budżet implementera skalowany rozmiarem warstwy ─────────────────────────────────────────────────────
+// Zakres warstwy `infrastructure` wymienia n plików z nazwy (layers_scope / unit.dirs); pierwszy to plik, który atrapa zwraca jako zmieniony.
+const scopedInfra = (n) => ({
+  layers: [{ ...ARGS.layers[0], scope: { dirs: ['src/infrastructure/a.ts'].concat(Array.from({ length: n - 1 }, (_, i) => `src/infrastructure/f${i}.ts`)), reason: 't' } }],
+});
+const implCalls = (r) => r.calls.filter((x) => x.label === 'infrastructure-impl');
+
+// limit kroku i liczba w prompcie to ta sama wartość; ostrzeżenie leży przy 80%; jawny budżet wygrywa; sufit 80
+async function implBudgetScenario(template) {
+  const cases = [
+    ['zakres z samych katalogów', {}, 40, 32],
+    ['10 plików w zakresie', scopedInfra(10), 40, 32],
+    ['30 plików w zakresie', scopedInfra(30), 80, 64],
+    ['100 plików w zakresie (sufit)', scopedInfra(100), 80, 64],
+    ['jawny budgets.implement', { ...scopedInfra(30), budgets: { ...ARGS.budgets, implement: { max_tool_calls: 25 } } }, 25, 20],
+    ['jawny budgets.implement ponad sufit', { ...scopedInfra(30), budgets: { ...ARGS.budgets, implement: { max_turns: 120 } } }, 120, 96],
+  ];
+  for (const [what, extra, limit, warn] of cases) {
+    const r = await runFlow(extra, { round1: 'GO', template });
+    const impl = implCalls(r)[0];
+    if (!impl) return `${what}: brak kroku implementera`;
+    if (impl.maxTurns !== limit) return `${what}: maxTurns ${impl.maxTurns}, oczekiwano ${limit}`;
+    if (!impl.prompt.includes(`twardy limit ${limit} wywołań narzędzi`)) return `${what}: prompt nie niesie limitu ${limit}`;
+    if (!impl.prompt.includes(`Przy ${warn}. wywołaniu PRZESTAŃ zaczynać nowe pliki`)) return `${what}: prompt bez ostrzeżenia przy ${warn}. wywołaniu`;
+    if (!/NATYCHMIAST oddaj wynik/.test(impl.prompt) || !/BEZ wyniku/.test(impl.prompt) || !/changed_files/.test(impl.prompt)) return `${what}: słaba instrukcja wyniku częściowego`;
+  }
+  return null;
+}
+
+// poprawka po NO_GO: liczba plików z poprzedniej próby (zmierzona) podnosi budżet drugiej próby, a prompt niesie tę samą liczbę
+async function implRetryScenario(template) {
+  const files = Array.from({ length: 25 }, (_, i) => `src/infrastructure/g${i}.ts`);
+  const r = await runFlow({}, { round1: 'GO', template, layerNoGoOnce: true, implFiles: files });
+  const calls = implCalls(r);
+  if (calls.length < 2) return `oczekiwano 2 prób implementera, jest ${calls.length}`;
+  if (calls[0].maxTurns !== 40) return `pierwsza próba: maxTurns ${calls[0].maxTurns}, oczekiwano 40`;
+  if (calls[1].maxTurns !== 70) return `druga próba po 25 zmienionych plikach: maxTurns ${calls[1].maxTurns}, oczekiwano 70`;
+  if (!calls[1].prompt.includes('twardy limit 70 wywołań narzędzi') || !calls[1].prompt.includes('Przy 56. wywołaniu')) return 'prompt drugiej próby nie niesie limitu 70 i progu 56';
+  return null;
+}
+
+// naprawa po bramce końcowej liczy budżet z zakresu warstwy tak samo jak pierwsza próba
+async function implFinalFixScenario(template) {
+  const r = await runFlow(scopedInfra(30), { template });
+  const fix = r.calls.find((x) => x.label === 'infrastructure-final-fix');
+  if (!fix) return 'brak kroku infrastructure-final-fix';
+  if (fix.maxTurns !== 80) return `final-fix: maxTurns ${fix.maxTurns}, oczekiwano 80`;
+  return fix.prompt.includes('twardy limit 80 wywołań narzędzi') ? null : 'prompt final-fix nie niesie limitu 80';
+}
+
+// [opis, fragment szablonu, zamiennik, ile razy występuje, scenariusz, który musi się zaczerwienić]
+const IMPL_MUTATIONS = [
+  ['implementer dostaje stały budżet', 'const implTurns = implBudget(a, layer, layerFiles.length)', 'const implTurns = 40', 1, implBudgetScenario],
+  ['prompt nie dostaje limitu kroku', 'silentDeaths, probeRed, implTurns), implOpts)', 'silentDeaths, probeRed), implOpts)', 1, implRetryScenario],
+  ['poprzednia próba nie liczy się do budżetu', 'implBudget(a, layer, layerFiles.length)', 'implBudget(a, layer, 0)', 1, implRetryScenario],
+  ['brak progu ostrzegawczego w prompcie', "'Przy ' + warnAt + '. wywołaniu PRZESTAŃ", "'Przy końcu PRZESTAŃ", 1, implBudgetScenario],
+  ['jawny budżet nie wygrywa', "const explicit = budgetFor(a, 'implement', null)", 'const explicit = null', 1, implBudgetScenario],
+  ['brak sufitu', 'Math.min(IMPL_TURNS_CAP, DEFAULTS.implTurns', 'Math.min(1e9, DEFAULTS.implTurns', 1, implBudgetScenario],
+  ['naprawa po bramce ze stałym budżetem', "'-final-fix', agentType: layer.agent, maxTurns: implBudget(a, layer, 0)", "'-final-fix', agentType: layer.agent, maxTurns: 40", 1, implFinalFixScenario],
+];
+
+CASES.push(
+  {
+    name: 'implementer-budget-scales-with-layer-files-and-prompt-carries-the-same-limit',
+    run: () => implBudgetScenario(TEMPLATE),
+  },
+  {
+    name: 'implementer-retry-budget-uses-files-changed-in-the-previous-attempt',
+    run: () => implRetryScenario(TEMPLATE),
+  },
+  {
+    name: 'final-fix-budget-follows-the-layer-scope-like-the-first-attempt',
+    run: () => implFinalFixScenario(TEMPLATE),
+  },
+  {
+    name: 'removing-any-implementer-budget-piece-from-the-template-turns-a-scenario-red',
+    async run() {
+      for (const [desc, from, to, times, scenario] of IMPL_MUTATIONS) {
+        const n = TEMPLATE.split(from).length - 1;
+        if (n !== times) return `mutacja „${desc}": fragment występuje ${n}× zamiast ${times}× (szablon się zmienił, popraw mutację)`;
+        const got = await scenario(TEMPLATE.split(from).join(to));
+        if (got === null) return `mutacja „${desc}" nie zaczerwieniła scenariusza`;
+      }
+      return null;
+    },
+  },
+);
 
 (async () => {
   let failed = 0;

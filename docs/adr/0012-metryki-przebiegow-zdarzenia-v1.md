@@ -241,6 +241,19 @@ Wyjątek od §3 („zdarzenie nie zawiera ścieżek plików"), ograniczony do je
   miejsca (potwierdzone przez właściciela juz-ide-api, TS-TOOLING-006). Odcisk ustaleń (`ruleSignature`) nadal liczy samo `ruleId`.
 - Prywatność: ścieżki projektu pozostają na maszynie, na której powstały; nie ma ich w niczym, co trafia do repo ani na serwer.
 
+### Aneks: pliki z błędami typechecku w kroku sondy (TASK-ORC-IMPL-BUDGET-001, ORC-182, 2026-11-29)
+
+Drugi wyjątek od §3, na tych samych zasadach co `ruleHits[].file`. Zmiana addytywna schematu v1 (`v` zostaje 1), tylko w `step.checks`:
+
+- `checks.typecheckErrors` (liczba całkowita ≥ 0) i `checks.typecheckFiles` (do 20 ścieżek względnych, do 200 znaków), wyłącznie przy
+  `checks.typecheck: fail`. Treści błędów nie ma. Wartość 0 przy `fail` znaczy „sonda nie przekazała linii błędów", nie „brak błędów".
+- Źródło to `tsErrors` sondy (linie z logów bieżącej sondy, `head -60`, więc liczba błędów jest dolnym ograniczeniem do 60), a gdy puste,
+  `tail`. Liczy i wyciąga ścieżki kod (`typecheckDiagnostics` w `scripts/lib/telemetry-rules.mjs`, kopia parsera silnika), nie model sondy.
+  `normalizeRuleFile` odrzuca ścieżki bezwzględne, z `..`, z `\` i znakami sterującymi; liczba błędów zostaje prawdziwa.
+- **Nie wychodzi poza maszynę.** Rollup i eksport nie czytają `step.checks`; pilnuje tego test `typecheck-files-never-reach-the-rollup`.
+- Po co: w api-5 i api-2 typecheck w sondach warstw padał w 67% (11-28) i 50% (11-29) sond wobec 0-14% wcześniej, a telemetria nie
+  pokazywała, czy to pliki warstwy, czy skutek niedokończonych kolejnych warstw. Zestawienie `typecheckFiles` z zakresem warstwy to rozstrzyga.
+
 ### Aneks: delegowanie reguł do lintu i ID reguł z kartą (TASK-ORC-LINT-DELEGATION-001, 2026-11-20)
 
 Zmiana addytywna schematu v1 (`v` zostaje 1), tylko w bloku `step`:
