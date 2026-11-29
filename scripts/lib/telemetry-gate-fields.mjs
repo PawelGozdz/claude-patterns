@@ -40,8 +40,17 @@ const causeOf = (g) => (g && (g.cause === 'code' || g.cause === 'machine') ? g.c
 export function endedAtOf(r) {
   if (!r || typeof r !== 'object') return 'no-result';
   if (r.finalGate && typeof r.finalGate.verdict === 'string') return 'final-gate';
-  if (Array.isArray(r.layers) && r.layers.some((l) => l && l.status === 'ESCALATE_AND_HALT')) return 'layer';
+  if (haltedLayerOf(r)) return 'layer';
   return 'complete';
+}
+
+// Statusy warstwy, po których skrypt kończy przebieg zwykłym `return report` (szablon: haltsRun). BLOCKED_BY_PRIOR
+// (sonda czerwona poza zakresem warstwy) też zatrzymuje przebieg, ale dawniej nie był tu rozpoznawany: segment
+// zatrzymany na nim wychodził jako `complete` i `ok` (api-5, 2026-11-28).
+const HALT_STATUSES = ['ESCALATE_AND_HALT', 'BLOCKED_BY_PRIOR'];
+
+function haltedLayerOf(r) {
+  return Array.isArray(r && r.layers) ? r.layers.find((l) => l && HALT_STATUSES.includes(l.status)) || null : null;
 }
 
 /** Pola rekordu `run` niosące powód werdyktu bramki końcowej i zatrzymania. `r` = wf.result (może być pusty). */
@@ -52,7 +61,7 @@ export function runGateFields(r) {
   const overrides = Array.isArray(res.finalGateOverrides)
     ? res.finalGateOverrides.filter((o) => typeof o === 'string' && OVERRIDE_RE.test(o)).slice(0, 8)
     : [];
-  const halted = Array.isArray(res.layers) ? res.layers.find((l) => l && l.status === 'ESCALATE_AND_HALT') : null;
+  const halted = haltedLayerOf(res);
   const haltId = halted && typeof halted.id === 'string' && /^[A-Za-z0-9:_.-]{1,80}$/.test(halted.id) ? halted.id : null;
   return {
     endedAt: endedAtOf(res),
@@ -66,6 +75,8 @@ export function runGateFields(r) {
     gateDelta: Boolean(res.finalGateDelta),
     haltLayer: haltId,
     haltCause: halted ? causeOf(halted) : null,
+    // Który status zatrzymał przebieg: z niego `run.end` wyprowadza przyczynę (blokada poprzednikiem ≠ eskalacja z kodu).
+    haltStatus: halted ? halted.status : null,
   };
 }
 

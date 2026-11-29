@@ -40,6 +40,7 @@ import { legacyRunToEvents, projectFromSlug } from './lib/telemetry-legacy.mjs';
 import { blameFromResult } from './lib/final-gate-blame.mjs';
 import { normalizeRuleHits, normalizeRulesChecked, normalizeProbeChecks } from './lib/telemetry-rules.mjs';
 import { runGateFields, stepVerdictFields, rescuesByLayer, delegationByLabel, stepDelegationFields } from './lib/telemetry-gate-fields.mjs';
+import { segmentInfo } from './lib/telemetry-segments.mjs';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 export const DEFAULT_PRICES_PATH = path.join(__dirname, 'workflow-metrics-prices.default.json');
@@ -188,6 +189,8 @@ export function collectRun({ wfPath, wf: wfParsed, runDir, fallbackAgentsDir, pr
     taskId: wf.taskId ?? null,
     workflowName: wf.workflowName ?? null,
     status: wf.status ?? null,
+    // Start tego uruchomienia narzędzia (wznowienie nadpisuje plik tym samym runId i nowym taskId): z niego `run.start` segmentu.
+    ...(Number.isFinite(wf.startTime) ? { startedAt: new Date(wf.startTime).toISOString() } : {}),
     escalatedAt: wf.result?.escalatedAt ?? null,
     agentCount: wf.agentCount ?? agents.length,
     totalTokens: wf.totalTokens ?? null,
@@ -209,9 +212,11 @@ function shortReason(msg) {
   return msg.replace(/\s+/g, ' ').trim().slice(0, 160);
 }
 
-// Zapisany rekord `run` jest nieaktualny, gdy plik przebiegu ma od tamtej pory więcej agentów (wznowienie w miejscu).
+// Zapisany rekord `run` jest nieaktualny, gdy plik przebiegu ma od tamtej pory więcej agentów (wznowienie w miejscu)
+// albo inne `taskId` (nowy start narzędzia: wznowienie z mniejszą liczbą wywołań też jest nowym segmentem).
 export function isStaleRunSnapshot(prevRun, wf) {
   if (!prevRun || !wf) return false;
+  if (typeof prevRun.taskId === 'string' && typeof wf.taskId === 'string' && prevRun.taskId !== wf.taskId) return true;
   const was = Number(prevRun.agentCount);
   const now = Number.isFinite(Number(wf.agentCount)) ? Number(wf.agentCount) : (wf.workflowProgress || []).filter((p) => p.type === 'workflow_agent').length;
   return Number.isFinite(was) && now > was;
@@ -313,6 +318,14 @@ export function main(argv = process.argv.slice(2)) {
   const existingRecords = readJsonl(STEPS_FILE);
   const existingKeys = new Set(existingRecords.map(recordKey));
   const existingRuns = new Map(existingRecords.filter((r) => r.type === 'run').map((r) => [r.runId, r]));
+  // Wszystkie zapisane rekordy `run` per runId (wznowienia Workflow dopisują kolejne snapshoty tego samego runId):
+  // z nich wynika numer segmentu i wiedza odziedziczona po wcześniejszych startach (taskRef, engine, flagi).
+  const runLines = new Map();
+  for (const r of existingRecords) {
+    if (r.type !== 'run') continue;
+    if (!runLines.has(r.runId)) runLines.set(r.runId, []);
+    runLines.get(r.runId).push(r);
+  }
   const projectDirCache = new Map();
   const projectNameCache = new Map();
   const lines = [];
@@ -345,9 +358,16 @@ export function main(argv = process.argv.slice(2)) {
       });
       if (!collected) continue;
       const { steps, run } = collected;
+      // Segment bez `result` (ubity) nie zna taskRef ani silnika: uzupełniamy z wcześniejszych startów tego runId.
+      const siblings = runLines.get(run.runId) || [];
+      const seg = segmentInfo(siblings, run);
+      if (!run.taskRef && seg.taskRef) run.taskRef = seg.taskRef;
+      if (!run.engine && seg.engine) run.engine = seg.engine;
       for (const s of steps) if (!existingKeys.has(recordKey(s))) lines.push(s);
       lines.push(run);
-      v1Events.push(...legacyRunToEvents({ steps, run, project: projectFromSlug(c.slug, projectNameCache) }));
+      v1Events.push(...legacyRunToEvents({ steps, run, project: projectFromSlug(c.slug, projectNameCache), siblings }));
+      if (!runLines.has(run.runId)) runLines.set(run.runId, []);
+      runLines.get(run.runId).push(run);
       log(`  + ${run.runId} (${run.workflowName ?? '?'}) — ${steps.length} kroków, status ${run.status}, koszt ~$${run.costUsd ?? '?'}`);
     } catch (e) {
       console.error(`[workflow-metrics] pomijam przebieg ${c.runId} (${c.wfPath}): ${e.message}`);

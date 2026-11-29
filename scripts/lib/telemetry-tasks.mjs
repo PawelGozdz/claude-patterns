@@ -21,6 +21,7 @@ import { isFinalGateStep } from './final-gate-blame.mjs';
 const PROCESSES = new Set(['orchestrate', 'analyze']);
 const cost = (ev) => (ev.m && Number.isFinite(ev.m.costUsd) ? ev.m.costUsd : null);
 const dayOf = (ts) => String(ts).slice(0, 10);
+const runOf = (e) => `${e.project}|${e.host}|${e.process}|${e.runId}`;
 
 function taskRecord(events) {
   const starts = events.filter((e) => e.kind === 'run.start');
@@ -33,7 +34,8 @@ function taskRecord(events) {
   const lastEnd = ends.map((e) => e.ts).sort().pop() || null;
   return {
     record: {
-      runs: new Set(starts.filter((e) => e.process === 'orchestrate').map((e) => e.runId)).size,
+      // Wznowienie Workflow zachowuje runId, a każdy start to osobne `run.start` z `run.segment` (brak pola = 1): liczymy starty.
+      runs: new Set(starts.filter((e) => e.process === 'orchestrate').map((e) => `${e.runId}#${(e.run && e.run.segment) || 1}`)).size,
       analyzeRuns: new Set(starts.filter((e) => e.process === 'analyze').map((e) => e.runId)).size,
       costUsd: round6(sum(steps)),
       stepsWithoutCost: steps.filter((e) => cost(e) === null).length,
@@ -46,11 +48,18 @@ function taskRecord(events) {
 }
 
 export function buildTaskBlocks(events) {
+  // Krok bez `taskRef` (np. segment ubity bez `result`, albo weryfikator sprzed zmiany) należy do zadania, które zna
+  // jakiekolwiek inne zdarzenie tego samego runId: koszt zadania liczymy po runId, nie po polu na każdym zdarzeniu.
+  const taskOfRun = new Map();
+  for (const e of events) {
+    if (e.taskRef && PROCESSES.has(e.process) && !taskOfRun.has(runOf(e))) taskOfRun.set(runOf(e), e.taskRef);
+  }
   const groups = new Map();
   for (const e of events) {
-    if (!e.taskRef || !PROCESSES.has(e.process) || !['run.start', 'run.end', 'step.end'].includes(e.kind)) continue;
-    const k = `${e.project}|${e.host}|${e.taskRef}`;
-    if (!groups.has(k)) groups.set(k, { project: e.project, host: e.host, taskRef: e.taskRef, events: [] });
+    const taskRef = e.taskRef || taskOfRun.get(runOf(e));
+    if (!taskRef || !PROCESSES.has(e.process) || !['run.start', 'run.end', 'step.end'].includes(e.kind)) continue;
+    const k = `${e.project}|${e.host}|${taskRef}`;
+    if (!groups.has(k)) groups.set(k, { project: e.project, host: e.host, taskRef, events: [] });
     groups.get(k).events.push(e);
   }
   const blocks = new Map();

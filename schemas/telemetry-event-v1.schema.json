@@ -81,6 +81,7 @@
       "properties": {
         "seq": { "description": "Który przebieg tego zadania w projekcie (1 = pierwszy). Liczony przez orchestrate-prepare z historii zdarzeń tej maszyny; przy braku historii przy wznowieniu to dolne oszacowanie.", "type": "integer", "minimum": 1 },
         "reason": { "description": "first = pierwszy przebieg zadania; resume = poprzedni przebieg zatrzymany (halted/killed/failed/zgon/bez końca); redo = poprzedni zakończony NO_GO; rerun = poprzedni zakończony bez zarzutu, uruchomiony ponownie (zmiana człowieka).", "enum": ["first", "resume", "redo", "rerun"] },
+        "segment": { "description": "TASK-ORC-RUN-RESUME-TELEMETRY-001: numer startu narzędzia Workflow w ramach tego runId (wznowienie `resumeFromRunId` zachowuje runId, więc każdy start to osobny segment z własnym run.start i run.end). Emitowane od segmentu 2; brak pola = segment 1 (przebiegi sprzed zmiany i bez wznowień). Dla segmentu ≥ 2 `seq` i `reason` liczy kolektor z wyniku poprzednich segmentów.", "type": "integer", "minimum": 2 },
         "flags": {
           "description": "Włączone opcje silnika w tym przebiegu (stan po config/orchestrate-experiments.json i --overrides). Same wartości opcji, bez ścieżek i treści konfiguracji projektu.",
           "type": "object",
