@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-103-testing-docs-security
-status: proposed
+status: expired
+expired_at: 2026-11-30
 trigger: agent_note
 category: infra
 sources:

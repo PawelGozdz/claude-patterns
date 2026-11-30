@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-044
-status: proposed
+status: expired
+expired_at: 2026-11-30
 resolution: >
   Znana, otwarta decyzja konfiguracji ai-os-bot: blok bot-panel dokłada do patterns.always
   karty ze stacku NestJS-DDD (conventions, security-invariants, safe-error-propagation,

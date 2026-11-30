@@ -253,7 +253,7 @@
         }
       },
       "steps": 28,
-      "stepsWithoutCost": 28,
+      "stepsWithoutCost": 0,
       "verification": {
         "firstPassGo": 0,
         "units": 0

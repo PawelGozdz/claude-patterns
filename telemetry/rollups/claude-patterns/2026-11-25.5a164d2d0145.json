@@ -12,7 +12,7 @@
         },
         "started": 1,
         "steps": 4,
-        "stepsWithoutCost": 4
+        "stepsWithoutCost": 0
       }
     }
   },
@@ -90,7 +90,7 @@
         }
       },
       "steps": 4,
-      "stepsWithoutCost": 4,
+      "stepsWithoutCost": 0,
       "verification": {
         "firstPassGo": 0,
         "units": 0
@@ -123,7 +123,7 @@
         }
       },
       "steps": 2,
-      "stepsWithoutCost": 2,
+      "stepsWithoutCost": 0,
       "verification": {
         "firstPassGo": 0,
         "units": 0

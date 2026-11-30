@@ -75,7 +75,7 @@
         }
       },
       "steps": 7,
-      "stepsWithoutCost": 7,
+      "stepsWithoutCost": 0,
       "verification": {
         "firstPassGo": 0,
         "units": 0

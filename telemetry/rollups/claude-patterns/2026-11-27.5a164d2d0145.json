@@ -8,15 +8,15 @@
         "costUsd": 0,
         "died": 0,
         "ended": {
-          "failed": 1
+          "failed": 7
         },
-        "started": 1,
-        "steps": 4,
-        "stepsWithoutCost": 4
+        "started": 7,
+        "steps": 28,
+        "stepsWithoutCost": 0
       }
     }
   },
-  "events": 6,
+  "events": 43,
   "host": "5a164d2d0145",
   "processes": {
     "audit": {
@@ -38,9 +38,9 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         },
@@ -52,9 +52,9 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         },
@@ -66,15 +66,15 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         },
         "telemetry-freshness": {
           "causes": {
-            "config": 1
+            "config": 7
           },
           "costUsd": 0,
           "durationMs": {
@@ -82,15 +82,48 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "failed": 1
+            "failed": 7
           },
           "toolCalls": 0
         }
       },
-      "steps": 4,
-      "stepsWithoutCost": 4,
+      "steps": 28,
+      "stepsWithoutCost": 0,
+      "verification": {
+        "firstPassGo": 0,
+        "units": 0
+      }
+    },
+    "session": {
+      "costUsd": 6.084887,
+      "costUsdRetried": 0,
+      "died": 0,
+      "repairs": {
+        "fixSteps": 0,
+        "fixed": 0,
+        "open": 0
+      },
+      "retried": 0,
+      "roles": {
+        "session": {
+          "causes": {},
+          "costUsd": 6.084887,
+          "durationMs": {
+            "n": 0,
+            "p50": null,
+            "p90": null
+          },
+          "n": 1,
+          "outcomes": {
+            "ok": 1
+          },
+          "toolCalls": 0
+        }
+      },
+      "steps": 1,
+      "stepsWithoutCost": 0,
       "verification": {
         "firstPassGo": 0,
         "units": 0
@@ -102,16 +135,16 @@
     "audit": {
       "costUsd": 0,
       "durationMs": {
-        "n": 1,
-        "p50": 7357,
-        "p90": 7357
+        "n": 7,
+        "p50": 5399,
+        "p90": 9210
       },
       "ended": {
-        "failed": 1
+        "failed": 7
       },
-      "started": 1
+      "started": 7
     }
   },
-  "stepsTotal": 4,
+  "stepsTotal": 29,
   "v": 1
 }

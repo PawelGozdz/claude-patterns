@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-transactional-outbox-n3-nie-rozstrzyga-zapisu-audy
-status: proposed
+status: expired
+expired_at: 2026-11-30
 resolution: >
   Karta N3 nie rozstrzyga zapisu audytu fail-closed na ścieżce odczytu (brak zapisu domenowego
   do atomowości). Jedno zgłoszenie z juz-ide-api-2, uznane za zgodne z D16b; zostaje

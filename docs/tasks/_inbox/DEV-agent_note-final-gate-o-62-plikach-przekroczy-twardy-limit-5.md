@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-final-gate-o-62-plikach-przekroczy-twardy-limit-5
-status: proposed
+status: expired
+expired_at: 2026-11-30
 trigger: agent_note
 category: budget
 sources:

@@ -158,7 +158,7 @@
         }
       },
       "steps": 10,
-      "stepsWithoutCost": 10,
+      "stepsWithoutCost": 0,
       "verification": {
         "firstPassGo": 0,
         "units": 0

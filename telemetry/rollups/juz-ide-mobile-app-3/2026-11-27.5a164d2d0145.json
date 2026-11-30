@@ -8,7 +8,7 @@
       "trigger": "setup_drift"
     }
   },
-  "events": 11,
+  "events": 71,
   "host": "5a164d2d0145",
   "processes": {
     "audit": {
@@ -30,9 +30,9 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         },
@@ -44,9 +44,9 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         },
@@ -58,9 +58,9 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         },
@@ -72,9 +72,9 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         },
@@ -86,9 +86,9 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         },
@@ -100,9 +100,9 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         },
@@ -114,9 +114,9 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         },
@@ -128,15 +128,15 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         },
         "templates": {
           "causes": {
-            "config": 1
+            "config": 7
           },
           "costUsd": 0,
           "durationMs": {
@@ -144,9 +144,9 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "failed": 1
+            "failed": 7
           },
           "toolCalls": 0
         },
@@ -158,15 +158,15 @@
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 7,
           "outcomes": {
-            "ok": 1
+            "ok": 7
           },
           "toolCalls": 0
         }
       },
-      "steps": 10,
-      "stepsWithoutCost": 10,
+      "steps": 70,
+      "stepsWithoutCost": 0,
       "verification": {
         "firstPassGo": 0,
         "units": 0
@@ -175,6 +175,6 @@
   },
   "project": "juz-ide-mobile-app-3",
   "runs": {},
-  "stepsTotal": 10,
+  "stepsTotal": 70,
   "v": 1
 }

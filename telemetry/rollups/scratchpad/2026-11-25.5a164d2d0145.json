@@ -46,7 +46,7 @@
         }
       },
       "steps": 2,
-      "stepsWithoutCost": 2,
+      "stepsWithoutCost": 0,
       "verification": {
         "firstPassGo": 0,
         "units": 0

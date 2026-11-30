@@ -1,6 +1,7 @@
 ---
 id: DEV-anl-020
-status: proposed
+status: expired
+expired_at: 2026-11-30
 trigger: analyze_note
 category: other
 sources:
