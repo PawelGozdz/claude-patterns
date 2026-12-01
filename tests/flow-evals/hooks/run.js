@@ -21,6 +21,8 @@
  *                              cooldownu; wymaga setup.typecheckCooldown)
  *   setup.cwd: true          — proces hooka startuje w katalogu tymczasowym, dzięki czemu
  *                              względne `file_path` trafiają w pliki z `setup.files`
+ *   setup.typecheckMarker: {...} — dopisuje pola do znacznika post-edit-typecheck (np. error_keys: wynik
+ *                              poprzedniego kompletnego przebiegu tsc, dzięki czemu hook odróżnia nowy błąd od starego długu)
  *   setup.typecheckCooldown: { ageMs } — sadzi znacznik cooldownu post-edit-typecheck
  *   setup.typescript: true   — linkuje `node_modules` z TypeScriptem (tools/conformance) do katalogu
  *                              tymczasowego, bo hook woła `npx --no-install tsc`. Brak TypeScriptu = FAIL
@@ -141,6 +143,11 @@ function runFixture(fx) {
       const ageMs = fx.setup.typecheckCooldown.ageMs || 0;
       plantedRun = new Date(Date.now() - ageMs);
       cd.markRun(tmp, plantedRun);
+    }
+
+    if (fx.setup && fx.setup.typecheckMarker) {
+      const cd = require(path.join(REPO, 'hooks', 'lib', 'typecheck-cooldown.js'));
+      cd.writeMarker(tmp, fx.setup.typecheckMarker);
     }
 
     const input = fx.raw !== undefined ? fx.raw : JSON.stringify({ ...fx.payload, cwd: tmp });

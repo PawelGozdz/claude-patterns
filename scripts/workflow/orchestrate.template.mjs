@@ -1973,9 +1973,27 @@ function ownerLayerOf(file, layers) {
 // nie ma żadnego błędu kodu. To awaria maszyny — retry implementera nie ma czego naprawiać, a „czerwień"
 // zrzucona na niego kończyła się BLOCKED_BY_PRIOR bez przyczyny. Zwraca komunikat albo null.
 const PROBE_CRASH = /EXIT:\s*(?:134|137)\b|heap out of memory|JavaScript heap|\bKilled\b|SIGKILL|SIGABRT/i
+// 2026-12-01: to samo dla sondy, która nie zdążyła (polecenie ucięte limitem: 8 z 60 czerwonych typechecków z 30.11 miało
+// 0 błędów i 0 plików; notatki inbox: limit 600 s przy load ~300 i równoległym tsc w innych worktree). „Fail" bez żadnej
+// linii kompilatora i z tekstem o limicie czasu nie jest błędem kodu, więc implementer dostawał poprawkę bez treści.
+// Czerwone testy nie wchodzą w grę (test może mieć „timed out" w nazwie), a błąd TS obok limitu to nadal czerwień kodu.
+const PROBE_TIMEOUT = /nie (?:skończy|zakończy)\S* się w limicie|przekroczon\S* (?:limit|czas)|timed? ?out|ETIMEDOUT|EXIT:\s*(?:124|143)\b/i
+function probeTimedOut(probe) {
+  if (!probeIsRed(probe) || probeIsRed({ tests: probe.tests })) return null // czerwone testy: nazwa testu może mieć „timed out"
+  if (/error TS\d+|error:/.test(String(probe.tsErrors || ''))) return null
+  const text = String(probe.tail || '')
+  if (/error TS\d+/.test(text)) return null
+  const m = text.match(PROBE_TIMEOUT)
+  return m ? m[0].trim() : null
+}
 function probeCrashed(probe) {
   if (!probeIsRed(probe)) return null
   const text = String(probe.tail || '')
+  const timedOut = probeTimedOut(probe)
+  if (timedOut) {
+    return 'sonda nie skończyła się w limicie czasu (' + timedOut + ') także po ponowieniu — to obciążenie maszyny, nie błąd kodu. ' +
+      'Poczekaj, aż load spadnie (równoległe przebiegi w innych instancjach), albo zawęź typecheck do pakietu warstwy w `checks` przez --overrides'
+  }
   if (!PROBE_CRASH.test(text)) return null
   // prawdziwy błąd kodu obok awarii: błąd TS w `tsErrors` albo plik testu w `testFailFiles`
   if (/error TS\d+|error:/.test(String(probe.tsErrors || '')) || String(probe.testFailFiles || '').trim()) return null
@@ -2895,6 +2913,18 @@ for (const step of plan) {
       probe = await ask(buildProbePrompt(a, layer), probeOpts)
     } catch (e) {
       probe = null
+    }
+    // Timeout sondy to zwykle chwilowe obciążenie maszyny: jedno ponowienie (Haiku, ok. 0,01 USD) zanim implementer
+    // dostanie poprawkę bez treści. Inna etykieta, bo Workflow cache'uje wynik po etykiecie (ORC-077).
+    const timedOutProbe = probeTimedOut(probe)
+    if (timedOutProbe) {
+      log(layer.id + ': sonda nie skończyła się w limicie (' + timedOutProbe + ') — ponawiam raz, to obciążenie maszyny, nie błąd kodu')
+      report.warnings = (report.warnings || []).concat(layer.id + ': sonda nie skończyła się w limicie (' + timedOutProbe + ') — ponowiona raz')
+      try {
+        probe = await ask(buildProbePrompt(a, layer), Object.assign({}, probeOpts, { label: probeOpts.label + '-retry' }))
+      } catch (e) {
+        probe = null
+      }
     }
 
     // ORC-180: `skipped` z `dep:validate` (brak skryptu w package.json, ORC-017) albo brak pola znaczy, że granice warstw NIE zostały sprawdzone

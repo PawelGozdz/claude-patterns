@@ -196,6 +196,80 @@ const tests = [
     },
   },
   {
+    name: 'deviation-project-resolves-config-name-to-instance-directory',
+    run(t) {
+      const cases = [
+        [['juz-ide-api', '/opt/projects/juz-ide-api-7'], 'juz-ide-api-7'],
+        [['juz-ide', '/opt/projects/juz-ide-api-8'], 'juz-ide-api-8'],
+        [['juz-ide-api-7', '/opt/projects/juz-ide-api-7'], 'juz-ide-api-7'],
+        [['juz-ide-api', '/opt/projects/juz-ide-api-7/src'], 'juz-ide-api'],
+        [['marketing-hub', '/opt/projects/grant-flow'], 'marketing-hub'],
+        [['/opt/projects/claude-patterns', '/opt/projects/juz-ide-api-1'], 'claude-patterns'],
+        [['juz-ide-api', '/opt/projects/juz-ide-apix'], 'juz-ide-api'],
+      ];
+      for (const [[arg, cwd], want] of cases) {
+        const got = t.instanceProjectName(arg, cwd);
+        if (got !== want) return `instanceProjectName(${arg}, ${cwd}) = ${got}, oczekiwano ${want}`;
+      }
+      return null;
+    },
+  },
+  {
+    // 2026-12-01: 11/11 no_go z 30.11 bez przyczyny w zdarzeniach, choć kolektor ją liczył.
+    name: 'run-end-carries-gate-cause-without-finding-text',
+    run(t, L) {
+      const step = { type: 'step', runId: 'wf_gc-1', agentId: 'g1', label: 'final:gate', outcome: 'GO',
+        ts: '2026-12-01T10:00:00.000Z', workflowName: 'orchestrate' };
+      const run = { type: 'run', runId: 'wf_gc-1', workflowName: 'orchestrate', ts: '2026-12-01T09:00:00.000Z', status: 'completed',
+        taskRef: 'TS-GC-001', finalVerdict: 'NO_GO', finalCause: 'machine', round1Verdict: 'NO_GO', finalOverrides: ['unverified-scope@2', 'zle nazwy', 'x'.repeat(50) + '@1'],
+        finalRuleIds: ['new', 'testing-pyramid:tp4'], gateBlame: { units: [], unblamed: 2 }, finalNotes: 'treść ustalenia, której nie wolno wynieść' };
+      const evs = L.legacyRunToEvents({ steps: [step], run, project: 'demo' });
+      const end = evs.find((e) => e.kind === 'run.end');
+      const want = { cause: 'machine', round1: 'no_go', overrides: ['unverified-scope@2'], unblamed: 2, ruleIds: ['new', 'testing-pyramid:tp4'] };
+      if (JSON.stringify(end.gate) !== JSON.stringify(want)) return 'gate: ' + JSON.stringify(end.gate);
+      const bad = evs.map((f) => t.validateEvent(t.buildEvent(f))).find((e) => e.length);
+      if (bad) return 'niezgodne ze schematem: ' + bad.join('; ');
+      const none = L.legacyRunToEvents({ steps: [step], run: { ...run, finalCause: undefined, round1Verdict: undefined, finalOverrides: undefined, finalRuleIds: undefined, gateBlame: undefined }, project: 'demo' }).find((e) => e.kind === 'run.end');
+      if ('gate' in none) return 'bez danych bramki zdarzenie nie powinno mieć pola gate: ' + JSON.stringify(none.gate);
+      const leaked = JSON.stringify(evs).includes('treść ustalenia');
+      return leaked ? 'treść ustalenia wyciekła do zdarzenia' : null;
+    },
+  },
+  {
+    // 2026-12-01: dwa kolektory kończące ten sam przebieg naraz dopisały ten sam blok (api-1 wf_8cb86ee2, 77 zdarzeń ×2).
+    name: 'concurrent-collectors-write-each-event-once',
+    async run(t, L) {
+      const { spawn } = require('child_process');
+      const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-telemetry-race-'));
+      const steps = [];
+      for (let i = 0; i < 150; i++) {
+        steps.push({ type: 'step', runId: 'wf_race-1', agentId: 'r' + i, label: 'web:x-impl', outcome: 'ok',
+          ts: new Date(Date.UTC(2026, 7, 16, 10, 0, 0, i)).toISOString(), workflowName: 'orchestrate' });
+      }
+      const script = `
+        const { appendEventsDedup } = await import(${JSON.stringify('file://' + LIB)});
+        const { legacyRunToEvents } = await import(${JSON.stringify('file://' + path.join(REPO, 'scripts', 'lib', 'telemetry-legacy.mjs'))});
+        const steps = ${JSON.stringify(steps)};
+        const r = appendEventsDedup(legacyRunToEvents({ steps, run: null, project: 'demo' }));
+        process.stdout.write(JSON.stringify(r));`;
+      const procs = Array.from({ length: 6 }, () => new Promise((resolve) => {
+        const c = spawn(process.execPath, ['--input-type=module', '-e', script], { env: { ...process.env, CLAUDE_TELEMETRY_DIR: d2 } });
+        let out = ''; c.stdout.on('data', (b) => { out += b; }); c.on('close', () => resolve(out));
+      }));
+      const outs = await Promise.all(procs);
+      const lines = fs.readFileSync(path.join(d2, '2026-08.jsonl'), 'utf8').split('\n').filter(Boolean);
+      const ids = lines.map((l) => JSON.parse(l).id);
+      const dup = ids.length - new Set(ids).size;
+      const lockLeft = fs.existsSync(path.join(d2, '.append.lock'));
+      fs.rmSync(d2, { recursive: true, force: true });
+      if (dup) return dup + ' zdublowanych zdarzeń przy 6 równoległych zapisach (zapisano ' + ids.length + '): ' + outs.join(' ').slice(0, 200);
+      const want = L.legacyRunToEvents({ steps, run: null, project: 'demo' }).length;
+      if (ids.length !== want) return 'zapisano ' + ids.length + ' zamiast ' + want;
+      if (lockLeft) return 'zamek zostal po zapisie';
+      return null;
+    },
+  },
+  {
     name: 'dedup-append-is-idempotent',
     run(t, L) {
       const steps = [{ type: 'step', runId: 'wf_dedup-1', agentId: 'c1', label: 'web:x-impl', outcome: 'ok',
@@ -955,7 +1029,7 @@ const tests = [
   let failed = 0;
   for (const test of tests) {
     let err;
-    try { err = test.run(t, L, R, RM, ENGINE); } catch (e) { err = 'wyjątek: ' + (e && e.stack || e); }
+    try { err = await test.run(t, L, R, RM, ENGINE); } catch (e) { err = 'wyjątek: ' + (e && e.stack || e); }
     console.log(`  ${err ? '❌' : '✅'} ${test.name}${err ? ' — ' + err : ''}`);
     if (err) failed++;
   }

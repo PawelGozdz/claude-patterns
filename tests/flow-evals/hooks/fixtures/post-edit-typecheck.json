@@ -310,5 +310,91 @@
     "expect_silent": true,
     "expect_context": "TS2322 Type .*…\\n?$",
     "expect_context_max_chars": 400
+  },
+  {
+    "name": "typecheck-timeout-is-reported-not-treated-as-clean",
+    "hook": "post-edit-typecheck.js",
+    "env": {
+      "TYPECHECK_COOLDOWN_MS": "1",
+      "TYPECHECK_TIMEOUT_MS": "1"
+    },
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": "src/a.ts"
+      }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true }, \"include\": [\"src\"] }\n",
+        "src/a.ts": "export const a = 1;\n",
+        "src/b.ts": "export const b: number = \"x\";\n"
+      }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_context": "nie zakończył się w[\\s\\S]*NIE znaczy",
+    "expect_context_max_chars": 400
+  },
+  {
+    "name": "typecheck-new-error-in-another-file-is-reported",
+    "hook": "post-edit-typecheck.js",
+    "env": {
+      "TYPECHECK_COOLDOWN_MS": "1"
+    },
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": "src/a.ts"
+      }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true }, \"include\": [\"src\"] }\n",
+        "src/a.ts": "export const a = 1;\n",
+        "src/b.ts": "export const b: number = \"x\";\n"
+      },
+      "typecheckMarker": {
+        "error_keys": []
+      }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_context": "NOWE błędy w innych plikach[\\s\\S]*src/b\\.ts:1:\\d+ TS2322",
+    "expect_context_max_chars": 700
+  },
+  {
+    "name": "typecheck-known-error-in-another-file-stays-silent",
+    "hook": "post-edit-typecheck.js",
+    "env": {
+      "TYPECHECK_COOLDOWN_MS": "1"
+    },
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": "src/a.ts"
+      }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true }, \"include\": [\"src\"] }\n",
+        "src/a.ts": "export const a = 1;\n",
+        "src/b.ts": "export const b: number = \"x\";\n"
+      },
+      "typecheckMarker": {
+        "error_keys": [
+          "src/b.ts|TS2322|Type 'string' is not assignable to type 'number'."
+        ]
+      }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_no_context": true
   }
 ]
