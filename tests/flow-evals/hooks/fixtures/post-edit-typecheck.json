@@ -572,5 +572,36 @@
     "expect_silent": true,
     "expect_context": "nie zakończył się w 240 s[\\s\\S]*NIE znaczy",
     "expect_result_consumed": true
+  },
+  {
+    "name": "typecheck-abandoned-sync-run-switches-to-background",
+    "hook": "post-edit-typecheck.js",
+    "env": {
+      "TYPECHECK_BG_TIMEOUT_MS": "1"
+    },
+    "payload": {
+      "tool_name": "Edit",
+      "tool_input": {
+        "file_path": "src/a.ts"
+      }
+    },
+    "setup": {
+      "cwd": true,
+      "typescript": true,
+      "files": {
+        "tsconfig.json": "{ \"compilerOptions\": { \"strict\": true, \"noEmit\": true }, \"include\": [\"src\"] }\n",
+        "src/a.ts": "export const a = 1;\n"
+      },
+      "typecheckMarker": {
+        "sync_started": "2026-01-01T00:00:00.000Z"
+      },
+      "typecheckCooldown": {
+        "ageMs": 600000
+      }
+    },
+    "expect": "pass",
+    "expect_silent": true,
+    "expect_no_context": true,
+    "expect_bg_started": true
   }
 ]
