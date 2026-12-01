@@ -33,7 +33,7 @@ Agent ma wiedzieć od razu, że coś jest nie tak, a telemetria ma mówić dlacz
 
 ## Zmiany
 
-- `hooks/post-edit-typecheck.js`, `hooks/lib/typecheck-report.js`: timeout `TYPECHECK_TIMEOUT_MS` (domyślnie 90 s); timeout to „brak wyniku" z komunikatem do modelu (raz na 10 min), nie „czysto"; raportuje też NOWE błędy w innych plikach (różnica względem poprzedniego kompletnego przebiegu, odcisk bez numeru linii, do 3 sztuk), więc stary dług (np. `database.types.ts`) nie szumi. `templates/settings/*.json`: `"timeout": 100` przy hooku.
+- `hooks/post-edit-typecheck.js`, `hooks/lib/typecheck-report.js`, `hooks/lib/typecheck-cooldown.js`: **tryb adaptacyjny** — gdy ostatni `tsc` trwał >15 s (`TYPECHECK_ASYNC_THRESHOLD_MS`; w api 42–45 s, zmierzone), hook startuje `tsc` w tle (`--bg`, nie blokuje agenta: 19 ms) i wynik dostarcza przy następnej edycji; naraz najwyżej 2 przebiegi w tle na maszynę (`TYPECHECK_MAX_PARALLEL`, sloty z pidem w `$TMPDIR/claude-tsc-slots`). Małe projekty zostają synchroniczne. `TYPECHECK_ASYNC=off` wyłącza. Do tego: timeout `TYPECHECK_TIMEOUT_MS` (domyślnie 90 s); timeout to „brak wyniku" z komunikatem do modelu (raz na 10 min), nie „czysto"; raportuje też NOWE błędy w innych plikach (różnica względem poprzedniego kompletnego przebiegu, odcisk bez numeru linii, do 3 sztuk), więc stary dług (np. `database.types.ts`) nie szumi. `templates/settings/*.json`: `"timeout": 100` przy hooku.
 - `scripts/lib/telemetry-events.mjs`: `withEventsLock` (`mkdir` jako zamek, przejmowanie po 30 s, 15 s oczekiwania, potem zapis bez zamka) wokół sprawdzenia id i dopisania; `instanceProjectName`.
 - `scripts/lib/telemetry-legacy.mjs`, `schemas/telemetry-event-v1.schema.json`: `run.end.gate` = `{cause, round1, overrides, unblamed, ruleIds}`, bez treści ustaleń.
 - `scripts/workflow/orchestrate.template.mjs`: `probeTimedOut` + jedno ponowienie sondy warstwy (etykieta `-retry`, bo Workflow cache'uje po etykiecie), po drugim timeoucie `ESCALATE_AND_HALT` z `cause: machine` przez `probeCrashed`, zamiast poprawki bez treści dla implementera.
@@ -42,7 +42,7 @@ Agent ma wiedzieć od razu, że coś jest nie tak, a telemetria ma mówić dlacz
 ## Czego ta zmiana NIE robi
 
 - Nie zmienia zachowania silnika dla `unblamed > 0` (8/8 takich segmentów kończyło no_go, 128 USD). Kod ma już obsługę plików spoza warstw (ORC-144), więc przyczyny nie da się ustalić z kodu. Pole `run.end.gate` ma ją pokazać w następnych przebiegach; dopiero wtedy decyzja.
-- Nie przyspiesza `tsc`. Hook blokuje agenta na czas przebiegu (45–50 s co najmniej 120 s, cooldown bez zmian). Docelowo serwer języka TypeScript (pilot typescript-lsp, TASK-ORC-FIRSTPASS-001).
+- Nie przyspiesza `tsc` i nie obejmuje sond, które uruchamiają `pnpm typecheck` przez Bash (te nadal mogą się dławić przy dużym load). Wynik z tła dociera przy NASTĘPNEJ edycji, więc ostatnia edycja przed końcem pracy nie dostaje odpowiedzi (tę łapie sonda warstwy). Docelowo serwer języka TypeScript (pilot typescript-lsp, TASK-ORC-FIRSTPASS-001).
 - Sonda bramki końcowej (`finalProbe`) nie ma ponowienia przy timeoucie.
 - `seq` po opóźnionym zapisie poprzedniego segmentu (api-3: dwa razy 3) nie jest naprawiany; po naprawie duplikatów to jedyna znana przyczyna dziur.
 

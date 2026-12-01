@@ -13,6 +13,7 @@
 
 const crypto = require('crypto');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const DEFAULT_COOLDOWN_MS = 120_000;
@@ -35,6 +36,38 @@ function buildInfoPath(projectDir) {
   return path.join(runStateDir(projectDir), 'typecheck.tsbuildinfo');
 }
 
+function resultPath(projectDir) {
+  return path.join(runStateDir(projectDir), 'typecheck-result.json');
+}
+
+/** Wspólny dla wszystkich instancji na maszynie: ile przebiegów tsc w tle działa naraz (plik = pid). */
+function slotDir() {
+  return process.env.CLAUDE_TSC_SLOT_DIR || path.join(os.tmpdir(), 'claude-tsc-slots');
+}
+
+function writeResult(projectDir, result) {
+  try {
+    if (!fs.existsSync(projectDir)) return;
+    fs.mkdirSync(runStateDir(projectDir), { recursive: true });
+    const tmp = `${resultPath(projectDir)}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(result), 'utf8');
+    fs.renameSync(tmp, resultPath(projectDir));
+  } catch {
+    // brak wyniku = jeden niedostarczony komunikat, nie wyjątek w hooku
+  }
+}
+
+/** Czyta i usuwa wynik przebiegu w tle (dostarczamy go raz). null, gdy go nie ma albo jest uszkodzony. */
+function takeResult(projectDir) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(resultPath(projectDir), 'utf8'));
+    fs.unlinkSync(resultPath(projectDir));
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 function readMarker(projectDir) {
   try {
     const parsed = JSON.parse(fs.readFileSync(markerPath(projectDir), 'utf8'));
@@ -46,6 +79,7 @@ function readMarker(projectDir) {
 
 function writeMarker(projectDir, patch) {
   try {
+    if (!fs.existsSync(projectDir)) return; // przebieg w tle może skończyć po usunięciu katalogu (testy, usunięty worktree)
     fs.mkdirSync(runStateDir(projectDir), { recursive: true });
     const next = { ...readMarker(projectDir), ...patch };
     fs.writeFileSync(markerPath(projectDir), `${JSON.stringify(next, null, 2)}\n`, 'utf8');
@@ -72,6 +106,10 @@ module.exports = {
   runStateDir,
   markerPath,
   buildInfoPath,
+  resultPath,
+  slotDir,
+  writeResult,
+  takeResult,
   readMarker,
   writeMarker,
   inCooldown,
