@@ -100,6 +100,16 @@ export function projectName(p) {
   return path.basename(String(p || '').replace(/\/+$/, '')) || 'unknown';
 }
 
+// `--project {nazwa}` wypełnia agent nazwą z konfiguracji projektu ("juz-ide-api"), a nie katalogiem instancji
+// ("juz-ide-api-7"): 14 z 47 zdarzeń `deviation` z 30.11–1.12 trafiło do nieistniejących projektów "juz-ide" i "juz-ide-api".
+// Gdy bieżący katalog to instancja o takim prefiksie, bierzemy jego nazwę. Ścieżki (ze `/`) i inne nazwy bez zmian.
+export function instanceProjectName(arg, cwd) {
+  const given = projectName(arg);
+  if (String(arg || '').includes('/')) return given;
+  const here = path.basename(String(cwd || '').replace(/\/+$/, ''));
+  return here && here !== given && here.startsWith(given + '-') ? here : given;
+}
+
 export function buildEvent(fields) {
   return {
     v: 1,
@@ -203,11 +213,48 @@ export function existingEventIds() {
   return ids;
 }
 
+// Blokada zapisu wsadowego (2026-12-01): dwa kolektory kończące ten sam przebieg w tej samej chwili czytały
+// `existingEventIds()` zanim którykolwiek zapisał, więc oba dopisywały ten sam blok (api-1 `wf_8cb86ee2`: 77
+// zdarzeń ×2, koszt segmentu 31,05 → 62,1 USD, a zdublowany `run.end` zawyżył `seq` kolejnego segmentu).
+// Sprawdzenie id i dopisanie muszą być jedną sekcją krytyczną. `mkdir` jest atomowe; zamek starszy niż
+// LOCK_STALE_MS (proces ubity w środku) wolno przejąć. Nie uda się zdobyć zamka w LOCK_WAIT_MS → piszemy bez
+// niego (jak dotąd), bo metryki nie mogą blokować pracy.
+const LOCK_WAIT_MS = 15000;
+const LOCK_STALE_MS = 30000;
+const sleepMs = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+export function withEventsLock(fn) {
+  let lock = null;
+  try {
+    fs.mkdirSync(eventsDir(), { recursive: true });
+    const candidate = path.join(eventsDir(), '.append.lock');
+    const deadline = Date.now() + LOCK_WAIT_MS;
+    for (;;) {
+      try { fs.mkdirSync(candidate); lock = candidate; break; } catch (e) {
+        if (!e || e.code !== 'EEXIST') break;
+        try {
+          if (Date.now() - fs.statSync(candidate).mtimeMs > LOCK_STALE_MS) { fs.rmdirSync(candidate); continue; }
+        } catch { /* zamek zniknął między sprawdzeniami: próbujemy znowu */ continue; }
+        if (Date.now() > deadline) break;
+        sleepMs(25);
+      }
+    }
+  } catch { lock = null; }
+  try { return fn(); } finally {
+    if (lock) { try { fs.rmdirSync(lock); } catch { /* już zdjęty */ } }
+  }
+}
+
 // Zapis wsadowy z deduplikacją po `id`. Zwraca { written, skipped, rejected[], error? }.
 // Nigdy nie rzuca — tak jak appendEvent.
 // `dedup: false` pomija skan istniejących zdarzeń (czyta cały katalog): dla wołających, którzy
-// zawsze tworzą świeże id (pre-commit, TASK-OBS-010), a płacą za każdą milisekundę.
+// zawsze tworzą świeże id (pre-commit, TASK-OBS-010), a płacą za każdą milisekundę. Takie zapisy nie biorą zamka.
 export function appendEventsDedup(list, { dryRun = false, dedup = true } = {}) {
+  if (dedup && !dryRun) return withEventsLock(() => appendEventsDedupUnlocked(list, { dryRun, dedup }));
+  return appendEventsDedupUnlocked(list, { dryRun, dedup });
+}
+
+function appendEventsDedupUnlocked(list, { dryRun, dedup }) {
   const result = { written: 0, skipped: 0, rejected: [] };
   try {
     const seen = dedup ? existingEventIds() : new Set();

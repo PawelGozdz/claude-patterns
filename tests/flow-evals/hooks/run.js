@@ -21,6 +21,11 @@
  *                              cooldownu; wymaga setup.typecheckCooldown)
  *   setup.cwd: true          — proces hooka startuje w katalogu tymczasowym, dzięki czemu
  *                              względne `file_path` trafiają w pliki z `setup.files`
+ *   setup.typecheckMarker: {...} — dopisuje pola do znacznika post-edit-typecheck (np. error_keys: wynik
+ *                              poprzedniego kompletnego przebiegu tsc, dzięki czemu hook odróżnia nowy błąd od starego długu)
+ *   setup.typecheckResult: {...} — sadzi wynik przebiegu tsc w tle (`ts: "__NOW__"` = teraz); hook dostarcza go przy następnej edycji
+ *   expect_bg_started: <bool>    — czy hook uruchomił tsc w tle (znacznik `bg_pid`)
+ *   expect_result_consumed: true — plik wyniku z tła musi zniknąć po dostarczeniu
  *   setup.typecheckCooldown: { ageMs } — sadzi znacznik cooldownu post-edit-typecheck
  *   setup.typescript: true   — linkuje `node_modules` z TypeScriptem (tools/conformance) do katalogu
  *                              tymczasowego, bo hook woła `npx --no-install tsc`. Brak TypeScriptu = FAIL
@@ -143,12 +148,23 @@ function runFixture(fx) {
       cd.markRun(tmp, plantedRun);
     }
 
+    if (fx.setup && fx.setup.typecheckResult) {
+      const cd = require(path.join(REPO, 'hooks', 'lib', 'typecheck-cooldown.js'));
+      const r = JSON.parse(JSON.stringify(fx.setup.typecheckResult));
+      if (r.ts === '__NOW__') r.ts = new Date().toISOString();
+      cd.writeResult(tmp, r);
+    }
+    if (fx.setup && fx.setup.typecheckMarker) {
+      const cd = require(path.join(REPO, 'hooks', 'lib', 'typecheck-cooldown.js'));
+      cd.writeMarker(tmp, fx.setup.typecheckMarker);
+    }
+
     const input = fx.raw !== undefined ? fx.raw : JSON.stringify({ ...fx.payload, cwd: tmp });
     // setup.cwd: true — proces hooka startuje w katalogu tymczasowym, więc względne
     // `file_path` z payloadu rozwiązują się do plików z `setup.files` (hooki czytające
     // `payload.cwd` tego nie potrzebują i domyślnie zachowanie jest bez zmian).
     const res = spawnSync('node', [fx.hook], {
-      input, encoding: 'utf8', env: { ...process.env, WATCHDOG_MODE: 'block', ...(fx.env || {}) },
+      input, encoding: 'utf8', env: { ...process.env, WATCHDOG_MODE: 'block', CLAUDE_TSC_SLOT_DIR: path.join(tmp, 'tsc-slots'), ...(fx.env || {}) },
       ...(fx.setup && fx.setup.cwd ? { cwd: tmp } : {}),
     });
     const got = res.status === 0 ? 'pass' : res.status === 2 ? 'deny' : `exit-${res.status}`;
@@ -183,6 +199,15 @@ function runFixture(fx) {
     // expect_typecheck_ran: czy post-edit-typecheck w ogóle doszedł do uruchomienia tsc.
     // Cisza na stderr tego nie rozstrzyga (czysty projekt też milczy), a to jest CAŁA
     // różnica między „cooldown zadziałał" a „cooldown wygasł" — czytamy znacznik last_run.
+    if (fx.expect_bg_started !== undefined) {
+      const cd = require(path.join(REPO, 'hooks', 'lib', 'typecheck-cooldown.js'));
+      const started = Boolean(cd.readMarker(tmp).bg_pid);
+      if (started !== fx.expect_bg_started) return { ok: false, got: `bg_started=${started}`, stderr: stderr.split('\n')[0] || '' };
+    }
+    if (fx.expect_result_consumed) {
+      const cd = require(path.join(REPO, 'hooks', 'lib', 'typecheck-cooldown.js'));
+      if (fs.existsSync(cd.resultPath(tmp))) return { ok: false, got: 'wynik z tła nie został zużyty', stderr: '' };
+    }
     if (fx.expect_typecheck_ran !== undefined && plantedRun) {
       const cd = require(path.join(REPO, 'hooks', 'lib', 'typecheck-cooldown.js'));
       const after = Date.parse(cd.readMarker(tmp).last_run || '');

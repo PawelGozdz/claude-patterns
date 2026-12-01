@@ -813,6 +813,21 @@ const CASES = (c) => [
     },
   },
   {
+    name: 'probe-timeout-is-machine-failure-not-code-red',
+    run() {
+      const to = { typecheck: 'fail', tests: 'skipped', tail: 'Polecenie nie skończyło się w limicie 600 s (load 300)' };
+      if (!c.probeTimedOut(to)) return 'fail bez linii kompilatora i z tekstem o limicie ma być timeoutem';
+      const msg = c.probeCrashed(to);
+      if (!msg || !/limicie czasu/.test(msg)) return 'po ponowieniu timeout ma dać komunikat awarii maszyny: ' + msg;
+      if (c.probeTimedOut(Object.assign({}, to, { tsErrors: 'src/a.ts(3,1): error TS2322: x' }))) return 'błąd TS obok limitu to czerwień kodu';
+      if (c.probeTimedOut({ typecheck: 'fail', tests: 'skipped', tail: 'src/a.ts(3,1): error TS2322: x\nnie skończyło się w limicie' })) return 'linia kompilatora w tail to czerwień kodu';
+      if (c.probeTimedOut({ typecheck: 'pass', tests: 'fail', tail: 'Test timed out in 5000ms' })) return 'czerwone testy z „timed out" w nazwie nie są timeoutem sondy';
+      if (c.probeTimedOut({ typecheck: 'pass', tests: 'pass', tail: 'timed out' })) return 'zielona sonda nie jest timeoutem';
+      if (c.probeTimedOut(null)) return 'brak sondy = brak timeoutu';
+      return null;
+    },
+  },
+  {
     name: 'probe-crash-oom-is-machine-failure-not-code-red',
     run() {
       const oom = { typecheck: 'fail', tests: 'skipped', tail: 'EXIT:134\nFATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory' };

@@ -205,6 +205,18 @@
     },
     "outcome": { "enum": ["ok", "go", "no_go", "fixed", "failed", "died", "skipped", "cached", "halted", "killed", "unknown"] },
     "cause": { "enum": ["typecheck", "test", "lint", "verifier", "scope", "config", "infra", "silent", "budget", "pattern_card", "plan", "other", null] },
+    "gate": {
+      "description": "Tylko run.end procesu orchestrate (2026-12-01, addytywne, v: 1): dlaczego bramka końcowa dała taki wynik. Bez treści ustaleń. Brak pola = przebieg sprzed zmiany albo bez bramki; czytniki nie mogą go wymagać. cause: code = weryfikator znalazł naruszenia w kodzie, machine = brak werdyktu albo NO_GO wymuszone maszynowo (unverified_scope, nieaktualne drzewo, sonda). round1 = werdykt rundy 1, gdy była runda 2 (r2 go przy round1 no_go = naprawa zadziałała). overrides = gałęzie maszynowe, które zmieniły werdykt (`nazwa@runda`). unblamed = ustalenia pierwszej bramki bez właściciela warstwy. ruleIds = reguły ostatniej bramki (literał new = bez znanego id).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cause": { "enum": ["code", "machine"] },
+        "round1": { "enum": ["go", "no_go"] },
+        "overrides": { "type": "array", "maxItems": 8, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}@[0-9]{1,2}$" } },
+        "unblamed": { "type": "integer", "minimum": 0 },
+        "ruleIds": { "type": "array", "maxItems": 12, "items": { "type": "string", "maxLength": 80 } }
+      }
+    },
     "signature": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9._-]{1,120}$" },
     "trigger": { "type": ["string", "null"] },
     "seed": {

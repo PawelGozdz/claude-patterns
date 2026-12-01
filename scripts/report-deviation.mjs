@@ -62,7 +62,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { appendEvent, projectName, defaultCategory, CAUSES } from './lib/telemetry-events.mjs';
+import { appendEvent, projectName, instanceProjectName, defaultCategory, CAUSES } from './lib/telemetry-events.mjs';
 import { INBOX_DIR, readInboxEntries } from './lib/inbox.mjs';
 import { computeSignature, signatureFields } from './lib/inbox-signature.mjs';
 
@@ -257,6 +257,7 @@ function main() {
   }
 
   if (!args.project) die(EXIT.USAGE, 'brak --project');
+  args.project = instanceProjectName(args.project, process.cwd());
   if (!args.trigger) die(EXIT.USAGE, 'brak --trigger');
   if (!TRIGGERS.includes(args.trigger)) die(EXIT.USAGE, `--trigger musi być jednym z: ${TRIGGERS.join(', ')}`);
   if (!SOURCES.includes(args.source)) die(EXIT.USAGE, `--source musi być jednym z: ${SOURCES.join(', ')}`);

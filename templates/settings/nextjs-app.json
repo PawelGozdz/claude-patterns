@@ -52,7 +52,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$HOME/.claude/hooks/post-edit-typecheck.js\""
+            "command": "node \"$HOME/.claude/hooks/post-edit-typecheck.js\"",
+            "timeout": 100
           }
         ],
         "description": "TypeScript check after writing/editing .ts/.tsx files (errors reach the model as additionalContext)"

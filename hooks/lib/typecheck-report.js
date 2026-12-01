@@ -12,6 +12,8 @@
 const path = require('path');
 
 const MAX_ERRORS = 5;
+const MAX_OTHER_ERRORS = 3;
+const MAX_KEYS = 400;
 const MAX_MESSAGE_CHARS = 200;
 
 // `src/a.ts(12,7): error TS2322: Type 'string' is not assignable to type 'number'.`
@@ -37,14 +39,60 @@ function clip(text, max) {
   return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
 }
 
-/** Komunikat dla modelu albo null, gdy w pliku nie ma błędów. */
-function buildContext(fileErrors, relFile) {
-  if (fileErrors.length === 0) return null;
-  const shown = fileErrors.slice(0, MAX_ERRORS);
-  const lines = shown.map((e) => `- ${relFile}:${e.line}:${e.col} ${e.code} ${clip(e.message, MAX_MESSAGE_CHARS)}`);
-  const rest = fileErrors.length - shown.length;
-  if (rest > 0) lines.push(`… (+${rest} błędów, uruchom \`tsc --noEmit\` ręcznie)`);
-  return `[Hook] typecheck: błędy typów w ${relFile} — popraw przed zakończeniem pracy:\n${lines.join('\n')}`;
+function relPath(projectDir, file) {
+  return path.relative(projectDir, path.resolve(projectDir, file)).split(path.sep).join('/');
 }
 
-module.exports = { MAX_ERRORS, MAX_MESSAGE_CHARS, parseTscErrors, errorsForFile, buildContext };
+/** Odcisk błędu bez numeru linii: przesunięcie kodu nie zamienia starego błędu w „nowy". */
+function errorKey(projectDir, e) {
+  return `${relPath(projectDir, e.file)}|${e.code}|${clip(e.message, 120)}`;
+}
+
+function keysOf(projectDir, errors) {
+  return errors.slice(0, MAX_KEYS).map((e) => errorKey(projectDir, e));
+}
+
+/**
+ * Błędy w INNYCH plikach niż edytowany, których nie było w poprzednim kompletnym przebiegu tsc tego korzenia.
+ * To klasa, której hook nie widział: edycja konstruktora psuje spec albo wywołującego w pliku obok (TS2554 w
+ * `moderation-adapter-errors.http-chain.spec.ts`, api-4 2026-11-30), a agent dostawał ciszę. Bez poprzedniego
+ * przebiegu (`prevKeys` nie jest tablicą) nic nie zgłaszamy: nie da się odróżnić nowego błędu od starego długu.
+ */
+function newErrorsElsewhere(errors, projectDir, absFile, prevKeys) {
+  if (!Array.isArray(prevKeys)) return [];
+  const prev = new Set(prevKeys);
+  return errors.filter((e) => path.resolve(projectDir, e.file) !== absFile && !prev.has(errorKey(projectDir, e)));
+}
+
+const fmt = (relFile, e) => `- ${relFile}:${e.line}:${e.col} ${e.code} ${clip(e.message, MAX_MESSAGE_CHARS)}`;
+
+/** Komunikat dla modelu albo null, gdy nie ma czego zgłosić. `others` = wynik newErrorsElsewhere. */
+function buildContext(fileErrors, relFile, others = [], projectDir = '.') {
+  if (fileErrors.length === 0 && others.length === 0) return null;
+  const parts = [];
+  if (fileErrors.length) {
+    const shown = fileErrors.slice(0, MAX_ERRORS);
+    const lines = shown.map((e) => fmt(relFile, e));
+    const rest = fileErrors.length - shown.length;
+    if (rest > 0) lines.push(`… (+${rest} błędów, uruchom \`tsc --noEmit\` ręcznie)`);
+    parts.push(`[Hook] typecheck: błędy typów w ${relFile} — popraw przed zakończeniem pracy:\n${lines.join('\n')}`);
+  }
+  if (others.length) {
+    const shown = others.slice(0, MAX_OTHER_ERRORS);
+    const lines = shown.map((e) => fmt(relPath(projectDir, e.file), e));
+    const rest = others.length - shown.length;
+    if (rest > 0) lines.push(`… (+${rest} kolejnych)`);
+    parts.push(`[Hook] typecheck: NOWE błędy w innych plikach (po tej edycji; to zwykle wywołujący albo spec zmienionego kodu) — popraw je albo zgłoś jako poza zakresem:\n${lines.join('\n')}`);
+  }
+  return parts.join('\n');
+}
+
+/** tsc nie zdążył: brak wyniku NIE znaczy „bez błędów". */
+function buildTimeoutContext(seconds) {
+  return `[Hook] typecheck: tsc nie zakończył się w ${seconds} s (obciążenie maszyny albo duży projekt) — brak wyniku, to NIE znaczy „bez błędów". Przed zakończeniem pracy uruchom typecheck sam, najlepiej zawężony do pakietu/tsconfigu warstwy.`;
+}
+
+module.exports = {
+  MAX_ERRORS, MAX_OTHER_ERRORS, MAX_MESSAGE_CHARS, parseTscErrors, errorsForFile, errorKey, keysOf,
+  newErrorsElsewhere, buildContext, buildTimeoutContext,
+};

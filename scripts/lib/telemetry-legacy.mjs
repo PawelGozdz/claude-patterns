@@ -111,6 +111,27 @@ function runOutcome(run, events) {
   return gates.length && gates[gates.length - 1].outcome === 'no_go' ? 'no_go' : status;
 }
 
+// `run.end.gate` (2026-12-01): dlaczego bramka końcowa skończyła tak, a nie inaczej. Kolektor liczył te pola od ORC-083
+// (`runGateFields`), ale konwerter ich nie przenosił, więc 11/11 no_go z 30.11 nie miało żadnej przyczyny. Bez treści ustaleń.
+const GATE_OVERRIDE = /^[a-z][a-z0-9-]{0,31}@[0-9]{1,2}$/;
+export function runGateInfo(run) {
+  if (!run || typeof run !== 'object') return null;
+  const g = {};
+  if (run.finalCause === 'code' || run.finalCause === 'machine') g.cause = run.finalCause;
+  const r1 = typeof run.round1Verdict === 'string' ? run.round1Verdict.toLowerCase().replace('-', '_') : null;
+  if (r1 === 'go' || r1 === 'no_go') g.round1 = r1;
+  if (Array.isArray(run.finalOverrides)) {
+    const o = run.finalOverrides.filter((x) => typeof x === 'string' && GATE_OVERRIDE.test(x)).slice(0, 8);
+    if (o.length) g.overrides = o;
+  }
+  if (run.gateBlame && Number.isInteger(run.gateBlame.unblamed) && run.gateBlame.unblamed >= 0) g.unblamed = run.gateBlame.unblamed;
+  if (Array.isArray(run.finalRuleIds)) {
+    const ids = run.finalRuleIds.filter((x) => typeof x === 'string' && x.length <= 80).slice(0, 12);
+    if (ids.length) g.ruleIds = ids;
+  }
+  return Object.keys(g).length ? g : null;
+}
+
 // steps — rekordy 'step' JEDNEGO przebiegu; run — jego rekord 'run' (może brakować);
 // project — nazwa katalogu projektu (nie slug). Zwraca listę pól zdarzeń dla appendEventsDedup.
 // siblings — wcześniej zapisane rekordy 'run' tego samego runId (wznowienia Workflow: ten sam runId, kolejne starty).
@@ -236,6 +257,7 @@ export function legacyRunToEvents({ steps = [], run = null, project, siblings = 
       ts: endTs, kind: 'run.end', ...base,
       outcome,
       ...(outcome === 'halted' && isLayerHalt(run) ? { cause: haltCauseOf(run) } : {}),
+      ...(runGateInfo(run) ? { gate: runGateInfo(run) } : {}),
       m: { toolCalls, durationMs: int(run.durationMs), costUsd: Number.isFinite(run.costUsd) ? run.costUsd : null },
     });
   }
