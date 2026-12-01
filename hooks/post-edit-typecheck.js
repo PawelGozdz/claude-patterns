@@ -195,7 +195,10 @@ async function main() {
         // Tryb adaptacyjny (2026-12-01): gdy ostatni tsc trwał dłużej niż próg (domyślnie 15 s; juz-ide-api: 45 s),
         // blokowanie agenta na każdym przebiegu kosztuje więcej niż daje. Liczymy w tle, a wynik dostaje model przy
         // następnej edycji. Małe projekty (tsc w sekundach) zostają synchroniczne, czyli z odpowiedzią od razu.
-        const asyncMode = process.env.TYPECHECK_ASYNC !== "off" && Number(marker.last_duration_ms) > numEnv("TYPECHECK_ASYNC_THRESHOLD_MS", 15000);
+        // Synchroniczny przebieg, który się nie skończył (harness ubił hook), zostawia `sync_started` bez `last_duration_ms`:
+        // też uznajemy go za wolny, inaczej każda edycja blokowałaby się od nowa i nigdy nic nie zapisała.
+        const abandoned = Boolean(marker.sync_started) && Date.now() - Date.parse(marker.sync_started) > 5000;
+        const asyncMode = process.env.TYPECHECK_ASYNC !== "off" && (Number(marker.last_duration_ms) > numEnv("TYPECHECK_ASYNC_THRESHOLD_MS", 15000) || abandoned);
 
         if (asyncMode) {
           const res = cooldown.takeResult(dir);
@@ -222,6 +225,7 @@ async function main() {
         } else if (!cooldown.inCooldown(dir)) {
           const wantIncremental = marker.incremental_supported !== false;
           const started = Date.now();
+          cooldown.writeMarker(dir, { sync_started: new Date(started).toISOString() });
           let run = runTsc(dir, { incremental: wantIncremental });
 
           if (!run.timedOut && wantIncremental && rejectsIncremental(run.output)) {
@@ -231,7 +235,7 @@ async function main() {
 
           cooldown.markRun(dir);
           // Zapamiętujemy czas (także przy timeoucie): to on przełącza kolejne edycje w tryb tła.
-          cooldown.writeMarker(dir, { last_duration_ms: Date.now() - started });
+          cooldown.writeMarker(dir, { last_duration_ms: Date.now() - started, sync_started: null });
 
           if (run.timedOut) {
             // A timeout is not "clean". Say so once per 10 minutes per root, otherwise stay quiet
