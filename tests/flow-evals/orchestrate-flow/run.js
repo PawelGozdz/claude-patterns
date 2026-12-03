@@ -43,7 +43,8 @@ const ARGS = {
 // layerNoGoOnce: pierwszy werdykt weryfikatora warstwy to NO_GO (druga próba implementera).
 // layerProbes / finalProbes (ORC-180): kolejne wyniki sondy warstwy (`<warstwa>-checks-N`) i sondy bramki końcowej (`final-checks[-r2]`),
 // ostatni powtarza się bez końca; domyślnie null = dotychczasowe zachowanie atrapy.
-async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, implNote = null, verifyNote = null, layerNoGoOnce = false, probeRedOnce = false, layerProbes = null, finalProbes = null, implFiles = null } ={}) {
+async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, implNote = null, verifyNote = null, layerNoGoOnce = false, probeRedOnce = false, layerProbes = null, finalProbes = null, implFiles = null, implExtra = null } ={}) {
+  let implCalls = 0;
   let layerProbeIdx = 0;
   let finalProbeIdx = 0;
   let layerNoGoLeft = layerNoGoOnce ? 1 : 0;
@@ -55,7 +56,7 @@ async function runFlow(extra = {}, { round1 = 'NO_GO', template = TEMPLATE, impl
     const label = opts.label || '';
     calls.push({ label, prompt, model: opts.model, schema: opts.schema, maxTurns: opts.maxTurns });
     const props = (opts.schema && opts.schema.properties) || {};
-    if ('changed_files' in props) return { changed_files: implFiles || ['src/infrastructure/a.ts'], summary: 'ok',...(implNote ? { deviation_note: implNote } : {}) };
+    if ('changed_files' in props) return { changed_files: implFiles || ['src/infrastructure/a.ts'], summary: 'ok',...(implNote ? { deviation_note: implNote } : {}), ...((implExtra && implExtra(implCalls++)) || {}) };
     if ('verdict' in props) {
       if (label === 'final-gate' && round1 === 'NO_GO') {
         return { verdict: 'NO_GO', violations: ['src/infrastructure/a.ts:3 — a1 — popraw'], findings: [{ ruleId: 'a1', line: 3, file: 'src/infrastructure/a.ts' }], rationale: 'r' };
@@ -838,6 +839,68 @@ CASES.push(
     name: 'removing-any-implementer-budget-piece-from-the-template-turns-a-scenario-red',
     async run() {
       for (const [desc, from, to, times, scenario] of IMPL_MUTATIONS) {
+        const n = TEMPLATE.split(from).length - 1;
+        if (n !== times) return `mutacja „${desc}": fragment występuje ${n}× zamiast ${times}× (szablon się zmienił, popraw mutację)`;
+        const got = await scenario(TEMPLATE.split(from).join(to));
+        if (got === null) return `mutacja „${desc}" nie zaczerwieniła scenariusza`;
+      }
+      return null;
+    },
+  },
+);
+
+// 2026-12-03: wyczerpany budżet implementera nie może skończyć się zwykłym GO (juz-ide-api-2 TS-QJ-PHONE-CONSENT-001:
+// 2 z ok. 9 plików domeny, weryfikator ocenił sam diff i dał GO dwa razy).
+const UNFINISHED = ['src/infrastructure/b.ts', 'src/infrastructure/c.ts'];
+const implLabelsOf = (r) => r.calls.filter((x) => x.label === 'infrastructure-impl');
+const verifyLabelsOf = (r) => r.calls.filter((x) => x.label === 'infrastructure-verify');
+
+async function unfinishedGoesBackWithoutVerifier(template) {
+  const r = await runFlow({}, { template, round1: 'GO', implExtra: (n) => (n === 0 ? { unfinished: UNFINISHED } : {}) });
+  const impls = implLabelsOf(r);
+  if (impls.length !== 2) return 'implementer powinien dostać 2 próby, jest ' + impls.length;
+  if (!/b\.ts/.test(impls[1].prompt) || !/c\.ts/.test(impls[1].prompt) || !/Dokończ WYŁĄCZNIE/.test(impls[1].prompt)) return 'druga próba nie dostała listy niedokończonych plików';
+  if (verifyLabelsOf(r).length !== 1) return 'weryfikator nie powinien widzieć próby z niedokończonymi plikami (wywołań: ' + verifyLabelsOf(r).length + ')';
+  if (!(r.report.warnings || []).some((w) => /wyczerpany budżet/.test(w))) return 'brak ostrzeżenia o wyczerpanym budżecie w raporcie';
+  return null;
+}
+
+async function unfinishedOnEveryAttemptHaltsAsBudget(template) {
+  const r = await runFlow({}, { template, round1: 'GO', implExtra: () => ({ unfinished: UNFINISHED }) });
+  const layer = (r.report.layers || [])[0];
+  if (!layer || layer.status !== 'ESCALATE_AND_HALT') return 'warstwa z niedokończonymi plikami po wszystkich próbach powinna się zatrzymać';
+  if (layer.cause !== 'budget') return 'przyczyna zatrzymania to ' + layer.cause + ', oczekiwano budget';
+  if (verifyLabelsOf(r).length !== 0) return 'weryfikator nie powinien być wołany, jest ' + verifyLabelsOf(r).length + ' razy';
+  if (!/budżec/.test(r.report.statusLine || '')) return 'statusLine nie mówi o budżecie: ' + r.report.statusLine;
+  return null;
+}
+
+async function budgetNoteAsksVerifierForCompleteness(template) {
+  const withNote = await runFlow({}, { template, round1: 'GO', implNote: { category: 'budget', text: 'limit tur wyczerpany po 2 z 9 plików' } });
+  const p = promptOf(withNote, 'infrastructure-verify');
+  if (!p || !/WYCZERPANY BUDŻET/.test(p) || !/completeness-unit/.test(p)) return 'weryfikator po notatce o budżecie nie dostał polecenia sprawdzenia kompletności';
+  if (implLabelsOf(withNote).length !== 1) return 'sama notatka nie powinna cofać próby do implementera (jest lista niedokończonych plików?)';
+  const without = await runFlow({}, { template, round1: 'GO' });
+  if (/WYCZERPANY BUDŻET/.test(promptOf(without, 'infrastructure-verify') || '')) return 'prompt weryfikatora bez sygnału budżetu nie może mieć dopisku';
+  const other = await runFlow({}, { template, round1: 'GO', implNote: { category: 'scope', text: 'poza zakresem' } });
+  if (/WYCZERPANY BUDŻET/.test(promptOf(other, 'infrastructure-verify') || '')) return 'notatka innej kategorii nie może uruchamiać dopisku o budżecie';
+  return null;
+}
+
+const BUDGET_MUTATIONS = [
+  ['bramka niedokończonych plików', "if (budgetHit.unfinished.length && mode !== 'verify-existing') {", "if (false && budgetHit.unfinished.length && mode !== 'verify-existing') {", 1, unfinishedGoesBackWithoutVerifier],
+  ['przyczyna budget po ostatniej próbie', "cause: 'budget' }\n        break", "cause: 'code' }\n        break", 1, unfinishedOnEveryAttemptHaltsAsBudget],
+  ['dopisek o kompletności w prompcie weryfikatora', 'staleNote + budgetVerifierNote(budgetHit), verifyOpts)', 'staleNote, verifyOpts)', 1, budgetNoteAsksVerifierForCompleteness],
+];
+
+CASES.push(
+  { name: 'unfinished-files-send-the-attempt-back-to-the-implementer-without-the-verifier', run: () => unfinishedGoesBackWithoutVerifier(TEMPLATE) },
+  { name: 'unfinished-files-on-every-attempt-halt-the-layer-as-budget', run: () => unfinishedOnEveryAttemptHaltsAsBudget(TEMPLATE) },
+  { name: 'budget-note-without-a-file-list-asks-the-verifier-for-completeness-and-only-then', run: () => budgetNoteAsksVerifierForCompleteness(TEMPLATE) },
+  {
+    name: 'removing-any-budget-gate-piece-from-the-template-turns-a-scenario-red',
+    async run() {
+      for (const [desc, from, to, times, scenario] of BUDGET_MUTATIONS) {
         const n = TEMPLATE.split(from).length - 1;
         if (n !== times) return `mutacja „${desc}": fragment występuje ${n}× zamiast ${times}× (szablon się zmienił, popraw mutację)`;
         const got = await scenario(TEMPLATE.split(from).join(to));

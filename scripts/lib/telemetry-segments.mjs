@@ -67,8 +67,11 @@ export function segmentEventKey(runId, kind, n) {
 /**
  * Przyczyna `run.end` dla przebiegu zatrzymanego na warstwie: blokada poprzednikiem to `other`, eskalacja z kodu
  * warstwy (`cause: code`, werdykt weryfikatora) to `verifier`, eskalacja maszynowa to `other`. Bez treści powodu.
+ * 2026-12-03: implementer, który po wszystkich próbach zostawił niedokończone pliki (`cause: budget`), to `budget` —
+ * przy `other` taki halt był nie do odróżnienia od blokady poprzednikiem.
  */
 export function haltCauseOf(run) {
+  if (run && run.haltStatus !== 'BLOCKED_BY_PRIOR' && run.haltCause === 'budget') return 'budget';
   if (run && run.haltStatus !== 'BLOCKED_BY_PRIOR' && run.haltCause === 'code') return 'verifier';
   return 'other';
 }

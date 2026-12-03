@@ -339,7 +339,7 @@ function buildImplPrompt(a, layer, attempt, violations, silentDeaths, probeRed, 
     // nie w margines przed nim. Próg ostrzegawczy leży przed limitem i jest liczbą, nie „gdy się kończy".
     'Przy ' + warnAt + '. wywołaniu PRZESTAŃ zaczynać nowe pliki: dokończ ten, który edytujesz, i ' +
     'NATYCHMIAST oddaj wynik w wymaganej formie ze stanem częściowym (w `changed_files` tylko to, co ' +
-    'faktycznie zapisałeś; resztę opisz jako niedokończoną). Częściowy wynik jest wart więcej niż ' +
+    'faktycznie zapisałeś; ścieżki plików, których NIE zdążyłeś zrobić, wpisz do `unfinished` i opisz w `summary`). Częściowy wynik jest wart więcej niż ' +
     'brak wyniku, a brak wyniku kosztuje powtórkę całej pracy. ' +
     // TS-MH-005: 4/4 ciche śmierci implementera infra na dokładnie 40. turze, po 13-35 wywołaniach
     // Bash — głównie pętle kompilacji. Sonda robi to samo raz, tanio, zaraz po implementerze.
@@ -1732,6 +1732,31 @@ function scopeFileCount(layer) {
 
 // `priorFiles` = ile plików warstwa zmieniła w poprzedniej próbie (poprawka, odzysk po cichej śmierci): to
 // liczba zmierzona, nie szacowana, więc wygrywa, gdy jest większa od liczby plików wymienionych w zakresie.
+// 2026-12-03: implementer, który wyczerpał budżet tur, ma dwa ślady w wyniku: `unfinished` (lista plików) i notatkę
+// `deviation_note` z kategorią `budget`. Pierwszy blokuje GO twardo (próba wraca do implementera bez weryfikatora),
+// drugi — gdy listy nie ma — każe weryfikatorowi sprawdzić kompletność zakresu, zanim wyda GO. Wcześniej oba szły tylko do
+// skrzynki, a weryfikator oceniał sam diff (19 z 26 implementerów z ≥40 wywołaniami narzędzi dostało GO po 5-13 wywołaniach).
+function budgetHitOf(impl) {
+  if (!impl) return { unfinished: [], noted: false }
+  const unfinished = (Array.isArray(impl.unfinished) ? impl.unfinished : []).map((s) => String(s).trim()).filter(Boolean).slice(0, 20)
+  const note = normalizeDeviationNote(impl.deviation_note)
+  return { unfinished: unfinished, noted: !!(note && note.category === 'budget') }
+}
+
+function unfinishedFixText(unfinished) {
+  return 'Poprzednia próba zakończyła się wyczerpanym budżetem i zostawiła niedokończone:\n' +
+    unfinished.map((f) => '- ' + f).join('\n') +
+    '\nDokończ WYŁĄCZNIE te pozycje. Pliki zapisane w poprzedniej próbie sprawdź (Read), nie przepisuj ich od nowa.'
+}
+
+function budgetVerifierNote(hit) {
+  if (!hit || !hit.noted) return ''
+  return '\n\nIMPLEMENTER ZGŁOSIŁ WYCZERPANY BUDŻET. Jego praca mogła zostać przerwana w połowie zakresu, a diff wygląda spójnie także wtedy, ' +
+    'gdy brakuje plików. ZANIM wydasz GO: porównaj listę zmienionych plików z zakresem jednostki (dirs, spec i analiza powyżej) i sprawdź, ' +
+    'czy każdy plik, każde kryterium akceptacji i każda reguła biznesowa tej warstwy ma ślad w zmianie. Brak = naruszenie ' +
+    '`completeness-unit` albo `completeness-criteria` w `violations` i NO_GO. Kod, który się kompiluje, nie jest dowodem kompletności.'
+}
+
 function implBudget(a, layer, priorFiles) {
   const explicit = budgetFor(a, 'implement', null)
   if (explicit != null) return explicit
@@ -2001,17 +2026,43 @@ function probeCrashed(probe) {
     'Zwiększ pamięć w `checks` przez --overrides (np. NODE_OPTIONS=--max-old-space-size=8192 npm run typecheck) albo zawęź typecheck do pakietu warstwy'
 }
 
+// 2026-12-03 (juz-ide-api-1 TS-NOTIFY-BETA-TYPES-001, halt na application:emitery-discussions): sonda wpisała do `tsErrors`
+// parafrazę zamiast linii kompilatora, a `typecheckErrorPaths(probe.tsErrors || probe.tail)` do `tail` już nie zajrzało —
+// 6 błędów TS (wszystkie w późniejszych warstwach) wyszło jako „1 błąd bez ścieżki", odroczenie ORC-082 odpadło, a warstwa
+// stanęła na BLOCKED_BY_PRIOR. Surowe `tsErrors` nadal mają pierwszeństwo; do `tail` schodzimy tylko wtedy, gdy z `tsErrors`
+// nie da się odczytać kompletnej listy (każdy błąd ze ścieżką), a `tail` ją niesie i zgadza się z liczbą błędów podaną przez sondę.
+function probeTypecheckErrors(probe) {
+  const own = typecheckErrorPaths(probe.tsErrors || probe.tail)
+  const complete = (r) => r.total > 0 && r.paths.length === r.total
+  if (complete(own) || !probe.tsErrors) return own
+  const fromTail = typecheckErrorPaths(probe.tail)
+  const reported = typeof probe.typecheckErrors === 'number' ? probe.typecheckErrors : null
+  return complete(fromTail) && (reported == null || fromTail.total === reported) ? fromTail : own
+}
+
+// 2026-12-03 (juz-ide-api-5 TS-GDPR-SP-PROFILE-CONTENT-ERASURE-001, application:erase-command): spec leżał w `dirs` jednostki
+// application (analiza wpisała go tam wprost, bo handler zmienił konstruktor), ale implementer warstwy nie pisze testów
+// (rola: „Tests → @test-implementer"). Błąd w specu wracał do niego w każdej próbie, weryfikator trzy razy dawał GO,
+// a warstwa kończyła halt-em (6 USD, kod był poprawny). Plik testowy, który pokrywa też późniejsza warstwa testowa
+// (`tests: true`), jest więc jej robotą także wtedy, gdy zakres bieżącej warstwy wymienia go z nazwy.
+function testFileOfLaterTestingLayer(file, layer, laterLayers) {
+  if (layer.tests || !TEST_FILE_PATH.test(String(file))) return false
+  return laterLayers.some((l) => l.tests && layerMatchScore(l, file))
+}
+
 function typecheckRedIsLaterLayers(probe, layer, allLayers) {
   if (!probe || probe.typecheck !== 'fail' || probe.tests === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail' || probe.depValidate === 'fail') return false
-  const { total, paths } = typecheckErrorPaths(probe.tsErrors || probe.tail)
+  const { total, paths } = probeTypecheckErrors(probe)
   if (!paths.length || paths.length !== total) return false
   const withDirs = (allLayers || []).filter((l) => (l.dirs || []).length || effectiveDirs(l).length)
   const myIdx = withDirs.findIndex((l) => l.id === layer.id)
   if (myIdx < 0 || myIdx === withDirs.length - 1) return false
+  const later = withDirs.slice(myIdx + 1)
   // ORC-098b: remis nie znosi odroczenia, gdy WSZYSTKIE remisujące warstwy są późniejsze od bieżącej
   // (plik należy do którejś z nich — ai-os-bot BOT-025: u5a/u5b mają ten sam plik w dirs). Gdy
   // bieżąca warstwa jest wśród remisujących, plik może być jej własny — nie odraczamy.
   return paths.every((p) => {
+    if (testFileOfLaterTestingLayer(p, layer, later)) return true
     const owners = ownerLayersOf(p, withDirs)
     return owners.length > 0 && owners.every((o) => withDirs.findIndex((l) => l.id === o.id) > myIdx)
   })
@@ -2076,7 +2127,7 @@ function testDeferralMismatch(probe) {
 // Warunek jak w `typecheckRedIsLaterLayers`. Zwraca opis albo null.
 function typecheckDeferralMismatch(probe) {
   if (!probe || probe.typecheck !== 'fail' || probe.tests === 'fail' || probe.lint === 'fail' || probe.conformance === 'fail' || probe.projectLint === 'fail' || probe.depValidate === 'fail') return null
-  const { total, paths } = typecheckErrorPaths(probe.tsErrors || probe.tail)
+  const { total, paths } = probeTypecheckErrors(probe)
   if (total === 0) return '`tsErrors` puste i `tail` bez linii błędów kompilatora — sonda nie przekazała błędów, więc nie wiadomo, czyje to pliki'
   if (!paths.length) return total + ' błęd(ów) kompilatora bez rozpoznanej ścieżki pliku'
   if (paths.length !== total) return total + ' błęd(ów) kompilatora, ścieżka rozpoznana w ' + paths.length + ' — bez pełnej listy nie ma odroczenia'
@@ -2263,7 +2314,9 @@ function statusLine(report, kind, info) {
     return 'Gotowe do przeglądu: ' + n(report.staged) + ' plików w stagingu' + (bits.length ? '; ' + bits.join('; ') : '') + '.'
   }
   const where = info && info.id ? 'etapie „' + info.id + '"' : 'bramce końcowej'
-  const why = info && info.cause === 'code' ? 'kod nie przechodzi kontroli' : 'awaria narzędzi, nie kodu'
+  const why = info && info.cause === 'code' ? 'kod nie przechodzi kontroli'
+    : info && info.cause === 'budget' ? 'implementer nie zmieścił się w budżecie, zakres do podziału'
+    : 'awaria narzędzi, nie kodu'
   return 'Zatrzymane na ' + where + ': ' + why + '.'
 }
 
@@ -2562,6 +2615,11 @@ const IMPL_SCHEMA = {
     // „ta warstwa nie wymaga zmian dla tego taska" — z uzasadnieniem. Pusta lista plików BEZ
     // tego pola to niewykonana praca (powtórka); Z tym polem — twierdzenie do zweryfikowania.
     no_changes_reason: { type: 'string' },
+    // 2026-12-03: pliki z zakresu warstwy, których implementer NIE zrobił, bo skończył się budżet (fakt, nie self-ocena).
+    // Niepusta lista = praca przerwana w połowie: silnik nie wysyła takiej próby do weryfikatora (diff wygląda spójnie także
+    // przy brakujących plikach — juz-ide-api-2 TS-QJ-PHONE-CONSENT-001: 2 z ok. 9 plików domeny, GO dwa razy), tylko wraca
+    // do implementera z tą listą.
+    unfinished: { type: 'array', items: { type: 'string' } },
     // ORC-135: pliki do USUNIĘCIA (ścieżki względne repo, w zakresie warstwy). Usuwa je krok mechaniczny
     // silnika (`git rm`), więc działa też dla agenta bez Bash; zamiast tombstone `export {}`.
     deleted_files: { type: 'array', items: { type: 'string' } },
@@ -2725,6 +2783,8 @@ for (const step of plan) {
   let layerTreeHash = null
   // ORC-139: ile razy GO tej warstwy odrzucono jako nieaktualne (dopisek do promptu = inny klucz cache, ORC-077)
   let staleRetries = 0
+  // 2026-12-03: ślad wyczerpanego budżetu z OSTATNIEGO wyniku implementera (patrz budgetHitOf)
+  let budgetHit = { unfinished: [], noted: false }
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     // ── 1. implementacja (albo, po cichej śmierci, weryfikacja istniejącego stanu)
@@ -2790,6 +2850,12 @@ for (const step of plan) {
         // warstwy" do weryfikacji twierdzenia — warstwa była już GO, idziemy zwykłą ścieżką.
         if (isCleanup) noopClaim = null
         deviationNotes = addDeviationNote(deviationNotes, 'implementer', impl.deviation_note)
+        budgetHit = budgetHitOf(impl)
+        if (budgetHit.unfinished.length || budgetHit.noted) {
+          const msg = layer.id + ': implementer zgłosił wyczerpany budżet' + (budgetHit.unfinished.length ? ' (niedokończone: ' + budgetHit.unfinished.join(', ') + ')' : '') + ' — GO wymaga sprawdzenia kompletności'
+          log(msg)
+          report.warnings = (report.warnings || []).concat(msg)
+        }
         // ORC-135: usunięcia wskazane przez implementera robi krok mechaniczny; usunięty plik nie jest „zmianą" do weryfikacji
         const removedNow = await applyDeletions(layer, impl, String(attempt))
         for (const p of removedNow) if (layerDeleted.indexOf(p) === -1) layerDeleted.push(p)
@@ -3030,6 +3096,19 @@ for (const step of plan) {
       continue
     }
 
+    // 2026-12-03: lista niedokończonych plików od implementera = praca przerwana, nie ma czego weryfikować. Próba wraca do
+    // implementera z tą listą (bez kosztu weryfikatora); po ostatniej próbie stop z powodem `budget` — zakres do podziału na `units[]`.
+    if (budgetHit.unfinished.length && mode !== 'verify-existing') {
+      violations = unfinishedFixText(budgetHit.unfinished)
+      log(layer.id + ': niedokończone pliki od implementera (' + budgetHit.unfinished.length + ') — wracam do implementera bez weryfikatora')
+      mode = 'implement'
+      if (attempt >= maxAttempts) {
+        settled = { id: layer.id, status: 'ESCALATE_AND_HALT', reason: 'implementer zostawił niedokończone pliki po ' + maxAttempts + ' próbach (' + budgetHit.unfinished.join(', ') + ') — podziel jednostkę na mniejsze (units[])', files: layerFiles, cause: 'budget' }
+        break
+      }
+      continue
+    }
+
     // ── 4. weryfikacja — sekwencyjnie, ze schemą, w try/catch, z twardym limitem
     // `layers[].verify` (per warstwa, np. refine-quality-verifier dla apps/web w monorepo)
     // ma pierwszeństwo przed slotem inner_loop.verify.
@@ -3072,7 +3151,7 @@ for (const step of plan) {
         (report.delegation = report.delegation || []).push({ label: layer.id + '-verify', attempt: attempt, mode: dele.mode, rules: dele.rules })
         log(layer.id + ': delegacja reguł do lintu — ' + dele.mode + ' (' + dele.rules.length + ' reguł)')
       }
-      verdict = await ask(buildVerifierPrompt(a, layer, probe, layerFiles, mode, undefined, undefined, layerDeleted, dele) + staleNote, verifyOpts)
+      verdict = await ask(buildVerifierPrompt(a, layer, probe, layerFiles, mode, undefined, undefined, layerDeleted, dele) + staleNote + budgetVerifierNote(budgetHit), verifyOpts)
     } catch (e) {
       verdict = null
     }

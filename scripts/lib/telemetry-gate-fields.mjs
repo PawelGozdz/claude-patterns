@@ -32,6 +32,9 @@ export function stepVerdictFields(verdictObj) {
 
 const upper = (v) => (typeof v === 'string' ? v.toUpperCase() : null);
 const causeOf = (g) => (g && (g.cause === 'code' || g.cause === 'machine') ? g.cause : null);
+// Zatrzymanie na warstwie ma jeszcze `budget` (implementer zostawił niedokończone pliki po wszystkich próbach, 2026-12-03);
+// bramka końcowa takiej przyczyny nie ma, więc `causeOf` zostaje wąskie.
+const haltCauseValue = (g) => (g && g.cause === 'budget' ? 'budget' : causeOf(g));
 
 /**
  * Gdzie skończył się przebieg: `layer` (halt na warstwie, bramka końcowa się nie odbyła), `final-gate` (bramka dała
@@ -74,7 +77,7 @@ export function runGateFields(r) {
     round1RuleIds: r1 ? ruleIdsOf(r1.findings) : null,
     gateDelta: Boolean(res.finalGateDelta),
     haltLayer: haltId,
-    haltCause: halted ? causeOf(halted) : null,
+    haltCause: halted ? haltCauseValue(halted) : null,
     // Który status zatrzymał przebieg: z niego `run.end` wyprowadza przyczynę (blokada poprzednikiem ≠ eskalacja z kodu).
     haltStatus: halted ? halted.status : null,
   };

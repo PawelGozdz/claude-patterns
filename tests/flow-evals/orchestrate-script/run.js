@@ -652,6 +652,57 @@ const CASES = (c) => [
       return null;
     },
   },
+  // 2026-12-03 (juz-ide-api-1 TS-NOTIFY-BETA-TYPES-001): `tsErrors` z parafrazą, a pełna lista błędów w `tail`
+  {
+    name: 'typecheck-deferral-reads-tail-when-ts-errors-is-a-paraphrase',
+    run() {
+      const layers = [{ id: 'application', dirs: ['application/'] }, { id: 'infrastructure', dirs: ['infrastructure/'] }];
+      const lines = [1, 2, 3, 4, 5, 6].map((i) => `src/contexts/x/infrastructure/r${i}.ts(1,1): error TS2554: Expected ${i} arguments.`).join('\n');
+      const base = { typecheck: 'fail', tests: 'skipped', tail: lines, typecheckErrors: 6 };
+      if (!c.typecheckRedIsLaterLayers({ ...base, tsErrors: 'sześć błędów w push-notifications, error: wszystkie w infrastrukturze' }, layers[0], layers)) return 'parafraza w tsErrors zablokowała odroczenie mimo kompletnej listy w tail';
+      if (c.typecheckDeferralMismatch({ ...base, tsErrors: 'parafraza error: x' })) return 'diagnostyka zgłasza rozjazd mimo kompletnej listy w tail';
+      if (c.typecheckRedIsLaterLayers({ ...base, typecheckErrors: 9, tsErrors: 'parafraza error: x' }, layers[0], layers)) return 'tail z inną liczbą błędów niż zgłosiła sonda został użyty do odroczenia';
+      if (c.typecheckRedIsLaterLayers({ ...base, tsErrors: 'parafraza error: x', tail: 'Missing method in infrastructure' }, layers[0], layers)) return 'sparafrazowany tail został użyty do odroczenia';
+      const raw = 'src/contexts/x/application/own.ts(2,2): error TS2322: Type mismatch.';
+      if (c.typecheckRedIsLaterLayers({ ...base, tsErrors: raw + ' error: x', tail: raw + '\n' + lines, typecheckErrors: 7 }, layers[0], layers)) return 'błąd we własnym zakresie został odroczony przez tail';
+      return null;
+    },
+  },
+  // 2026-12-03 (juz-ide-api-5 TS-GDPR-SP-PROFILE-CONTENT-ERASURE-001): spec wymieniony z nazwy w zakresie warstwy kodu
+  {
+    name: 'typecheck-deferral-hands-a-spec-to-the-later-testing-layer-that-covers-it',
+    run() {
+      const spec = 'src/contexts/x/application/sp/event-handlers/__tests__/cascade.handler.spec.ts';
+      const code = 'src/contexts/x/application/sp/event-handlers/cascade.handler.ts';
+      const layers = [
+        { id: 'application', dirs: ['src/contexts/x/application/sp/event-handlers/cascade.handler.ts', spec] },
+        { id: 'infrastructure', dirs: ['infrastructure/'] },
+        { id: 'testing', tests: true, dirs: ['src/contexts/x/application/sp/event-handlers/__tests__/'] },
+      ];
+      const red = (...files) => ({ typecheck: 'fail', tests: 'skipped', tail: files.map((f) => `${f}(42,15): error TS2554: Expected 3 arguments, but got 2.`).join('\n') });
+      if (!c.typecheckRedIsLaterLayers(red(spec), layers[0], layers)) return 'spec pokryty przez późniejszą warstwę testową nie został odroczony mimo wpisu w zakresie warstwy kodu';
+      if (c.typecheckRedIsLaterLayers(red(spec, code), layers[0], layers)) return 'błąd w kodzie warstwy został odroczony razem ze specem';
+      if (c.typecheckRedIsLaterLayers(red(spec), layers[2], layers)) return 'sama warstwa testowa nie może odraczać własnego specu';
+      const noTesting = layers.slice(0, 2);
+      if (c.typecheckRedIsLaterLayers(red(spec), noTesting[0], noTesting)) return 'bez późniejszej warstwy testowej spec został odroczony';
+      const uncovered = [layers[0], layers[1], { id: 'testing', tests: true, dirs: ['src/other/__tests__/'] }];
+      if (c.typecheckRedIsLaterLayers(red(spec), uncovered[0], uncovered)) return 'spec spoza zakresu warstwy testowej został odroczony';
+      return null;
+    },
+  },
+  {
+    name: 'budget-hit-reads-unfinished-list-and-budget-category-only',
+    run() {
+      const h = c.budgetHitOf({ changed_files: ['a'], summary: 's', unfinished: [' b.ts ', '', 'c.ts'], deviation_note: { category: 'budget', text: 'x' } });
+      if (h.unfinished.join(',') !== 'b.ts,c.ts' || h.noted !== true) return 'budgetHitOf nie odczytał listy i kategorii: ' + JSON.stringify(h);
+      const n = c.budgetHitOf({ changed_files: ['a'], summary: 's', deviation_note: { category: 'scope', text: 'x' } });
+      if (n.unfinished.length || n.noted) return 'notatka innej kategorii została uznana za wyczerpany budżet';
+      if (c.budgetHitOf(null).noted || c.budgetHitOf({}).unfinished.length) return 'brak wyniku albo pustego wyniku daje sygnał budżetu';
+      if (!/b\.ts/.test(c.unfinishedFixText(['b.ts']))) return 'tekst poprawki nie niesie listy plików';
+      if (c.budgetVerifierNote({ unfinished: [], noted: false }) !== '') return 'dopisek weryfikatora bez sygnału budżetu nie jest pusty';
+      return null;
+    },
+  },
   {
     name: 'probe-prompt-requests-verbatim-ts-errors',
     run() {
