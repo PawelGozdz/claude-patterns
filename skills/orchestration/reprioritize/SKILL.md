@@ -24,15 +24,13 @@ Interactive — confirms before modifying any task files.
 ## Steps
 
 1. **Read current state**
-   - Read `project-orchestration/TEAM-STATE.md`
    - Run `node /opt/projects/claude-patterns/scripts/tasks-digest.mjs --project .` for a triage-ready
      id/status/priority/age table instead of reading every task file in full (K30,
      TASK-KAIZEN-001) — open a specific task file only when reprioritizing it requires
      detail the digest doesn't carry (dependencies, acceptance criteria, blockers)
    - Read `project-orchestration/KANBAN.md`
-   - If `TEAM-STATE.md` doesn't exist, say "No TEAM-STATE.md found. Run `/pulse`
-     first to initialize the PM system." and stop — there is nothing to rebalance
-     against yet.
+   - If `project-orchestration/tasks/` doesn't exist, say "No task directory found."
+     and stop — there is nothing to rebalance against yet.
 
 2. **Ask user for trigger** (optional)
    - What changed? Scope, deadline, blocker, capacity?

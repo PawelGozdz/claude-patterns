@@ -56,7 +56,7 @@ function shouldProcess(filePath) {
 function findProjectRoot(startDir) {
   let dir = startDir;
   for (let i = 0; i < 10; i++) {
-    if (fs.existsSync(path.join(dir, 'project-orchestration', 'TEAM-STATE.md'))) {
+    if (fs.existsSync(path.join(dir, 'project-orchestration', 'tasks'))) {
       return dir;
     }
     const parent = path.dirname(dir);
@@ -69,18 +69,8 @@ function findProjectRoot(startDir) {
 function findActiveTaskFile(projectRoot) {
   // Mirror logic from statusline-pm.js
   const tasksDir = path.join(projectRoot, 'project-orchestration', 'tasks');
-  const teamStatePath = path.join(projectRoot, 'project-orchestration', 'TEAM-STATE.md');
 
-  let foundId = null;
-  try {
-    const content = fs.readFileSync(teamStatePath, 'utf8');
-    const m =
-      content.match(/Active\s+Task[:\s]+\*?\*?([A-Z]+-[A-Z0-9]+-?\d*)\*?\*?/i) ||
-      content.match(/Current\s+(?:Sprint|Task)[:\s]+([A-Z]+-[A-Z0-9]+-?\d*)/i);
-    if (m) foundId = m[1];
-  } catch {}
-
-  if (!foundId && fs.existsSync(tasksDir)) {
+  if (fs.existsSync(tasksDir)) {
     try {
       for (const entry of fs.readdirSync(tasksDir)) {
         if (!entry.endsWith('.md')) continue;
@@ -97,15 +87,6 @@ function findActiveTaskFile(projectRoot) {
     } catch {}
   }
 
-  if (foundId && fs.existsSync(tasksDir)) {
-    try {
-      for (const entry of fs.readdirSync(tasksDir)) {
-        if (entry.startsWith(foundId) && entry.endsWith('.md')) {
-          return { id: foundId, filePath: path.join(tasksDir, entry) };
-        }
-      }
-    } catch {}
-  }
   return null;
 }
 

@@ -198,7 +198,7 @@ Whichever is found should declare:
 
 Also check:
 - `.agents/finance-context.md` — for compliance overlap (Reg BI, AML)
-- `project-orchestration/TEAM-STATE.md` — strategic context if invoked
+- `project-orchestration/KANBAN.md` — strategic context if invoked
   via @product-owner during sprint/roadmap
 
 When no legal context file is found at either path, I:

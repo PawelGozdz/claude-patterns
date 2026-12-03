@@ -41,7 +41,7 @@ function tryJSON(s) {
 function findProjectRoot(startDir) {
   let dir = startDir;
   for (let i = 0; i < 8; i++) {
-    if (fs.existsSync(path.join(dir, 'project-orchestration', 'TEAM-STATE.md'))) {
+    if (fs.existsSync(path.join(dir, 'project-orchestration', 'tasks'))) {
       return { root: dir, hasPM: true };
     }
     if (fs.existsSync(path.join(dir, '.git'))) {
@@ -69,7 +69,7 @@ function gitBranch(cwd) {
 // każda osobno robiła `readdirSync` + `readFileSync` KAŻDEGO pliku w tasks/ — do 2 pełnych
 // odczytów treści wszystkich tasków na jedno odświeżenie statusline (uruchamiane bardzo
 // często). Jeden przelot zbiera wszystko naraz: liczniki active/blocked ORAZ pierwszy task
-// in-progress (fallback, gdy TEAM-STATE.md nie wskazuje aktywnego taska).
+// in-progress (aktywny task statusline'u).
 function scanTasksDir(tasksDir) {
   let entries = [];
   try { entries = fs.readdirSync(tasksDir).filter((f) => f.endsWith('.md')); } catch {}
@@ -95,23 +95,8 @@ function scanTasksDir(tasksDir) {
 }
 
 function resolveActiveTask(projectRoot, scan) {
-  // Returns { id, filePath } for the active in-progress task, or { id, filePath: null } if
-  // only a TEAM-STATE reference is found without a matching file, or null.
-  const teamStatePath = path.join(projectRoot, 'project-orchestration', 'TEAM-STATE.md');
-
-  let foundId = null;
-  try {
-    const content = fs.readFileSync(teamStatePath, 'utf8');
-    const m =
-      content.match(/Active\s+Task[:\s]+\*?\*?([A-Z]+-[A-Z0-9]+-?\d*)\*?\*?/i) ||
-      content.match(/Current\s+(?:Sprint|Task)[:\s]+([A-Z]+-[A-Z0-9]+-?\d*)/i);
-    if (m) foundId = m[1];
-  } catch {}
-
-  if (!foundId) return scan.firstInProgress || null;
-
-  const entry = scan.entries.find((e) => e.startsWith(foundId));
-  return { id: foundId, filePath: entry ? path.join(scan.tasksDir, entry) : null };
+  // Returns { id, filePath } for the first in-progress task in tasks/, or null.
+  return scan.firstInProgress || null;
 }
 
 // Detect security level from manual override or first label heuristic.

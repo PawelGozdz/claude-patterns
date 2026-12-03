@@ -229,7 +229,7 @@ being set. A project configured only with `stack_blocks` gets none of these.
 |--------|---------|
 | `security-checklists/` | Per-topic review checklists (auth, PII, public API, accessibility, cross-context, B2G) |
 | `dev-blog/` | Scaffolding for the build-in-public blog; read by the `dev-blog-generator` skill and `/blog` |
-| `project-orchestration/` | The PM system: TEAM-STATE.md, KANBAN.md, TECH-DEBT.md, tasks/ |
+| `project-orchestration/` | The PM system: KANBAN.md, TECH-DEBT.md, tasks/ |
 | `settings/` | `.claude/settings.json` fragments, one per stack profile plus `base.json` |
 | `stacks/` | CLAUDE.md sections per stack profile |
 | `examples/` | Complete worked configs, reference only |

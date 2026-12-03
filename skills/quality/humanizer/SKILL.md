@@ -23,7 +23,7 @@ softening or inventing anything.
 - ✅ ADR body — Context / Options Considered / Decision / Consequences.
 - ✅ Task files — `## 🎯 Goal`, `**Findings summary:**`.
 - ✅ README.md, `docs/*.md`, changelog entries, anything meant to be read end-to-end.
-- ✅ Narrative prose an agent writes into TEAM-STATE.md (not its tables/dates).
+- ✅ Narrative prose an agent writes into a report or task file (not its tables/dates).
 
 **Do NOT use for:**
 - ❌ YAML/JSON frontmatter, `BUSINESS_RULES.yaml`, any machine-parsed field — `status:`,
