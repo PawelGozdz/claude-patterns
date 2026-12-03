@@ -254,6 +254,21 @@ const tests = [
       return null;
     },
   },
+  // 2026-12-03: niedokończone pliki implementera po wszystkich próbach to `budget`, nie `other`
+  {
+    name: 'halt-on-unfinished-implementer-files-is-budget-and-not-other',
+    run(ctx) {
+      const { G, S } = ctx;
+      const halted = (status, cause) => ({ layers: [{ id: 'domain:x', status, cause }] });
+      const f = G.runGateFields(halted('ESCALATE_AND_HALT', 'budget'));
+      if (f.haltCause !== 'budget') return 'runGateFields gubi przyczynę budget: ' + JSON.stringify(f);
+      if (S.haltCauseOf(f) !== 'budget') return 'haltCauseOf: ' + S.haltCauseOf(f);
+      if (S.haltCauseOf({ haltStatus: 'BLOCKED_BY_PRIOR', haltCause: 'budget' }) !== 'other') return 'blokada poprzednikiem nie może być budget';
+      if (S.haltCauseOf(G.runGateFields(halted('ESCALATE_AND_HALT', 'code'))) !== 'verifier') return 'code przestało dawać verifier';
+      if (S.haltCauseOf(G.runGateFields(halted('ESCALATE_AND_HALT', 'machine'))) !== 'other') return 'machine przestało dawać other';
+      return null;
+    },
+  },
   {
     name: 'collector-end-to-end-three-snapshots-of-one-run-id',
     run(ctx) {
@@ -326,6 +341,7 @@ const tests = [
     L: await import(lib('telemetry-legacy.mjs')),
     RM: await import(lib('run-meta.mjs')),
     G: await import(lib('telemetry-gate-fields.mjs')),
+    S: await import(lib('telemetry-segments.mjs')),
     R: await import(lib('telemetry-rollup.mjs')),
     TK: await import(lib('telemetry-tasks.mjs')),
     C: await import(COLLECT),
