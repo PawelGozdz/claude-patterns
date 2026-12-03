@@ -45,7 +45,7 @@ Mirror of the `/orchestrate` command, callable from `Task()` for async/delegated
 
 | Agent | Purpose | Model | Writes Code |
 |-------|---------|-------|-------------|
-| **state-reader** | Read-only extraction from STATE.md / TEAM-STATE.md / KANBAN.md / TECH-DEBT.md / tasks/. Returns structured summaries — no synthesis, no judgment. | Haiku | No |
+| **state-reader** | Read-only extraction from STATE.md / KANBAN.md / TECH-DEBT.md / tasks/. Returns structured summaries — no synthesis, no judgment. | Haiku | No |
 
 Use this instead of running discovery/extraction in Sonnet/Opus context — 12-60× cheaper for bounded I/O work. Default delegation target for skills like `/task-health`, `/task-tidy`, `/pm-status`.
 

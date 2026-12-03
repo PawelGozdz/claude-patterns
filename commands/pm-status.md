@@ -1,8 +1,8 @@
 ---
 name: pm-status
 description: |
-  Quick PM briefing — reads TEAM-STATE.md only, no agents spawned, instant (~$0).
-  Shows: critical items, last pulse date, tech + business pulse summary.
+  Quick PM briefing from task frontmatter — no agents, instant (~$0).
+  Shows: active/blocked/in-progress, priorities, stale count.
 
   Usage: /pm-status
 tools: Read, Skill

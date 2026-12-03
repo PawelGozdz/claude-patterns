@@ -20,7 +20,7 @@ patrz [ADR 0009](../docs/adr/0009-wynik-spike-fazy-0-i-lista-retire.md).
 note for cross-session continuity. **It is a scratch note, not a project document:**
 `.claude/work/` is git-ignored (add it to `.gitignore` if it is not), so a stale handoff
 never gets committed and never gets read as project state months later. Project state
-lives in `project-orchestration/TEAM-STATE.md` and `KANBAN.md`; decisions in
+lives in `project-orchestration/tasks/` and `KANBAN.md`; decisions in
 `docs/decisions/`. Different from `/ecc:checkpoint create`: no git stash, just a
 prose snapshot of where you are so the next session can pick up without reconstructing
 context from git log.

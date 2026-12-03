@@ -1,7 +1,7 @@
 ---
 name: state-reader
 description: |
-  Read-only Haiku agent for state/dashboard files. Reads STATE.md, TEAM-STATE.md,
+  Read-only Haiku agent for state/dashboard files. Reads STATE.md,
   KANBAN.md, TECH-DEBT.md and returns structured summaries. Optimized for cost:
   bounded I/O, no judgment calls, no synthesis beyond extraction.
 
@@ -55,7 +55,7 @@ Invoking agent provides one of:
 
 | Mode | Input | Output |
 |---|---|---|
-| `dashboard` | path to STATE.md / TEAM-STATE.md | structured summary: sprint, blockers, last update, recent decisions |
+| `dashboard` | path to STATE.md / KANBAN.md | structured summary: sprint, blockers, last update, recent decisions |
 | `tasks` | path to project-orchestration/tasks/ | list with: id, title, status, priority, last_modified |
 | `kanban` | path to KANBAN.md | columns + items per column |
 | `debt` | path to TECH-DEBT.md | items grouped by severity |
@@ -96,9 +96,10 @@ issues_detected:
 
 - ❌ "Based on the state, I recommend..." → that's the invoker's job, not yours.
 - ❌ Reading and analyzing 10 task files in one call → too much context. Ask invoker to scope.
-- ❌ Loading entire TEAM-STATE.md if only "Sprint Focus" section was requested.
+- ❌ Loading an entire dashboard file if only one section was requested.
 - ❌ Editing files to "fix" formatting issues → report them, don't fix.
 
 ## Changelog
 
 - 2026-10-24 — `maxTurns` podniesione z 8 do 14: slot `decision-gate` bloku decision-registry ma budżet 12 wywołań narzędzi, a limit z frontmattera wygrywa z budżetem bloku, więc agent kończył bez raportu (juz-ide-api-2 TS-SEC-EVENT-GEOFILTER-ORACLE-001, ta sama klasa co ORC-092).
+- 2026-12-03 — tryb `dashboard` czyta STATE.md / KANBAN.md; `TEAM-STATE.md` usunięty z systemu PM (TASK-PM-TEAMSTATE-DROP-001)

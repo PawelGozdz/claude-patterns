@@ -42,18 +42,6 @@
         ]
       }
     ],
-    "SessionStart": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$HOME/.claude/hooks/session-start-pm.js\""
-          }
-        ],
-        "description": "Auto-load TEAM-STATE.md for projects with PM-system (silent if absent)"
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Workflow",

@@ -31,7 +31,6 @@ strategist sub-calls + iteration)
 ## Steps
 
 1. **Read context**
-   - `project-orchestration/TEAM-STATE.md`
    - All P0/P1 tasks from `project-orchestration/tasks/`
    - Last sprint's `completed-tasks/` entries (if any)
 
@@ -87,9 +86,7 @@ strategist sub-calls + iteration)
     ```
 
 6. **Confirm with user**: adjust scope, then write sprint plan to
-   `project-orchestration/sprints/SPRINT-{name}-{date}.md`, and update the
-   `Sprint Focus` section of `project-orchestration/TEAM-STATE.md` to match
-   the agreed scope (that section is what `/pm-status` reads back).
+   `project-orchestration/sprints/SPRINT-{name}-{date}.md`.
 
 ## Output Example
 

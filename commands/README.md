@@ -9,8 +9,8 @@
 
 | Command | Purpose | Model |
 |---------|---------|-------|
-| `/pulse` | Full team standup: run @tech-lead + @product-owner, update TEAM-STATE.md | Sonnet |
-| `/pm-status` | Quick PM briefing — reads TEAM-STATE.md only, no agents (~$0) | Haiku |
+| `/pulse` | Full team standup: run @tech-lead + @product-owner, refresh KANBAN.md | Sonnet |
+| `/pm-status` | Quick PM briefing — counts from task frontmatter, no agents (~$0) | Haiku |
 | `/sprint` | Interactive sprint planning with both advisory agents | Sonnet |
 | `/reprioritize` | Priority advisor: promote, demote, cut, or add tasks — dual agent perspective | Sonnet |
 | `/task-health` | Deep task audit: broken deps, stuck tasks, orphaned items | Sonnet |

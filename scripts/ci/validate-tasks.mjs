@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dirArgIdx = process.argv.indexOf('--dir');
 const TASKS_DIR = dirArgIdx !== -1 ? process.argv[dirArgIdx + 1] : join(REPO, 'docs', 'tasks');
-const STALE_DAYS = 14; // ten sam próg co "Stale (>14d)" w szablonie TEAM-STATE.md
+const STALE_DAYS = 14; // ten sam próg co "Stale (>14d)" w szablonie dashboardu PM
 
 function parseFrontmatter(content) {
   const m = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);

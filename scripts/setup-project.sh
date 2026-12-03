@@ -1168,10 +1168,10 @@ echo -e "${BLUE}[7/9] Project Management System${NC}"
 PM_DIR="$PROJECT_DIR/project-orchestration"
 PM_TEMPLATE="$PATTERNS_REPO/templates/project-orchestration"
 
-# Test na TEAM-STATE.md, nie na sam katalog: krok 5 zakłada project-orchestration/analysis/
+# Test na KANBAN.md, nie na sam katalog: krok 5 zakłada project-orchestration/analysis/
 # (TEMPLATE.md) ZANIM tu dojdziemy, więc dla świeżego projektu katalog już istnieje i szablon
 # PM nigdy nie był kopiowany (marketing-hub 2026-09-14: pm_system: true, zero dashboardów).
-if [[ -f "$PM_DIR/TEAM-STATE.md" ]]; then
+if [[ -f "$PM_DIR/KANBAN.md" ]]; then
   echo -e "  ${YELLOW}Already exists:${NC} project-orchestration/ (preserved)"
 
   # Check if pm-task-check hook is configured in project settings
@@ -1190,7 +1190,7 @@ elif [[ -d "$PM_TEMPLATE" ]]; then
     mkdir -p "$PM_DIR"
     cp -rn "$PM_TEMPLATE"/. "$PM_DIR"/
     echo -e "  ${GREEN}Created:${NC} project-orchestration/ (from template)"
-    echo -e "  ${GREEN}  Next:${NC} Edit TEAM-STATE.md with project name, then run /pulse"
+    echo -e "  ${GREEN}  Next:${NC} Edit KANBAN.md with project name, then run /pulse"
 
     # Add pm-task-check hook to project settings if not present
     PROJECT_SETTINGS="$PROJECT_DIR/.claude/settings.json"

@@ -137,7 +137,7 @@ Also check:
 - the product marketing context (`.agents/product-marketing-context.md`, then
   `docs/business/product-marketing-context.md`) — for pricing/unit-economics
   questions it carries target audience and pricing.
-3. `project-orchestration/TEAM-STATE.md` — strategic context if invoked
+3. `project-orchestration/KANBAN.md` — strategic context if invoked
    via @product-owner during sprint/roadmap work.
 
 When called by `@product-owner` during strategic consultation, the
@@ -320,3 +320,4 @@ contextual disclaimers, and integrates with the broader strategy stack
 ## Changelog
 
 - 2026-10-28 — `description` skrócone do kilku zdań (koszt kontekstu stałego: opis siedzi w katalogu agentów w każdej sesji); przewodnik „When to invoke” i tryby dostępu przeniesione do ciała (TASK-GSTACK-ADOPT-001)
+- 2026-12-03 — kontekst strategiczny z `KANBAN.md` zamiast `TEAM-STATE.md` (plik usunięty z systemu PM, TASK-PM-TEAMSTATE-DROP-001)

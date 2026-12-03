@@ -88,7 +88,7 @@ $CLAUDE_PATTERNS/
 ├── skills/                      # Skills (slash commands) by category
 │   ├── orchestration/           # Project management skills
 │   │   ├── pulse/SKILL.md       # Full team sync — runs @tech-lead + @product-owner
-│   │   ├── pm-status/SKILL.md   # Quick read of TEAM-STATE.md (no agents, ~$0)
+│   │   ├── pm-status/SKILL.md   # Quick status from task frontmatter (no agents, ~$0)
 │   │   ├── task-health/SKILL.md # Deep task audit — broken deps, stale, orphaned
 │   │   ├── tech-debt/SKILL.md   # Debt analysis + TECH-DEBT.md update
 │   │   └── sprint/SKILL.md      # Interactive sprint planning (both agents)
@@ -124,7 +124,6 @@ $CLAUDE_PATTERNS/
 │   └── ...                      # (other skill categories)
 ├── templates/                   # Project templates
 │   ├── project-orchestration/   # Full PM system folder template
-│   │   ├── TEAM-STATE.md        # Shared brain template
 │   │   ├── KANBAN.md            # Board view template
 │   │   ├── TECH-DEBT.md         # Debt register template
 │   │   ├── README.md            # System usage guide
@@ -429,20 +428,19 @@ The current vendored version is recorded in `skills/marketing/UPSTREAM_VERSION`.
 
 ## 🧠 Project Management System (NEW in v3.1)
 
-A **living team** for any project using claude-code. Two advisory agents share a
-common state file (`TEAM-STATE.md`) and are triggered by task changes — creating
+A **living team** for any project using claude-code. Two advisory agents read the
+task files and are triggered by task changes — creating
 continuity across tmux sessions that can last days or weeks.
 
 ### The Concept
 
 ```
-TEAM-STATE.md (shared brain)
-├── Technical Pulse  ← @tech-lead writes here
-└── Business Pulse   ← @product-owner writes here
+/pulse briefing
+├── Technical Pulse  ← @tech-lead
+└── Business Pulse   ← @product-owner
 
 project-orchestration/
 ├── tasks/           ← YAML-frontmatter tasks
-├── TEAM-STATE.md    ← shared brain (auto-updated)
 ├── KANBAN.md        ← board view (auto-generated)
 └── TECH-DEBT.md     ← debt register (auto-updated)
 ```
@@ -458,7 +456,7 @@ project-orchestration/
 
 | Skill | When | Cost |
 |-------|------|------|
-| `/pm-status` | Quick check — reads TEAM-STATE.md only | ~$0 |
+| `/pm-status` | Quick check — counts from task frontmatter | ~$0 |
 | `/pulse` | Full team sync — runs both agents | ~$0.10 |
 | `/task-tidy` | Housekeeping: move done tasks, fix fields, validate YAML | ~$0.03 |
 | `/task-health` | Deep task audit (broken deps, stale, orphaned) | ~$0.05 |
@@ -500,7 +498,7 @@ cp -r ~/projects/claude-patterns/templates/project-orchestration ./project-orche
 
 # 3. Add hook to .claude/settings.json (see above)
 
-# 4. Initialize: edit project-orchestration/TEAM-STATE.md, then run /pulse
+# 4. Initialize: edit project-orchestration/KANBAN.md, then run /pulse
 ```
 
 **Full documentation**: `patterns/orchestration/project-management-system.md`
@@ -521,7 +519,7 @@ cd ~/projects/claude-patterns
 **What this does**:
 - Creates per-file symlinks in `~/.claude/agents/` for 25 universal agents
 - Creates `~/.claude/commands/` symlink (35 commands)
-- Creates `~/.claude/hooks/` symlink (53 hooks)
+- Creates `~/.claude/hooks/` symlink (52 hooks)
 - Idempotent — safe to run multiple times
 
 ### Step 2: Project Setup (once per project)

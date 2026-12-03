@@ -1,7 +1,7 @@
 ---
 name: pulse
 description: |
-  Full team standup: run @tech-lead + @product-owner, update TEAM-STATE.md and KANBAN.md.
+  Full team standup: run @tech-lead + @product-owner, report the briefing and refresh KANBAN.md.
   Use at start of each working day or before sprint planning.
 
   Usage: /pulse

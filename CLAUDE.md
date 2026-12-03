@@ -29,7 +29,7 @@ symlinks. Think carefully before removing or renaming anything.
 patterns/       123 production patterns (62 core + 56 stack-specific + 1 marketing + 2 finance + 2 legal)
 agents/         25 universal + 35 stack-specific agents
 skills/         203 skills across 24 categories (42 marketing + 91 finance + 12 legal + others)
-hooks/          53 hooks (50 js + 3 sh, incl. pm-task-check.js — PM, per-project)
+hooks/          52 hooks (49 js + 3 sh, incl. pm-task-check.js — PM, per-project)
 templates/      CLAUDE.md composition + project-orchestration/ + per-stack settings and hook configs
 commands/       35 global commands (PM, orchestration, quality, marketing, finance, legal)
 tools/          External tool reference (vendored): marketing/ (CLIs + integrations)
@@ -82,7 +82,7 @@ Rationale and alternatives rejected: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.
 and [`docs/adr/`](docs/adr/). The four that come up most often:
 
 - **Symlinks, not npm packages** — edit once, every project sees it immediately. No publish cycle.
-- **`TEAM-STATE.md`, not a database** — zero dependencies, works offline, git-tracked, readable by humans and agents.
+- **Markdown task files, not a database** — zero dependencies, works offline, git-tracked, readable by humans and agents.
 - **Event-driven hooks (PostToolUse), not session-start** — tmux sessions run for weeks; session-start fires too rarely to be useful.
 - **`tech-lead` and `product-owner` kept separate** — merging the two mental models produces analysis that is mediocre in both dimensions.
 
@@ -139,12 +139,11 @@ project/.claude/knowledge/patterns/ → patterns/
 project/.claude/config/runtime.yml  ← materialized from blocks/ by setup-project.sh
 
 project/project-orchestration/  ← copy of templates/project-orchestration/
-    TEAM-STATE.md                ← local instance (not in claude-patterns)
     tasks/*.md                   ← local tasks (not in claude-patterns)
 ```
 
 **The rule**: patterns, agents, skills, hooks, templates → claude-patterns.
-Instance data (actual tasks, actual TEAM-STATE.md) → the project.
+Instance data (actual tasks, actual KANBAN.md) → the project.
 
 The PM dashboards under `project-orchestration/` in *this* repo are deliberately
 unused — claude-patterns tracks its own work in `docs/tasks/`.

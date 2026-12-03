@@ -116,7 +116,6 @@ User request → Claude picks a tool → PreToolUse hook runs → Tool executes 
 
 | Hook | Event | What It Does |
 |------|-------|-------------|
-| **PM briefing** (`session-start-pm.js`) | `SessionStart` | Loads `TEAM-STATE.md` for projects with a PM system; silent when there is none |
 | **Subagent start log** (`subagent-start-log.js`) | `SubagentStart` | Cost monitoring — records that a subagent started (async) |
 | **Subagent stop log** (`subagent-stop-log.js`) | `SubagentStop` | Cost monitoring — records that a subagent finished (async) |
 | **Agent usage log** (`subagent-stop-cost-log.js`) | `SubagentStop` | Per-agent token usage → `~/.claude/logs/agent-usage.jsonl`. `AGENT_USAGE_LOG_MODE=off` |
@@ -341,7 +340,6 @@ if you add one, add its row.
 | `pre-workflow-lint.js` | PreToolUse | Thin wrapper around `workflow-lint.js`'s hardcoded rule set |
 | `security-impl-feedback.js` | PostToolUse | Security implementation feedback |
 | `session-monitor.sh` | — | Merges `session-summary.sh` + `periodic-visual-feedback.sh` + `post-tool-use-feedback.sh` |
-| `session-start-pm.js` | SessionStart | Auto-load `TEAM-STATE.md` for projects with a PM system |
 | `state-manager.sh` | — | Merges `auto-state-manager.sh` + `ensure-state-saved.sh` + `state-banner.sh` |
 | `statusline-pm.js` | statusLine | PM-aware status bar |
 | `subagent-stop-cost-log.js` | SubagentStop | Append per-agent token usage to the cost log |

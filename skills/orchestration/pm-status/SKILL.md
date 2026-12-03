@@ -1,8 +1,8 @@
 ---
 name: pm-status
-description: "Quick PM briefing — reads TEAM-STATE.md only, no agent spawn, instant"
+description: "Quick PM briefing from task frontmatter — no agent spawn"
 origin: LocalHero
-allowed-tools: Read
+allowed-tools: Read, Bash
 model: haiku
 effort: low
 disable-model-invocation: true
@@ -10,48 +10,40 @@ disable-model-invocation: true
 
 # /pm-status — Quick Status
 
-Instant project state. Reads `project-orchestration/TEAM-STATE.md` only.
-No agents, no cost, results in seconds.
+Instant project state, computed from the task files' frontmatter. No agents,
+no cost, results in seconds.
 
 **Cost**: ~$0 (read only) | **When**: Any time — morning check, before a task, mid-session
 
 ## Steps
 
-### 1. Read TEAM-STATE.md
+### 1. Collect the numbers
 
-Read `project-orchestration/TEAM-STATE.md`.
+Run `node /opt/projects/claude-patterns/scripts/tasks-digest.mjs --json --project .`
+(id, status, priority, age per task in `project-orchestration/tasks/`).
 
-If the file doesn't exist:
-> "TEAM-STATE.md not found. Run `/pulse` to initialize the project management system."
+If `project-orchestration/tasks/` does not exist:
+> "No task directory found. This project has no PM system (`project.pm_system` in project.yml)."
 > Stop here.
 
 ### 2. Display formatted status
 
-Output this format, filled **only** from the file's content — never from memory,
-never from a plausible-looking guess. Every `{placeholder}` that the file does not
-answer stays as `—`:
+Output this format, filled **only** from the digest — never from memory, never from
+a plausible-looking guess. Anything the digest does not answer stays as `—`:
 
 ```
-[PM STATUS] Last pulse: {date} by @{agent}
+[PM STATUS]
 
-Sprint: {Sprint Focus content}
+Tasks: {N} active ({N} in-progress, {N} blocked, {N} planned/backlog), {N} closed
+By priority (active): P0 {N} | P1 {N} | P2 {N} | P3 {N}
 
-🔴 CRITICAL:
-  {Critical Now section — each item as a bullet}
+🔴 BLOCKED:
+  {id} — {title} ({age}d)   (up to 5, oldest first)
 
-Tech: Debt {icon+level} | Blocked: {N} | Stale: {N}
-Business: {milestone} ~{weeks}w | Unvalidated: {N} | Mobile: {N}
+IN PROGRESS:
+  {id} — {title}            (all of them)
 
-Last notes:
-  {3 most recent Team Notes, one per line}
+Stale (active, age > 14d, not blocked): {N}
 
-→ Run /pulse for full analysis (updates both sections)
-```
-
-### 3. If TEAM-STATE.md is stale (>2 days since last sync)
-
-Append the warning:
-
-```
-⚠️  Last pulse was {N} days ago — consider running /pulse
+→ Run /pulse for full analysis (tech-lead + product-owner)
 ```
