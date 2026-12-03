@@ -16,6 +16,14 @@
   **Odstępstwo (dopuszczalne w ~5% przypadków)** wymaga: (a) komentarza `// RP2-EXCEPTION: <powód>`
   nad klasą, (b) wpisu w sekcji „Wyjątki" pełnego wzorca (przeanalizowany kod + uzasadnienie).
   Command-repo bez `extends` I bez adnotacji = VETO, nie „pewnie wiedzieli co robią".
+  **Wyjątek: węższy zapis bez agregatu** (UPDATE/DELETE po kluczu właściciela, np. kaskada
+  Art. 17, wiersz bootstrapu — nie ładuje ani nie zapisuje agregatu, bez `eventMap`, bez
+  optimistic lockingu, bez dispatchu zdarzeń) jest dopuszczalny, gdy WSZYSTKO poniższe: (a)
+  `// RP2-EXCEPTION: <powód>` nad klasą, (b) OSOBNY port w `domain/repositories/` (nie metody
+  dopisane do `I*CommandRepository` agregatu), (c) zero logiki biznesowej w adapterze (N2),
+  (d) test L2 na prawdziwej bazie, (e) wpis w `BUSINESS_RULES.yaml` + wpis w sekcji „Wyjątki"
+  pełnego wzorca („Narrower write without an aggregate"). Adapter, który ładuje i zapisuje
+  agregat, nadal `extends` (RP2).
 - **RP3** — `save()` / `delete()` zawiera persist + dispatch eventów z agregatu przez `BaseKyselyRepository`. Dispatch następuje PRZED commitem transakcji, a w `BaseKyselyRepository` juz-ide nawet PRZED UPDATE wiersza agregatu (`super.save()`, potem `persistAggregateData`) — handler zdarzenia czyta stan sprzed zmiany, więc każde pole zmienione przez agregat w tym wywołaniu musi jechać w payloadzie zdarzenia (por. OB1); poza aktywną tx `getDb()` NIE rzuca (`txHost.tx` = zwykły Kysely, autocommit) i `save()` nie jest atomowy — zapis wymagający atomowości woła się w aktywnej transakcji.
 - **RP4** — Mapper domena ↔ persistence (`mapToDomain` / `mapToPersistence`) jako prywatna metoda; żadna logika domenowa w mapperze.
 - **RP5** — Optimistic locking: kolumna `version` czytana i inkrementowana przy `save()`; konflikt → rzucić wyjątek infrastruktury (nie DomainError).
@@ -128,6 +136,7 @@ export class XxxQueryKyselyRepository {                                     // R
 | Symptom w kodzie | Złamana reguła |
 |---|---|
 | Klasa `*CommandRepository` / plik `*-command.*.repository.ts` BEZ `extends BaseKyselyRepository` i BEZ `// RP2-EXCEPTION:` | **RP2** |
+| Adapter węższego zapisu (`*ErasureKyselyRepository`, bootstrap itp.) z `// RP2-EXCEPTION:`, ale BEZ osobnego portu, BEZ testu L2 na prawdziwej bazie albo BEZ wpisu w `BUSINESS_RULES.yaml` / sekcji „Wyjątki" | **RP2** (wyjątek niespełniony) |
 | Własna implementacja `save()` duplikująca persist+dispatch zamiast bazowej z `BaseKyselyRepository` | RP3 |
 | `return row` bez mappera z `domain/` | N1 |
 | Warunek domenowy (`if (user.isPremium)`) w repozytorium | N2 |

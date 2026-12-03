@@ -13,7 +13,7 @@
 - **CH1** — extends `BaseCommandHandler<Command, Result<DTO, Error>>`.
 - **CH2** — oba dekoratory obecne: `@Injectable()` i `@CommandHandler(CommandClass)`.
 - **CH3** — WSZYSTKIE zależności przez konstruktor z `@Inject()` (logger, requestContext, redactionService, repozytoria, serwisy).
-- **CH4** — userId WYŁĄCZNIE z `this.requestContext.getUserId()` — NIGDY z pola command (ADR-0021).
+- **CH4** — userId WYŁĄCZNIE z `this.requestContext.getUserId()` — NIGDY z pola command (ADR-0021). Wyjątek: komenda SYSTEMOWA spełniająca wszystkie warunki z N1.
 - **CH5** — `executeBusinessLogic()` zwraca `Result<DTO, Error>` — NIGDY nie rzuca wyjątku. Dotyczy CAŁEGO pliku handlera: także metod prywatnych i helperów wołanych z `executeBusinessLogic` (przeniesienie `throw` do metody pomocniczej nie czyni go legalnym; juz-ide-api-1 ChangePasswordHandler: 12 `throw` w jednej prywatnej metodzie). Uzasadniony wyjątek wymaga komentarza `// THROW-EXCEPTION: <powód>` nad linią albo wpisu w `.claude/conformance.json`; komentarz w kodzie o treści „callback wymaga wyjątków" NIE jest wyjątkiem. Egzekwuje to `tools/conformance` (ratchet względem HEAD).
 - **CH6** — handler to CZYSTA ORKIESTRACJA: załaduj dane → stwórz VO → wywołaj fabrykę agregatu → zapisz → zwróć DTO.
 - **CH7** — cross-context wywołania WYŁĄCZNIE przez `aclRegistry.getGlobalRequired<ILocalInterface>('context-name')` z lokalnym interfejsem ACL.
@@ -27,6 +27,7 @@
 
 ## MUST NOT
 - **N1** — ❌ `userId` w klasie Command — userId pochodzi z JWT (RequestContext), nie z body (luka bezpieczeństwa, ADR-0021).
+  **Wyjątek: komenda SYSTEMOWA** (uruchamiana przez integration event / kaskadę Art. 17 / procesor BullMQ, bez żądania HTTP, więc bez `RequestContext`) może mieć `ownerUserId` w konstruktorze — nośnikiem jest identyfikator ze zdarzenia. WSZYSTKIE warunki: (a) handler NIE czyta userId z `requestContext` (ani jako fallback) — jedyny id to podmiot z payloadu zdarzenia, zwalidowany (zły format → `Result.fail`/pominięcie, nie `throw`); (b) komenda jest wołana WYŁĄCZNIE z event handlera/procesora, nigdy z kontrolera ani ścieżki osiągalnej z uwierzytelnionego żądania HTTP — klasa oznaczona `@internal system-scoped` z uzasadnieniem w nagłówku pliku; (c) test guardiana L1 „no-controller-import” (CI pada, gdy klasa komendy występuje w `*.controller.ts` lub w plikach produkcyjnych `src/app/`; przykład: `erase-service-provider-owner-content-no-controller-import.guardian.spec.ts`, juz-ide-api-5). Komenda z żądania użytkownika nadal NIGDY nie niesie userId.
 - **N2** — ❌ logika domenowa w handlerze (walidacja wieku, reguły biznesowe) — należy do agregatu/specyfikacji.
 - **N3** — ❌ `throw` gdziekolwiek w pliku handlera (w `executeBusinessLogic` ORAZ w metodach prywatnych/helperach, które z niej wołasz) — zawsze `Result.fail(error)`.
 - **N4** — ❌ ręczne zarządzanie transakcją (`beginTransaction`, `commit`, `rollback`) — `@Transactional` obsługuje to automatycznie.
@@ -111,7 +112,8 @@ export class XxxHandler extends BaseCommandHandler<
 ## Verifier — najczęstsze naruszenia → VETO
 | Symptom w kodzie | Złamana reguła |
 |---|---|
-| `command.userId` lub `userId` jako pole Command | N1 |
+| `command.userId` lub `userId` jako pole Command (poza komendą SYSTEMOWĄ spełniającą warunki wyjątku z N1) | N1 |
+| Komenda SYSTEMOWA z `ownerUserId` BEZ testu guardiana „no-controller-import”, BEZ `@internal system-scoped`, wołana z kontrolera albo handler czytający `requestContext.getUserId()` | N1 / CH4 (wyjątek niespełniony) |
 | walidacja biznesowa (`if age < 16`) w handlerze | N2 |
 | `throw new ...` / `throw error` gdziekolwiek w pliku handlera (też w metodzie prywatnej) | N3 / CH5 |
 | `@InjectQueue(` / `from 'bullmq'` / `from '@nestjs/bullmq'` w handlerze komendy lub zapytania | N12 / QP1 |

@@ -456,7 +456,7 @@ A conditional **value** (one decision, one variable, used identically afterward)
 1. **Extend `BaseCommandHandler<Command, Result<DTO, Error>>`**
 2. **Decorators**: `@Injectable()` and `@CommandHandler(CommandClass)`
 3. **Constructor injection**: logger, requestContext, redactionService, repositories, services
-4. **Dual Identity**: Extract userId from `RequestContextService.getUserId()`, NEVER from command
+4. **Dual Identity**: Extract userId from `RequestContextService.getUserId()`, NEVER from command. The one exception is a SYSTEM-scoped command (event-driven, no HTTP request) — see Anti-Pattern 1b above
 5. **Implement telemetry**: `getOperationName()`, `getBoundedContext()`
 6. **Result pattern**: `executeBusinessLogic()` returns `Result<DTO, Error>`
 7. **Orchestration ONLY**: Load data, call aggregate methods, persist - NO business rules
@@ -469,7 +469,7 @@ A conditional **value** (one decision, one variable, used identically afterward)
 
 ### MUST NOT
 
-1. **NEVER accept userId from command** - always from RequestContext (ADR-0021)
+1. **NEVER accept userId from command** - always from RequestContext (ADR-0021). Exempt only: a SYSTEM-scoped command meeting every condition in "System-scoped commands" below
 2. **NEVER business rules in handler** - delegate to aggregates/policies/specifications
 3. **NEVER throw exceptions** - always return Result
 4. **NEVER async domain methods** - keep aggregates synchronous
@@ -522,6 +522,55 @@ public async executeBusinessLogic(command: PostCommentCommand) {
   // ...
 }
 ```
+
+---
+
+### 1b. Exception: System-scoped Commands (`ownerUserId` from an Event)
+
+The Anti-Pattern above is about a command that a USER REQUEST can reach: the body is attacker
+controlled, so the identity must come from the JWT. A command started by an integration event — the
+GDPR Art. 17 cascade after `UserAnonymizationCompletedIntegrationEvent`, a BullMQ processor — has no
+HTTP request and therefore no `RequestContext` user; the only identity available is the subject of
+the event (the erased account). Refusing the field would force the cascade to fake a request context,
+which is worse. So the field is allowed, under conditions that keep the original threat closed:
+
+1. **The handler never reads `userId` from `requestContext`** — not as the primary source, not as a
+   fallback. The only id is the subject id from the event payload, validated in the handler (a
+   malformed id is `Result.fail` / skip with a log, never `throw`).
+2. **The command is dispatched ONLY from an event handler / processor** — never from a controller or
+   from anything reachable by an authenticated request. If it were, any caller could erase (or act
+   on) ANY user's data by supplying `ownerUserId`: an elevation of privilege with irreversible
+   effect. Mark the class `@internal system-scoped` and put the reason in the file header.
+3. **An L1 "no-controller-import" guardian test** makes (2) mechanical: it fails CI when the command
+   class name appears in any `*.controller.ts` or any production file under `src/app/` (the HTTP
+   composition layer), with a sanity check that the scan is not vacuous.
+
+```typescript
+// command.ts — juz-ide-api-5, neighborhood-economy (TS-GDPR-SP-PROFILE-CONTENT-ERASURE-001, D2)
+/**
+ * @internal SYSTEM-SCOPED COMMAND — NEVER wire this to an HTTP controller.
+ * `ownerUserId` is a constructor field because the caller is a BullMQ job reacting to an
+ * integration event: there is no RequestContextService (same documented exception as
+ * DeactivateServiceProviderOwnerCommand).
+ */
+export class EraseServiceProviderOwnerContentCommand implements ICommand {
+  constructor(
+    /** UserId of the anonymized account, sourced from the outbox payload, never from a request. */
+    public readonly ownerUserId: string
+  ) {}
+}
+
+// handler.ts — the only id is command.ownerUserId; no requestContext.getUserId() anywhere
+ownerActorId = UserId.fromString(command.ownerUserId).value; // malformed → log + skip, not throw
+
+// __tests__/erase-service-provider-owner-content-no-controller-import.guardian.spec.ts
+// walks src/**/*.controller.ts and src/app/**/*.ts (excluding specs) and fails on any
+// `\bEraseServiceProviderOwnerContentCommand\b` match
+```
+
+The exception covers system-scoped COMMANDS only. A self-scoped Query still never carries the id that
+decides whose data comes back (see `dual-identity-pattern.md`, Anti-Pattern 5), and a command that is
+ALSO reachable from a controller is a user-request command, whatever it is called.
 
 ---
 
@@ -972,11 +1021,14 @@ describe('CreateUserProfileHandler (L2)', () => {
 
 ---
 
-**Version**: 2.4
+**Version**: 2.5
 **Created**: 2026-01-04
-**Last Updated**: 2026-09-17
+**Last Updated**: 2026-12-03
 **Maintained By**: @project-orchestrator
 **Primary Users**: domain-application-implementer, code-quality-verifier
+
+**v2.5 Changes** (2026-12-03):
+- **Exception for SYSTEM-scoped commands** (Anti-Pattern 1b): a command started by an integration event / Art. 17 cascade, with no HTTP request, may carry `ownerUserId` in its constructor. Conditions: the handler never reads `userId` from `requestContext`, the command is dispatched only from an event handler/processor, and an L1 "no-controller-import" guardian test backs it. Reference: `EraseServiceProviderOwnerContentCommand` (juz-ide-api-5, TS-GDPR-SP-PROFILE-CONTENT-ERASURE-001). MUST 4 / MUST NOT 1 point to it; card IDs `CH4`/`N1` carry the exception text, numbering unchanged
 
 **v2.4 Changes** (2026-09-17):
 - **Citation fix**: replaced all "ADR-0118" citations for the compensation/lifecycle-contract material with **ADR-0119** — in the source repo (`juz-ide-api-1`), ADR-0118 was independently reused for an unrelated re-moderation ADR after this pattern was first written against a draft numbering; ADR-0119 is the accepted "Command Handler Lifecycle Contract"

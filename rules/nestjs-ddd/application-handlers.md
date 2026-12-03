@@ -13,6 +13,7 @@
   contexts — see `patterns/architecture/dual-identity-pattern.md` Anti-Pattern 5). A `userId`
   field used ONLY for `getUserContext()` audit telemetry (never to scope the result set) is not
   this violation — the line is "does this field decide WHAT comes back," not "does the field exist."
+- **Exception — SYSTEM-scoped commands** (started by an integration-event handler, an Art. 17 cascade or a BullMQ processor: no HTTP request, so no `RequestContext` user): the subject id (e.g. `ownerUserId`) MAY be a constructor field of the Command, because the event payload is its only carrier. ALL conditions: (1) the handler never reads `userId` from `requestContext` (no fallback either) — the only id is the subject id from the event, validated (malformed → `Result.fail`/skip, never `throw`); (2) the command is dispatched ONLY from an event handler/processor, never from a controller or any code reachable from an authenticated HTTP request — mark the class `@internal system-scoped` and say why in the file header; (3) an L1 "no-controller-import" guardian test fails CI when the command class is referenced in any `*.controller.ts` or production file under `src/app/` (example: `erase-service-provider-owner-content-no-controller-import.guardian.spec.ts`, juz-ide-api-5). A command from a user request still NEVER carries `userId`.
 - Return `Result<DTO, E>` from `executeBusinessLogic()` — orchestration only: load → build VO → call aggregate factory → save → map DTO.
 - Do cross-context calls only via `aclRegistry.getGlobalRequired<ILocalInterface>('context')` with a local interface.
 - Place the ACL call by kind: ACL READ with external I/O or a timeout (and any ACL leaving the process) → `prepare()`; ACL WRITE to an in-process context → `executeBusinessLogic()` (it joins the handler's CLS transaction and is rolled back with it; no `compensate()` needed).
@@ -22,7 +23,7 @@
 - A comment in the code is not evidence of compliance — the rule card wins. A comment or an analysis sentence that justifies a deviation ("the callback expects exceptions", "the handler does not write to the database") is a claim to verify in the code; if it contradicts a rule, it is a violation, not a waiver.
 
 ## NEVER
-- Put `userId` in a Command class — it comes from the JWT/RequestContext, not the request body (security gap).
+- Put `userId` in a Command class that a user request can reach — it comes from the JWT/RequestContext, not the request body (security gap). Only a SYSTEM-scoped command meeting every condition of the exception in ALWAYS is exempt.
 - Put `userId` in a self-scoped Query class's constructor to determine WHOSE data is returned —
   same security gap, one layer later (ARCH-D001).
 - Put domain logic (age checks, business rules) in a handler — it belongs in the aggregate/specification.

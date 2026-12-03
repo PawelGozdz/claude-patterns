@@ -591,7 +591,7 @@ export class CommentQueryKyselyRepository implements ICommentQueryRepository {
 
 ### MUST
 
-1. **Command repositories MUST extend BaseKyselyRepository** - 80% code reduction
+1. **Command repositories MUST extend BaseKyselyRepository** - 80% code reduction. The one recorded exception is a narrower write WITHOUT an aggregate (Art. 17 cascade, bootstrap row): `// RP2-EXCEPTION: <reason>` above the class, its own port, an L2 test, and the entry in the Exceptions section below
 2. **Query repositories MUST NOT extend BaseKyselyRepository** - Direct Kysely<Database> injection
 3. **MUST implement createQueryWithVersionJoin()** - Optimistic locking pattern
 4. **MUST configure getRepositoryConfig()** - Upsert behavior (conflictColumns, updateColumns, insertOnlyColumns)
@@ -1091,6 +1091,52 @@ not that nobody looked.
   `// RP2-EXCEPTION:` annotation above the class (moved from `media.repository.ts`). Checked before
   accepting: implements `IMediaRepository`, queries moved 1:1 (GDPR `gdpr_deleted_at IS NULL` filter,
   `approve`/`reject` through `txHost.tx ?? db`).
+
+- **Narrower write without an aggregate** (RP2, a CLASS of exceptions, juz-ide; precedents
+  TS-GDPR-ENGAGEMENT-ACTIONS-ERASURE-001, TS-GDPR-SP-PROFILE-CONTENT-ERASURE-001, TS-SEC-100-B,
+  TS-ARCH-RP12-APP-PORTS-001) — an adapter that performs ONE narrow write by the owner key
+  (`UPDATE ... WHERE <owner column> = $1`, or the matching DELETE / `INSERT ... ON CONFLICT DO
+  NOTHING`), typically the GDPR Art. 17 cascade or a bootstrap row: no aggregate is loaded or
+  saved, so there is no mapper, no `eventMap`, no `reconstructEventByType`, no event dispatch and
+  no load → modify → save cycle for an optimistic lock to protect. Forcing `BaseKyselyRepository`
+  on it would mean loading and re-saving aggregates just to blank a few columns (and dispatching
+  events nobody asked for), so the exception is accepted when ALL of these hold:
+  1. `// RP2-EXCEPTION: <reason>` above the class (the reason names what makes it aggregate-less,
+     e.g. "projection-level UPDATE, no aggregate to persist, no events to dispatch");
+  2. a SEPARATE port in `domain/repositories/` (or the context's `domain/<area>/repositories/`) —
+     never extra methods bolted onto the aggregate's `I*CommandRepository`, which `extends` the
+     base and would drag the exception into the aggregate repository. The caller depends on the
+     port only;
+  3. NO business logic in the adapter (N2): it takes the key and the values to write from the
+     caller — which rows qualify and what is blanked is decided in the handler/aggregate, not in
+     the adapter;
+  4. an L2 test against a REAL database (ADR-0035) — a port double proves nothing about the SQL;
+  5. an entry in the project's `BUSINESS_RULES.yaml` for the rule the write implements, plus this
+     entry in the Exceptions section, so the exception is traceable to a business reason and not
+     only to a code comment.
+
+  Checked in the in-tree examples (juz-ide-api, src paths under `src/contexts/`):
+  `ServiceProviderOwnerContentErasureKyselyRepository`
+  (`neighborhood-economy/infrastructure/service-provider/repositories/service-provider-owner-content-erasure.kysely.repository.ts`,
+  port `IServiceProviderOwnerContentErasureRepository`; overwrites profile/provider rows in place
+  by `actor_owner_id`, soft-deletes the individual owner's offerings, bumps `version`, removal of
+  the discovery marker left to the outbox from the handler, BDR-293/294),
+  `UserActionErasureKyselyRepository`
+  (`engagement/infrastructure/repositories/user-action-erasure-kysely.repository.ts`, port
+  `IUserActionErasureRepository`; physical DELETE by `user_id` plus the event/version rows of the
+  actions, counter correction via outbox in the same transaction, BDR-291),
+  `HistoricalPiiErasureKyselyRepository`
+  (`auth/infrastructure/repositories/historical-pii-erasure-kysely.repository.ts`, port
+  `IHistoricalPiiErasurePort`, TS-SEC-100-B / ADR-0197; a use-case-shaped Art. 17 step over the
+  technical `domain_events` table and the outbox, via `TransactionHost.tx`) and
+  `ServiceProviderProfileBootstrapKyselyRepository`
+  (`neighborhood-economy/infrastructure/service-provider/repositories/service-provider-profile-bootstrap-kysely.repository.ts`,
+  idempotent `INSERT ... ON CONFLICT (user_id) DO NOTHING`). Siblings already recorded above:
+  `BehaviorSignalSubjectErasureKyselyRepository`, `ImmuneSignalsErasureKyselyRepository`,
+  `BlockCleanupKyselyRepository`. A repository that DOES load and save an aggregate — even one
+  that also has an erasure method — is not covered by this entry: it extends the base (RP2).
+  Each new adapter of this shape still needs a one-line mention under this entry (or its own
+  entry when it deviates from conditions 1-5); the class annotation alone is not the record.
 
 ---
 
