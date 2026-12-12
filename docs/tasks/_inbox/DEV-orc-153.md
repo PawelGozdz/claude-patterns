@@ -7,8 +7,8 @@ sources:
   - orchestrate
 rule_ref: ORC-153
 first_seen: 2026-11-08
-last_seen: 2026-11-20
-occurrences: 49
+last_seen: 2026-12-09
+occurrences: 51
 projects:
   - juz-ide-api-2
   - juz-ide-api-6
@@ -22,12 +22,15 @@ projects:
   - juz-ide-api-4
   - my-intelligence
   - juz-ide-api
+  - juz-ide-mobile-app-develop
 ---
 
 # DEV-orc-153
 
 ## Occurrences
 
+- 2026-12-09 juz-ide-mobile-app-develop (ACCOUNT-DELETE-REAUTH-001) — Workflow niedostepny bez zgody uzytkownika, tryb reczny
+- 2026-12-03 juz-ide-mobile-app-develop (SHARE-CREATE-PHOTOS-001) — Workflow niedostępny (dialog dynamic workflow odrzucony), tryb ręczny; implementer bez Bash nie uruchomił analyze/testów, sondy zrobił koordynator
 - 2026-11-20 juz-ide-api-3 (TS-OBS-LOG-ERROR-TEXT-USER-ORG-001) — Workflow niedostępny na polecenie właściciela (orkiestrator-10), tryb ręczny
 - 2026-11-20 juz-ide-api-1 (TS-TOOLING-SEP-MESSAGE-SWEEP-001) — Workflow niedostepny, tryb reczny (zgodnie z polecenia wlasciciela)
 - 2026-11-20 juz-ide-api-2 (TS-ARCH-REQUIRE-USERID-CC-001) — Workflow niedostępny, tryb ręczny (polecenie właściciela sesji)

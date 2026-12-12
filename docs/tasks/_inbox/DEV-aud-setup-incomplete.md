@@ -17,8 +17,8 @@ sources:
   - audit
 rule_ref: AUD-SETUP-INCOMPLETE
 first_seen: 2026-10-14
-last_seen: 2026-11-20
-occurrences: 15
+last_seen: 2026-12-11
+occurrences: 19
 projects:
   - juz-ide-mobile-app
   - juz-ide-api-1
@@ -33,6 +33,10 @@ projects:
   - juz-ide-api-7
   - juz-ide-api-develop
   - juz-ide-api-test
+  - marketing-hub-deps
+  - framework-polityczny-fp011
+  - framework-polityczny-fp013
+  - framework-polityczny-next-upgrade
 reopened_at: 2026-11-04
 reopened_from_status: dismissed
 ---
@@ -41,6 +45,10 @@ reopened_from_status: dismissed
 
 ## Occurrences
 
+- 2026-12-11 framework-polityczny-next-upgrade — verify-project-setup: setup niekompletny (✗ setup niekompletny)
+- 2026-12-11 framework-polityczny-fp013 — verify-project-setup: setup niekompletny (✗ setup niekompletny)
+- 2026-12-11 framework-polityczny-fp011 — verify-project-setup: setup niekompletny (✗ setup niekompletny)
+- 2026-12-04 marketing-hub-deps — verify-project-setup: setup niekompletny
 - 2026-11-20 juz-ide-api-test — verify-project-setup: setup niekompletny (✗ setup niekompletny)
 - 2026-11-20 juz-ide-api-develop — verify-project-setup: setup niekompletny (✗ setup niekompletny)
 - 2026-11-20 juz-ide-api-7 — verify-project-setup: setup niekompletny (✗ setup niekompletny)

@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-app-auth-secure-file-py-nadal-istnieje-obok-engine
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: plan
 sources:

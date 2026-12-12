@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-agent-type-library-quality-verifier-runtime-yml-f
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: config
 sources:

@@ -8,7 +8,7 @@
       "trigger": "setup_drift"
     }
   },
-  "events": 16,
+  "events": 28,
   "host": "5a164d2d0145",
   "processes": {
     "audit": {
@@ -172,8 +172,41 @@
         "units": 0
       }
     },
+    "hook": {
+      "costUsd": 0,
+      "costUsdRetried": 0,
+      "died": 0,
+      "repairs": {
+        "fixSteps": 0,
+        "fixed": 0,
+        "open": 0
+      },
+      "retried": 0,
+      "roles": {
+        "block-unscoped-tests:not-a-file": {
+          "causes": {},
+          "costUsd": 0,
+          "durationMs": {
+            "n": 0,
+            "p50": null,
+            "p90": null
+          },
+          "n": 1,
+          "outcomes": {
+            "halted": 1
+          },
+          "toolCalls": 0
+        }
+      },
+      "steps": 1,
+      "stepsWithoutCost": 0,
+      "verification": {
+        "firstPassGo": 0,
+        "units": 0
+      }
+    },
     "session": {
-      "costUsd": 8.226216,
+      "costUsd": 23.327206,
       "costUsdRetried": 0,
       "died": 0,
       "repairs": {
@@ -185,20 +218,20 @@
       "roles": {
         "session": {
           "causes": {},
-          "costUsd": 8.226216,
+          "costUsd": 23.327206,
           "durationMs": {
             "n": 0,
             "p50": null,
             "p90": null
           },
-          "n": 5,
+          "n": 16,
           "outcomes": {
-            "ok": 5
+            "ok": 16
           },
           "toolCalls": 0
         }
       },
-      "steps": 5,
+      "steps": 16,
       "stepsWithoutCost": 0,
       "verification": {
         "firstPassGo": 0,
@@ -208,6 +241,6 @@
   },
   "project": "juz-ide-api-test",
   "runs": {},
-  "stepsTotal": 15,
+  "stepsTotal": 27,
   "v": 1
 }

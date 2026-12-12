@@ -987,6 +987,11 @@ not that nobody looked.
   ambient `@Transactional` — acceptable because it is a single idempotent DELETE called after the
   read-model update, not atomically with it.
 
+- `ReputationBackfillCandidatesAclAdapter` (RP12, juz-ide `auth` context,
+  `infrastructure/acl/reputation-backfill-candidates-acl.adapter.ts`, TS-REP-PROFILE-INIT-001) —
+  read-only keyset scan over auth's own `users` / `gdpr_anonymization_requests` for the CLI
+  backfill runner's light ACL adapter (cli-runner A4); no aggregate port exists for a scan of
+  accounts, and the adapter is bound only in the job module.
 - `GeographicAuthContextAPI` (RP12, juz-ide `geographic-auth` context, TS-REP-SUBJECT-ERASURE-001) —
   the ACL adapter injects `DATABASE_TOKEN` and `getMunicipalityIdsByResidenceIds` runs a readonly
   query joining `user_residences` to administrative units. Accepted as a cross-aggregate read
@@ -1094,7 +1099,9 @@ not that nobody looked.
 
 - **Narrower write without an aggregate** (RP2, a CLASS of exceptions, juz-ide; precedents
   TS-GDPR-ENGAGEMENT-ACTIONS-ERASURE-001, TS-GDPR-SP-PROFILE-CONTENT-ERASURE-001, TS-SEC-100-B,
-  TS-ARCH-RP12-APP-PORTS-001) — an adapter that performs ONE narrow write by the owner key
+  TS-ARCH-RP12-APP-PORTS-001, TS-REP-PROFILE-INIT-001: DELETE of the reputation profile row by
+  `user_id` after Art. 17 anonymization, BDR-361: `ReputationProfileErasureKyselyRepository`,
+  port `IReputationProfileErasureRepository`) — an adapter that performs ONE narrow write by the owner key
   (`UPDATE ... WHERE <owner column> = $1`, or the matching DELETE / `INSERT ... ON CONFLICT DO
   NOTHING`), typically the GDPR Art. 17 cascade or a bootstrap row: no aggregate is loaded or
   saved, so there is no mapper, no `eventMap`, no `reconstructEventByType`, no event dispatch and
@@ -1133,7 +1140,15 @@ not that nobody looked.
   (`neighborhood-economy/infrastructure/service-provider/repositories/service-provider-profile-bootstrap-kysely.repository.ts`,
   idempotent `INSERT ... ON CONFLICT (user_id) DO NOTHING`). Siblings already recorded above:
   `BehaviorSignalSubjectErasureKyselyRepository`, `ImmuneSignalsErasureKyselyRepository`,
-  `BlockCleanupKyselyRepository`. A repository that DOES load and save an aggregate — even one
+  `BlockCleanupKyselyRepository`. Two further Art. 17 adapters (juz-ide-api,
+  TS-GDPR-ERASURE-ROUTES-P2-STATE-001): `AuthResidualPiiErasureKyselyRepository`
+  (`auth/infrastructure/repositories/auth-residual-pii-erasure-kysely.repository.ts`, port
+  `IAuthResidualPiiErasureRepository`; DELETE by `user_id` over seven residual auth tables,
+  BR-AUTH-GDPR-FANOUT-002, ADR-0206) and `FeedbackErasureKyselyRepository`
+  (`shared/infrastructure/feedback/repositories/feedback-erasure-kysely.repository.ts`, port
+  `IFeedbackErasurePort`; hard DELETE of whole `feedback` rows by `user_id`,
+  BR-FEEDBACK-ERASURE-001, BDR-314; the shared feedback area has no domain layer, so the port lives
+  next to `feedback.repository.ts` instead of `domain/repositories/`). A repository that DOES load and save an aggregate — even one
   that also has an erasure method — is not covered by this entry: it extends the base (RP2).
   Each new adapter of this shape still needs a one-line mention under this entry (or its own
   entry when it deviates from conditions 1-5); the class annotation alone is not the record.

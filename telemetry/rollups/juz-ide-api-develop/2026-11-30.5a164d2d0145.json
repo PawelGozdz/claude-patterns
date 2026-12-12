@@ -8,7 +8,7 @@
       "trigger": "setup_drift"
     }
   },
-  "events": 12,
+  "events": 18,
   "host": "5a164d2d0145",
   "processes": {
     "audit": {
@@ -172,8 +172,41 @@
         "units": 0
       }
     },
+    "hook": {
+      "costUsd": 0,
+      "costUsdRetried": 0,
+      "died": 0,
+      "repairs": {
+        "fixSteps": 0,
+        "fixed": 0,
+        "open": 0
+      },
+      "retried": 0,
+      "roles": {
+        "block-root-grep:root-grep": {
+          "causes": {},
+          "costUsd": 0,
+          "durationMs": {
+            "n": 0,
+            "p50": null,
+            "p90": null
+          },
+          "n": 1,
+          "outcomes": {
+            "halted": 1
+          },
+          "toolCalls": 0
+        }
+      },
+      "steps": 1,
+      "stepsWithoutCost": 0,
+      "verification": {
+        "firstPassGo": 0,
+        "units": 0
+      }
+    },
     "session": {
-      "costUsd": 2.281,
+      "costUsd": 24.158968,
       "costUsdRetried": 0,
       "died": 0,
       "repairs": {
@@ -185,20 +218,20 @@
       "roles": {
         "session": {
           "causes": {},
-          "costUsd": 2.281,
+          "costUsd": 24.158968,
           "durationMs": {
             "n": 0,
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 6,
           "outcomes": {
-            "ok": 1
+            "ok": 6
           },
           "toolCalls": 0
         }
       },
-      "steps": 1,
+      "steps": 6,
       "stepsWithoutCost": 0,
       "verification": {
         "firstPassGo": 0,
@@ -208,6 +241,6 @@
   },
   "project": "juz-ide-api-develop",
   "runs": {},
-  "stepsTotal": 11,
+  "stepsTotal": 17,
   "v": 1
 }

@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-poprawka-1-scope-sha256-w-config-load-failed-app
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: scope
 sources:

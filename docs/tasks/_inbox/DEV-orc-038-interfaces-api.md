@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-038-interfaces-api
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: plan
 sources:

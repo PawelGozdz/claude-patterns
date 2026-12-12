@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-sonda-skipped-dla-typecheck-tests-lint-scoped-tes
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: infra
 sources:

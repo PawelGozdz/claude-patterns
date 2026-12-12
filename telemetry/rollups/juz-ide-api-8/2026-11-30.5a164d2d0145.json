@@ -8,9 +8,134 @@
       "trigger": "setup_drift"
     }
   },
-  "events": 13,
+  "engines": {
+    "598e187": {
+      "analyze": {
+        "costUsd": 3.664965,
+        "died": 4,
+        "ended": {
+          "ok": 1
+        },
+        "started": 1,
+        "steps": 6,
+        "stepsWithoutCost": 1
+      }
+    }
+  },
+  "events": 23,
   "host": "5a164d2d0145",
   "processes": {
+    "analyze": {
+      "costUsd": 3.664965,
+      "costUsdRetried": 0,
+      "died": 4,
+      "repairs": {
+        "fixSteps": 0,
+        "fixed": 0,
+        "open": 0
+      },
+      "retried": 0,
+      "roles": {
+        "ddd-modeling": {
+          "causes": {
+            "silent": 1
+          },
+          "costUsd": 0.722004,
+          "durationMs": {
+            "n": 1,
+            "p50": 133687,
+            "p90": 133687
+          },
+          "n": 1,
+          "outcomes": {
+            "died": 1
+          },
+          "toolCalls": 15
+        },
+        "decision-gate": {
+          "causes": {},
+          "costUsd": 0.020214,
+          "durationMs": {
+            "n": 1,
+            "p50": 57680,
+            "p90": 57680
+          },
+          "n": 1,
+          "outcomes": {
+            "ok": 1
+          },
+          "toolCalls": 16
+        },
+        "geo-analysis": {
+          "causes": {
+            "silent": 1
+          },
+          "costUsd": 1.026082,
+          "durationMs": {
+            "n": 1,
+            "p50": 148136,
+            "p90": 148136
+          },
+          "n": 1,
+          "outcomes": {
+            "died": 1
+          },
+          "toolCalls": 16
+        },
+        "none": {
+          "causes": {},
+          "costUsd": 0,
+          "durationMs": {
+            "n": 0,
+            "p50": null,
+            "p90": null
+          },
+          "n": 1,
+          "outcomes": {
+            "skipped": 1
+          },
+          "toolCalls": 0
+        },
+        "strategy-fit": {
+          "causes": {
+            "silent": 1
+          },
+          "costUsd": 0.987349,
+          "durationMs": {
+            "n": 1,
+            "p50": 105228,
+            "p90": 105228
+          },
+          "n": 1,
+          "outcomes": {
+            "died": 1
+          },
+          "toolCalls": 11
+        },
+        "tech-analysis": {
+          "causes": {
+            "silent": 1
+          },
+          "costUsd": 0.909316,
+          "durationMs": {
+            "n": 1,
+            "p50": 107638,
+            "p90": 107638
+          },
+          "n": 1,
+          "outcomes": {
+            "died": 1
+          },
+          "toolCalls": 16
+        }
+      },
+      "steps": 6,
+      "stepsWithoutCost": 1,
+      "verification": {
+        "firstPassGo": 0,
+        "units": 0
+      }
+    },
     "audit": {
       "costUsd": 0,
       "costUsdRetried": 0,
@@ -207,7 +332,37 @@
     }
   },
   "project": "juz-ide-api-8",
-  "runs": {},
-  "stepsTotal": 12,
+  "runs": {
+    "analyze": {
+      "costUsd": 3.664965,
+      "durationMs": {
+        "n": 1,
+        "p50": 646991,
+        "p90": 646991
+      },
+      "ended": {
+        "ok": 1
+      },
+      "started": 1
+    }
+  },
+  "seeds": {
+    "unknown": {
+      "checked": 1,
+      "skipped:no_topic": 1
+    }
+  },
+  "stepsTotal": 18,
+  "tasks": {
+    "TS-GEO-CONTENT-PLACE-001": {
+      "analyzeRuns": 1,
+      "costToGoUsd": null,
+      "costUsd": 3.664965,
+      "reachedGo": false,
+      "runs": 0,
+      "spanMs": 647114,
+      "stepsWithoutCost": 1
+    }
+  },
   "v": 1
 }

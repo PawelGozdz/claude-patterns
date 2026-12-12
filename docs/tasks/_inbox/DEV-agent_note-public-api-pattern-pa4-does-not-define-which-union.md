@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-public-api-pattern-pa4-does-not-define-which-union
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: pattern_card
 sources:

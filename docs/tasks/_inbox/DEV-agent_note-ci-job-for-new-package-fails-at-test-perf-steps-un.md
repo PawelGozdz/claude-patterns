@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-ci-job-for-new-package-fails-at-test-perf-steps-un
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: plan
 sources:

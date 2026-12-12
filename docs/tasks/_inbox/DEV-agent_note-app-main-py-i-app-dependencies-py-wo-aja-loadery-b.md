@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-app-main-py-i-app-dependencies-py-wo-aja-loadery-b
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: plan
 sources:

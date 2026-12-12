@@ -13,8 +13,8 @@ sources:
   - analyze
 rule_ref: ANZ-AGENT-MISSING
 first_seen: 2026-10-14
-last_seen: 2026-11-24
-occurrences: 12
+last_seen: 2026-12-05
+occurrences: 14
 projects:
   - ai-os-bot
   - aegis-flow
@@ -31,6 +31,8 @@ projects:
 
 ## Occurrences
 
+- 2026-12-05 juz-ide-api (TS-TEST-LOAD-023) — slot impl-analysis (agent infrastructure-implementer) trafiony przez when (http, redis, outbox), a agenta brak wsrod dostepnych typow Agent w sesji
+- 2026-12-03 juz-ide-api-2 (TS-API-REACH-KANON-ALIGN-002) — Slot tech-analysis-specialist: agent ma tylko Read/WebFetch/WebSearch (bez Grep, Glob, Bash), więc nie sprawdził kodu; raport 2/15 wywołań, punkty o cache, blokadzie i wycenie pokrył architekt
 - 2026-11-24 juz-ide-api (TS-SEC-FAIL-CLOSED-INFRA-5XX-001) — slot ddd-modeling wskazuje agenta ddd-application-expert, którego nie ma na liście typów Agent w sesji (juz-ide-api-test); zastąpiony ecc:code-explorer
 - 2026-11-21 juz-ide-api (TS-ARCH-OUTBOX-RECOVERY-001) — agent ddd-application-expert niedostępny (slot ddd-modeling)
 - 2026-11-08 juz-ide-api-1 (TS-AUTH-DEACTIVATION-MAIL-OUTBOX-001) — slot tech-analysis-specialist (backend-technology-expert, tylko Read/WebFetch/WebSearch) nie zwrócił wyniku w ciągu całego przebiegu, gdy pozostałe 5 liści i bramka zwróciły w ~2 min

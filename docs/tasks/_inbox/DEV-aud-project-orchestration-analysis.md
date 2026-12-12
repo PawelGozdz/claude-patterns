@@ -16,8 +16,8 @@ sources:
   - audit
 rule_ref: AUD-PROJECT-ORCHESTRATION-ANALYSIS
 first_seen: 2026-10-14
-last_seen: 2026-11-25
-occurrences: 35
+last_seen: 2026-12-11
+occurrences: 39
 projects:
   - juz-ide-blog
   - personal-blog
@@ -51,6 +51,10 @@ projects:
   - juz-ide-mobile-app-2
   - juz-ide-mobile-app-3
   - juz-ide-mobile-app-develop
+  - marketing-hub-deps
+  - framework-polityczny-fp011
+  - framework-polityczny-fp013
+  - framework-polityczny-next-upgrade
 reopened_at: 2026-11-09
 reopened_from_status: dismissed
 previous_dismissed_reason: >
@@ -67,6 +71,10 @@ previous_dismissed_reason: >
 
 ## Occurrences
 
+- 2026-12-11 framework-polityczny-next-upgrade — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-12-11 framework-polityczny-fp013 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-12-11 framework-polityczny-fp011 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
+- 2026-12-04 marketing-hub-deps — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
 - 2026-11-25 juz-ide-mobile-app-develop — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
 - 2026-11-25 juz-ide-mobile-app-3 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
 - 2026-11-25 juz-ide-mobile-app-2 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali

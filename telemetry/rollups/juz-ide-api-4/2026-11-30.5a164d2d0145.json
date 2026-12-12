@@ -6,11 +6,128 @@
       "cause": "config",
       "n": 1,
       "trigger": "setup_drift"
+    },
+    "DEV-orc-062-infrastructure-api-i-kontrakt": {
+      "cause": "infra",
+      "n": 1,
+      "trigger": "blocked_by_prior"
+    },
+    "DEV-pattern-card-domain-errors-pattern-de3": {
+      "cause": "pattern_card",
+      "n": 1,
+      "trigger": "agent_note"
     }
   },
-  "events": 11,
+  "engines": {
+    "598e187": {
+      "analyze": {
+        "costUsd": 4.149675,
+        "died": 4,
+        "ended": {
+          "ok": 1
+        },
+        "started": 1,
+        "steps": 4,
+        "stepsWithoutCost": 0
+      },
+      "orchestrate": {
+        "costUsd": 29.847452,
+        "died": 1,
+        "ended": {
+          "halted": 1
+        },
+        "started": 2,
+        "steps": 102,
+        "stepsWithoutCost": 0
+      }
+    }
+  },
+  "events": 139,
   "host": "5a164d2d0145",
   "processes": {
+    "analyze": {
+      "costUsd": 4.149675,
+      "costUsdRetried": 0,
+      "died": 4,
+      "repairs": {
+        "fixSteps": 0,
+        "fixed": 0,
+        "open": 0
+      },
+      "retried": 0,
+      "roles": {
+        "ddd-modeling": {
+          "causes": {
+            "silent": 1
+          },
+          "costUsd": 0.630306,
+          "durationMs": {
+            "n": 1,
+            "p50": 83971,
+            "p90": 83971
+          },
+          "n": 1,
+          "outcomes": {
+            "died": 1
+          },
+          "toolCalls": 16
+        },
+        "impl-analysis": {
+          "causes": {
+            "silent": 1
+          },
+          "costUsd": 1.098197,
+          "durationMs": {
+            "n": 1,
+            "p50": 163923,
+            "p90": 163923
+          },
+          "n": 1,
+          "outcomes": {
+            "died": 1
+          },
+          "toolCalls": 19
+        },
+        "strategy-fit": {
+          "causes": {
+            "silent": 1
+          },
+          "costUsd": 1.430611,
+          "durationMs": {
+            "n": 1,
+            "p50": 107284,
+            "p90": 107284
+          },
+          "n": 1,
+          "outcomes": {
+            "died": 1
+          },
+          "toolCalls": 17
+        },
+        "tech-analysis": {
+          "causes": {
+            "silent": 1
+          },
+          "costUsd": 0.990561,
+          "durationMs": {
+            "n": 1,
+            "p50": 123352,
+            "p90": 123352
+          },
+          "n": 1,
+          "outcomes": {
+            "died": 1
+          },
+          "toolCalls": 17
+        }
+      },
+      "steps": 4,
+      "stepsWithoutCost": 0,
+      "verification": {
+        "firstPassGo": 0,
+        "units": 0
+      }
+    },
     "audit": {
       "costUsd": 0,
       "costUsdRetried": 0,
@@ -171,10 +288,316 @@
         "firstPassGo": 0,
         "units": 0
       }
+    },
+    "hook": {
+      "costUsd": 0,
+      "costUsdRetried": 0,
+      "died": 0,
+      "repairs": {
+        "fixSteps": 0,
+        "fixed": 0,
+        "open": 0
+      },
+      "retried": 0,
+      "roles": {
+        "block-root-grep:root-grep": {
+          "causes": {},
+          "costUsd": 0,
+          "durationMs": {
+            "n": 0,
+            "p50": null,
+            "p90": null
+          },
+          "n": 4,
+          "outcomes": {
+            "halted": 4
+          },
+          "toolCalls": 0
+        },
+        "check-subagent-pattern-reads:pattern-grounding": {
+          "causes": {},
+          "costUsd": 0,
+          "durationMs": {
+            "n": 0,
+            "p50": null,
+            "p90": null
+          },
+          "n": 7,
+          "outcomes": {
+            "halted": 7
+          },
+          "toolCalls": 0
+        }
+      },
+      "steps": 11,
+      "stepsWithoutCost": 0,
+      "verification": {
+        "firstPassGo": 0,
+        "units": 0
+      }
+    },
+    "orchestrate": {
+      "costUsd": 29.847452,
+      "costUsdRetried": 6.397798,
+      "died": 1,
+      "finalGate": {
+        "blamedUnits": 1,
+        "judged": 1,
+        "noGo": 1,
+        "noGoAttributed": 1,
+        "unattributed": 2
+      },
+      "repairs": {
+        "fixSteps": 4,
+        "fixed": 4,
+        "open": 0
+      },
+      "retried": 41,
+      "roles": {
+        "fixer": {
+          "causes": {},
+          "costUsd": 2.174399,
+          "durationMs": {
+            "n": 3,
+            "p50": 27339,
+            "p90": 2265182
+          },
+          "n": 3,
+          "outcomes": {
+            "ok": 3
+          },
+          "toolCalls": 40
+        },
+        "gate": {
+          "causes": {
+            "verifier": 1
+          },
+          "costUsd": 5.869697,
+          "delegation": {
+            "on": {
+              "costUsd": 5.846685,
+              "lintMisses": 0,
+              "n": 1,
+              "noGo": 1
+            }
+          },
+          "durationMs": {
+            "n": 4,
+            "p50": 10293,
+            "p90": 629585
+          },
+          "n": 4,
+          "outcomes": {
+            "no_go": 1,
+            "ok": 3
+          },
+          "rules": {
+            "security-e2e-verifier": {
+              "hits": {
+                "decision-mandated-guard-test-absent": 1,
+                "new": 1,
+                "specification-policy:n4": 2
+              },
+              "qualified": 2,
+              "reports": 1
+            }
+          },
+          "toolCalls": 41
+        },
+        "implementer": {
+          "causes": {},
+          "costUsd": 14.386206,
+          "durationMs": {
+            "n": 18,
+            "p50": 61684,
+            "p90": 930579
+          },
+          "n": 18,
+          "outcomes": {
+            "ok": 18
+          },
+          "toolCalls": 320
+        },
+        "none": {
+          "causes": {},
+          "costUsd": 0.145975,
+          "durationMs": {
+            "n": 30,
+            "p50": 6204,
+            "p90": 9412
+          },
+          "n": 30,
+          "outcomes": {
+            "ok": 30
+          },
+          "toolCalls": 60
+        },
+        "probe": {
+          "causes": {
+            "silent": 1
+          },
+          "costUsd": 0.331842,
+          "durationMs": {
+            "n": 33,
+            "p50": 23085,
+            "p90": 73813
+          },
+          "n": 33,
+          "outcomes": {
+            "died": 1,
+            "ok": 32
+          },
+          "toolCalls": 78
+        },
+        "verifier": {
+          "agents": {
+            "code-quality-verifier": {
+              "falseGo": 1,
+              "goJudged": 2
+            }
+          },
+          "causes": {},
+          "costUsd": 6.939333,
+          "delegation": {
+            "fallback": {
+              "costUsd": 0.469905,
+              "lintMisses": 0,
+              "n": 1,
+              "noGo": 0
+            },
+            "holdout": {
+              "costUsd": 3.398195,
+              "lintMisses": 0,
+              "n": 7,
+              "noGo": 0
+            },
+            "on": {
+              "costUsd": 3.071233,
+              "lintMisses": 0,
+              "n": 6,
+              "noGo": 0
+            }
+          },
+          "durationMs": {
+            "n": 14,
+            "p50": 24260,
+            "p90": 36897
+          },
+          "n": 14,
+          "outcomes": {
+            "go": 14
+          },
+          "rules": {
+            "code-quality-verifier": {
+              "hits": {},
+              "reports": 14
+            }
+          },
+          "toolCalls": 128,
+          "verdicts": {
+            "falseGo": 1,
+            "goJudged": 2
+          }
+        }
+      },
+      "steps": 102,
+      "stepsWithoutCost": 0,
+      "verification": {
+        "firstPassGo": 9,
+        "units": 9
+      }
+    },
+    "session": {
+      "costUsd": 2.111972,
+      "costUsdRetried": 0,
+      "died": 0,
+      "repairs": {
+        "fixSteps": 0,
+        "fixed": 0,
+        "open": 0
+      },
+      "retried": 0,
+      "roles": {
+        "session": {
+          "causes": {},
+          "costUsd": 2.111972,
+          "durationMs": {
+            "n": 0,
+            "p50": null,
+            "p90": null
+          },
+          "n": 2,
+          "outcomes": {
+            "ok": 2
+          },
+          "toolCalls": 0
+        }
+      },
+      "steps": 2,
+      "stepsWithoutCost": 0,
+      "verification": {
+        "firstPassGo": 0,
+        "units": 0
+      }
     }
   },
   "project": "juz-ide-api-4",
-  "runs": {},
-  "stepsTotal": 10,
+  "reasons": {
+    "first": {
+      "orchestrate": {
+        "costUsd": 15.130678,
+        "died": 1,
+        "ended": {
+          "halted": 1
+        },
+        "started": 1,
+        "steps": 67,
+        "stepsWithoutCost": 0
+      }
+    },
+    "resume": {
+      "orchestrate": {
+        "costUsd": 14.716774,
+        "died": 0,
+        "ended": {},
+        "started": 1,
+        "steps": 35,
+        "stepsWithoutCost": 0
+      }
+    }
+  },
+  "runs": {
+    "analyze": {
+      "costUsd": 4.149675,
+      "durationMs": {
+        "n": 1,
+        "p50": 634139,
+        "p90": 634139
+      },
+      "ended": {
+        "ok": 1
+      },
+      "started": 1
+    },
+    "orchestrate": {
+      "costUsd": 15.130678,
+      "durationMs": {
+        "n": 1,
+        "p50": 7642125,
+        "p90": 7642125
+      },
+      "ended": {
+        "halted": 1
+      },
+      "started": 2
+    }
+  },
+  "seeds": {
+    "unknown": {
+      "checked": 1,
+      "skipped:no_topic": 1
+    }
+  },
+  "stepsTotal": 129,
   "v": 1
 }

@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-149-testing
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: blocked_by_prior
 category: infra
 sources:

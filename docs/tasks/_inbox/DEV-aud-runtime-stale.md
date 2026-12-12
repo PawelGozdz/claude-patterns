@@ -19,8 +19,8 @@ sources:
   - audit
 rule_ref: AUD-RUNTIME-STALE
 first_seen: 2026-10-10
-last_seen: 2026-11-10
-occurrences: 34
+last_seen: 2026-12-11
+occurrences: 37
 projects:
   - juz-ide-api-4
   - juz-ide-api-2
@@ -50,6 +50,9 @@ projects:
   - juz-ide-api-develop
   - juz-ide-api-test
   - juz-ide-mobile-app-3
+  - framework-polityczny-fp011
+  - framework-polityczny-fp013
+  - framework-polityczny-next-upgrade
 category: config
 reopened_at: 2026-11-04
 reopened_from_status: dismissed
@@ -70,6 +73,9 @@ previous_dismissed_reason: >
 
 ## Occurrences
 
+- 2026-12-11 framework-polityczny-next-upgrade — runtime.yml nieaktualny: zmieniły się wejścia kompozycji (bloki / project.yml / aliasy / taksonomia)
+- 2026-12-11 framework-polityczny-fp013 — runtime.yml nieaktualny: zmieniły się wejścia kompozycji (bloki / project.yml / aliasy / taksonomia)
+- 2026-12-11 framework-polityczny-fp011 — runtime.yml nieaktualny: zmieniły się wejścia kompozycji (bloki / project.yml / aliasy / taksonomia)
 - 2026-11-10 juz-ide-mobile-app-3 — runtime.yml nieaktualny: zmieniły się wejścia kompozycji (bloki / project.yml / aliasy / taksonomia)
 - 2026-11-09 juz-ide-api-test — runtime.yml nieaktualny: zmieniły się wejścia kompozycji (bloki / project.yml / aliasy / taksonomia)
 - 2026-11-09 juz-ide-api-develop — runtime.yml nieaktualny: zmieniły się wejścia kompozycji (bloki / project.yml / aliasy / taksonomia)

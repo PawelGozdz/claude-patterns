@@ -34,8 +34,8 @@ sources:
   - analyze
 rule_ref: ANZ-LAYER-MISMATCH
 first_seen: 2026-10-12
-last_seen: 2026-11-13
-occurrences: 30
+last_seen: 2026-12-10
+occurrences: 34
 projects:
   - ai-gateway
   - framework-polityczny
@@ -51,6 +51,8 @@ projects:
   - juz-ide-mobile-app-1
   - juz-ide-api
   - juz-ide-api-develop
+  - juz-ide-api-test
+  - framework-polityczny-fp011
 reopened_at: 2026-10-28
 reopened_from_status: promoted
 ---
@@ -59,6 +61,10 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-12-10 framework-polityczny-fp011 (FP-011) — Task-parasol (rozbicie 13 pkt na FP-011a..d): kompozycja /analyze nie ma pojęcia parasola, units/layers_skip puste, /orchestrate FP-011 nie ma sensu
+- 2026-12-08 juz-ide-api-1 (TS-INFRA-RELEASE-003) — Zadanie CI/infra: when slotu threat-model (blok nestjs) nie trafia na sekrety wdrożeniowe i logi, a warstwy runtime.yml (domain/application/infrastructure/__tests__) nie mają katalogów na .github/, infra/, scripts/, docs/
+- 2026-12-08 juz-ide-api-test (TS-LOAD-DEFECTS-TRIAGE-001) — zadanie triage bez zmian w kodzie: kompozycja ddd/layers nie ma warstwy na prace dokumentacyjna (tabela w pliku taska + nowe taski), po approved /orchestrate nie ma czego wykonac
+- 2026-12-06 juz-ide-api-2 (TS-INFRA-CI-GREEN-PR-MAIN-001) — Zadanie CI/Dockerfile: warstwy DDD nie maja miejsca na .github/workflows i scripts/*; potrzebne units z jawnymi dirs. Dodatkowo verify-answer-sources uznal pytanie o przedluzenie wyciszenia CVE za autoEligible (brak slow podatnosc/CVE w liscie slow bezpieczenstwa), a regex when slotu threat-model nie lapie zmian wyjatkow skanu sekretow.
 - 2026-11-13 juz-ide-api (TS-TOOLING-006) — model warstw runtime.yml (domain/application/infrastructure/testing, dirs bez tools/) nie pokrywa zadan w tools/lint-ddd; wszystkie 4 warstwy bez pracy, jednostki wciskane w infrastructure wg precedensu TS-TOOLING-005
 - 2026-11-11 juz-ide-api-2 (TS-INFRA-CI-HOOKS-FIX-001) — runtime.yml orchestrate.layers (domain/, application/, infrastructure/, __tests__/) nie ma warstwy na CI, hooki git i dokumenty; zadanie CI/hooków wymagało layers_scope na infrastructure z plikami spoza katalogów warstwy, a sloty ddd-modeling i pattern-fit (bez when:) weszły bez pracy
 - 2026-11-11 juz-ide-api-develop (TS-OBS-METRICS-001) — Task infrastrukturalny (metryki): sloty ddd-modeling i pattern-fit (bez when:) weszły bez pracy domenowej, wszystkie 4 warstwy w layers_skip bo task to analiza + podział. Dodatkowo when: slotu strategy-fit nie ma słów obserwowaln/monitoring/telemetri/backend/SaaS, wszedł tylko przez trafienie po fragmencie wyrazu (dane).

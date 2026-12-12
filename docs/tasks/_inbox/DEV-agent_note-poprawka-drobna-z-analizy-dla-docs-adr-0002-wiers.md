@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-poprawka-drobna-z-analizy-dla-docs-adr-0002-wiers
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: scope
 sources:

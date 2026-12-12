@@ -37,8 +37,8 @@ sources:
   - analyze
 rule_ref: ANZ-GATE-INPUT-MISSING
 first_seen: 2026-10-17
-last_seen: 2026-11-12
-occurrences: 15
+last_seen: 2026-12-08
+occurrences: 17
 projects:
   - juz-ide-api-2
   - aegis-flow
@@ -49,6 +49,7 @@ projects:
   - juz-ide-mobile-app-2
   - juz-ide-mobile-app-1
   - juz-ide-api-8
+  - juz-ide-api-4
 reopened_at: 2026-10-20
 reopened_from_status: promoted
 ---
@@ -57,6 +58,8 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-12-08 juz-ide-mobile-app-1 (CONTENT-REPORT-CATEGORY-001) — verify-answer-sources odrzuca BRAND.md jako źródło (spoza lookup_order i kanonu), choć blok ./brand uznaje go za źródło prawdy; brak governance.canon w runtime.yml
+- 2026-12-02 juz-ide-api-4 (TS-GDPR-ENGAGEMENT-ACTIONS-ERASURE-001) — Stage threat-model: wyrażenie when: nie zawiera słów anonimizacja/art. 17/usunięcie konta, zadanie o czyszczeniu danych po art. 17 trafiło tylko przez ryzyko PII (luka w regexie).
 - 2026-11-12 juz-ide-api-8 (TS-TOOLING-HANDLER-NO-THROW-001) — runtime.yml: warstwa application i final_gate mają check 'conformance' (bramka z tools/conformance), a w projekcie tools/ zawiera tylko lint-ddd; brak tools/conformance i .claude/conformance.json (potwierdzone ls tools). Check conformance nie może się wykonać albo da fałszywy wynik
 - 2026-11-08 juz-ide-mobile-app-2 (STATE-SESSION-RESET-DASHBOARD-001) — knowledge.json wskazuje kolekcję code_juz_ide_mobile_app_2, której nie ma w indeksie knowledge-retriever (dostępne m.in. code_juz_ide_mobile_app); runtime.yml bez knowledge.collection; RAG pominięty
 - 2026-11-08 juz-ide-api-2 (TS-INFRA-MIGRATION-ORDER-GUARD-001) — Pole instruction z verify-answer-sources zwraca 'ok 2,3,4 · 1: odpowiedź' z separatorem '·', którego własny parser --reply nie rozumie (całość trafia do unparsed, wszystkie pytania w hold); działa separator ';'. Dodatkowo runtime.yml analyze.resolve.resolution_sink nie ma klucza tech, więc odpowiedzi domain: tech nie mają ścieżki utrwalenia (ANL-058)

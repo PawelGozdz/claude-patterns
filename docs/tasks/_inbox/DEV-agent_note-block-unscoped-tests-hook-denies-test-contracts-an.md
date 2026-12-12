@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-block-unscoped-tests-hook-denies-test-contracts-an
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: infra
 sources:

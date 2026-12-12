@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-emiter-config-approval-expiring-przy-starcie-api-i
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: plan
 sources:

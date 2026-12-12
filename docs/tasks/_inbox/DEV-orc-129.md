@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-129
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: agent_note
 category: plan
 sources:

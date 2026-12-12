@@ -1,6 +1,7 @@
 ---
 id: DEV-anz-stage-skipped
-status: proposed
+status: expired
+expired_at: 2026-12-07
 trigger: analyze_gate
 category: config
 sources:
