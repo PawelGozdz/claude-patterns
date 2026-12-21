@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-139-domain-d-vo-extends
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: infra
 sources:

@@ -34,8 +34,8 @@ sources:
   - analyze
 rule_ref: ANZ-LAYER-MISMATCH
 first_seen: 2026-10-12
-last_seen: 2026-12-10
-occurrences: 34
+last_seen: 2026-12-15
+occurrences: 37
 projects:
   - ai-gateway
   - framework-polityczny
@@ -61,6 +61,9 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-12-15 juz-ide-api-2 (TS-ARCH-CONSISTENCY-AUDIT-001) — Zadanie wyłącznie dokumentacyjne (audyt spójności): domain, application, infrastructure i testing bez pracy w kodzie, wszystkie cztery w layers_skip; /orchestrate operuje na warstwach kodu, a wynik to pliki zadań, luk i kolejki.
+- 2026-12-14 juz-ide-mobile-app-2 (APP-START-BOARD-001) — runtime.yml orchestrate.layers (blok clean-arch) ma dirs [domain/, application/, data/, presentation/], a nowe ekrany żyją w lib/ui/** i nie należą do żadnej warstwy; każda analiza musi obchodzić to przez units z jawnymi dirs
+- 2026-12-12 juz-ide-api-test (TS-TEST-SEC-LAB-BUNDLE-001) — warstwy orchestrate (domain/application/infrastructure/__tests__) nie obejmują narzędzi w test/ (.sh, .mjs, atrapy, seeder); plan rozpisany przez units z jawnymi dirs
 - 2026-12-10 framework-polityczny-fp011 (FP-011) — Task-parasol (rozbicie 13 pkt na FP-011a..d): kompozycja /analyze nie ma pojęcia parasola, units/layers_skip puste, /orchestrate FP-011 nie ma sensu
 - 2026-12-08 juz-ide-api-1 (TS-INFRA-RELEASE-003) — Zadanie CI/infra: when slotu threat-model (blok nestjs) nie trafia na sekrety wdrożeniowe i logi, a warstwy runtime.yml (domain/application/infrastructure/__tests__) nie mają katalogów na .github/, infra/, scripts/, docs/
 - 2026-12-08 juz-ide-api-test (TS-LOAD-DEFECTS-TRIAGE-001) — zadanie triage bez zmian w kodzie: kompozycja ddd/layers nie ma warstwy na prace dokumentacyjna (tabela w pliku taska + nowe taski), po approved /orchestrate nie ma czego wykonac

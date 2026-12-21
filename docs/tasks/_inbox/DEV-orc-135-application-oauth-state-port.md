@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-135-application-oauth-state-port
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: halt
 category: scope
 sources:

@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-cards-all-md-ma-1112-linii-33-9k-tokenow-i-prz
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: infra
 sources:

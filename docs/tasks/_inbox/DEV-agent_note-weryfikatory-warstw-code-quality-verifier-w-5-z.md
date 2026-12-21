@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-weryfikatory-warstw-code-quality-verifier-w-5-z
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: other
 sources:

@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-141-application-catch-rethrow-markers
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: no_go
 category: other
 sources:

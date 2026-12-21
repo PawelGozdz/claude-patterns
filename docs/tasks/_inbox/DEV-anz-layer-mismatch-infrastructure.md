@@ -16,8 +16,8 @@ sources:
   - analyze
 rule_ref: ANZ-LAYER-MISMATCH
 first_seen: 2026-10-24
-last_seen: 2026-12-04
-occurrences: 5
+last_seen: 2026-12-12
+occurrences: 6
 projects:
   - marketing-hub
   - grant-flow
@@ -31,6 +31,7 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-12-12 grant-flow (TS-MCP-002) warstwa `infrastructure` — runtime.yml orchestrate.layers: warstwa infrastructure obejmuje z serwera MCP tylko tools/mcp-server/src/tools/; http-client.ts, index.ts, __tests__ i README nie mają właściciela bez ręcznych units (powtórka z TS-MCP-001)
 - 2026-12-04 juz-ide-api-1 (TS-INFRA-RELEASE-002) warstwa `infrastructure` — runtime.yml orchestrate.layers: dirs 'infrastructure/' i '__tests__/' nie obejmują .github/workflows, infra/bicep, infra/scripts ani scripts/*.test.ts; task CI/CD wymaga units z jawnymi ścieżkami od korzenia repo, bez nich warstwa nie ma właściciela pracy
 - 2026-11-07 juz-ide-api-1 (TS-DEPS-002) warstwa `infrastructure` — TS-DEPS-002 (bump zależności + dokumentacja): warstwy domain/application/testing bez pracy, a pliki package.json, pnpm-lock.yaml i docs/ leżą poza dirs każdej warstwy (jednostka wymusza layer: infrastructure). Brak warstwy 'config/deps' w runtime.yml.
 - 2026-11-07 juz-ide-api-6 (TS-MOD-REPORT-INTAKE-001-engagement-report-to-moderation-queue) warstwa `infrastructure` — runtime.yml orchestrate.layers (domain/application/infrastructure/testing) nie ma warstwy na zmiany dokumentacji i reguł security wymagane przez AC1-AC6 (docs/security/rules/*, usunięcie pliku luki); jednostka docs-sync wpisana w warstwę infrastructure

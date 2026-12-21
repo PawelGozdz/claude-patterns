@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-153-application-handlers
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: plan
 sources:

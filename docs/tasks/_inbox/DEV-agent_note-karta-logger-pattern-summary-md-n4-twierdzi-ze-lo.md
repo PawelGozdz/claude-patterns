@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-karta-logger-pattern-summary-md-n4-twierdzi-ze-lo
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: pattern_card
 sources:

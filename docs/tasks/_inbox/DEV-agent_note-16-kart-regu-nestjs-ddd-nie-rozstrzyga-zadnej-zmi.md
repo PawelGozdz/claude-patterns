@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-16-kart-regu-nestjs-ddd-nie-rozstrzyga-zadnej-zmi
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: pattern_card
 sources:

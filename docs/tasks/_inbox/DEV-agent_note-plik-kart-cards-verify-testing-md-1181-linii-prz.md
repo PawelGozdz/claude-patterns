@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-plik-kart-cards-verify-testing-md-1181-linii-prz
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: other
 sources:

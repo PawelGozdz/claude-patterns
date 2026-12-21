@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-149-testing-group-post-fencing-tests
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: infra
 sources:

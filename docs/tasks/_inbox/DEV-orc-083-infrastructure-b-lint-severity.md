@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-083-infrastructure-b-lint-severity
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: plan
 sources:

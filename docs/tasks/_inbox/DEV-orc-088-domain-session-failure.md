@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-088-domain-session-failure
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: halt
 category: config
 sources:

@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-035-testing-tests-lint
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: no_go
 category: infra
 sources:

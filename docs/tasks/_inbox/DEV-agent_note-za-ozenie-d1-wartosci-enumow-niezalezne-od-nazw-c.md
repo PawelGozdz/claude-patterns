@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-za-ozenie-d1-wartosci-enumow-niezalezne-od-nazw-c
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: plan
 sources:

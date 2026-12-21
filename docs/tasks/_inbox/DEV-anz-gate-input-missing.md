@@ -37,8 +37,8 @@ sources:
   - analyze
 rule_ref: ANZ-GATE-INPUT-MISSING
 first_seen: 2026-10-17
-last_seen: 2026-12-08
-occurrences: 17
+last_seen: 2026-12-15
+occurrences: 19
 projects:
   - juz-ide-api-2
   - aegis-flow
@@ -50,6 +50,7 @@ projects:
   - juz-ide-mobile-app-1
   - juz-ide-api-8
   - juz-ide-api-4
+  - juz-ide-mobile-app-3
 reopened_at: 2026-10-20
 reopened_from_status: promoted
 ---
@@ -58,6 +59,8 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-12-15 juz-ide-api-2 (TS-ARCH-CONSISTENCY-AUDIT-001) — Korpus slotu strategy-fit w runtime.yml starszy niż drzewo: resolve-params drift true, 364 w migawce vs 373 na żywo (BDR-383, 384, 410 brak w migawce); zalecane materialize-runtime.mjs.
+- 2026-12-13 juz-ide-mobile-app-3 (APP-GLOBAL-ERRORS-001) — stage threat-model: when 'auth|pii|cross_context|public_api' nie trafia w zadanie o mapowaniu bledow dotykajace sciezki 401 i wylogowania (runtime.yml analyze.panel); potraktowane jak trafienie wg ANL-020; luka w regexie
 - 2026-12-08 juz-ide-mobile-app-1 (CONTENT-REPORT-CATEGORY-001) — verify-answer-sources odrzuca BRAND.md jako źródło (spoza lookup_order i kanonu), choć blok ./brand uznaje go za źródło prawdy; brak governance.canon w runtime.yml
 - 2026-12-02 juz-ide-api-4 (TS-GDPR-ENGAGEMENT-ACTIONS-ERASURE-001) — Stage threat-model: wyrażenie when: nie zawiera słów anonimizacja/art. 17/usunięcie konta, zadanie o czyszczeniu danych po art. 17 trafiło tylko przez ryzyko PII (luka w regexie).
 - 2026-11-12 juz-ide-api-8 (TS-TOOLING-HANDLER-NO-THROW-001) — runtime.yml: warstwa application i final_gate mają check 'conformance' (bramka z tools/conformance), a w projekcie tools/ zawiera tylko lint-ddd; brak tools/conformance i .claude/conformance.json (potwierdzone ls tools). Check conformance nie może się wykonać albo da fałszywy wynik

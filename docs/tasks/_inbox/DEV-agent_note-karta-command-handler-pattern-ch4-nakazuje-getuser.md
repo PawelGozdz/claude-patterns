@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-karta-command-handler-pattern-ch4-nakazuje-getuser
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: pattern_card
 sources:

@@ -13,7 +13,7 @@
       "trigger": "setup_drift"
     }
   },
-  "events": 12,
+  "events": 15,
   "host": "5a164d2d0145",
   "processes": {
     "audit": {
@@ -166,7 +166,7 @@
       }
     },
     "session": {
-      "costUsd": 0.613973,
+      "costUsd": 5.366739,
       "costUsdRetried": 0,
       "died": 0,
       "repairs": {
@@ -178,20 +178,20 @@
       "roles": {
         "session": {
           "causes": {},
-          "costUsd": 0.613973,
+          "costUsd": 5.366739,
           "durationMs": {
             "n": 0,
             "p50": null,
             "p90": null
           },
-          "n": 1,
+          "n": 4,
           "outcomes": {
-            "ok": 1
+            "ok": 4
           },
           "toolCalls": 0
         }
       },
-      "steps": 1,
+      "steps": 4,
       "stepsWithoutCost": 0,
       "verification": {
         "firstPassGo": 0,
@@ -201,6 +201,6 @@
   },
   "project": "juz-ide-blog",
   "runs": {},
-  "stepsTotal": 10,
+  "stepsTotal": 13,
   "v": 1
 }

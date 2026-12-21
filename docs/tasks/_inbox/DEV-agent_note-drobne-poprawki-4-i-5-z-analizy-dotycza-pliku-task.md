@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-drobne-poprawki-4-i-5-z-analizy-dotycza-pliku-task
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: scope
 sources:

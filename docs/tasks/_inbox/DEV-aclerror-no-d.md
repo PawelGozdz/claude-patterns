@@ -1,6 +1,7 @@
 ---
 id: DEV-aclerror-no-d
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: pattern_card
 sources:

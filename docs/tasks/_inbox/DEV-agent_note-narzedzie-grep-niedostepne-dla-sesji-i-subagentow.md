@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-narzedzie-grep-niedostepne-dla-sesji-i-subagentow
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: infra
 sources:

@@ -1148,10 +1148,37 @@ not that nobody looked.
   (`shared/infrastructure/feedback/repositories/feedback-erasure-kysely.repository.ts`, port
   `IFeedbackErasurePort`; hard DELETE of whole `feedback` rows by `user_id`,
   BR-FEEDBACK-ERASURE-001, BDR-314; the shared feedback area has no domain layer, so the port lives
-  next to `feedback.repository.ts` instead of `domain/repositories/`). A repository that DOES load and save an aggregate — even one
+  next to `feedback.repository.ts` instead of `domain/repositories/`). One more (juz-ide-api,
+  TS-REP-TAGS-002): `RatingTagSubjectErasureKyselyRepository` (context `reputation`, port
+  `IRatingTagSubjectErasureRepository`; DELETE by `rated_user_id` and detaching of `author_id`,
+  BR-REP-TAG-014). A repository that DOES load and save an aggregate — even one
   that also has an erasure method — is not covered by this entry: it extends the base (RP2).
   Each new adapter of this shape still needs a one-line mention under this entry (or its own
   entry when it deviates from conditions 1-5); the class annotation alone is not the record.
+
+- `EventCreatorErasureKyselyRepository` (RP2, juz-ide `community-communication` context,
+  `infrastructure/events/repositories/`, port `IEventCreatorErasureRepository` in
+  `domain/events/repositories/`, TS-UB-BLOCK-SUBJECT-ERASURE-001; Art. 17, ADR-0126,
+  BDR-160 pkt 2, BR-EVT-CREATOR-ERASURE-PERSISTENCE-001, BR-COMM-EVT-048) — hides the personal
+  events of an anonymized creator. Deviates from the one-write shape: inside the handler's
+  transaction it locks the matching `community_events` rows in `id` order, bumps their aggregate
+  versions, then marks them, drops the staged edit and overwrites the home or unclassified address
+  with the city (BDR-446). Which rows qualify (owner, personal events only) and which addresses are
+  overwritten are fixed in the adapter, as the port contract states (departs from condition 3).
+  Checked before accepting: separate port, the handler depends on it only, L2 test against a real
+  database, `// RP2-EXCEPTION:` annotation above the class. Outside a transaction the adapter falls
+  back to the injected `DATABASE_TOKEN` (autocommit), so the steps are then not atomic.
+
+- `LocalShareCreatorContentErasureKyselyRepository` (RP2, juz-ide `neighborhood-economy` context,
+  `infrastructure/shares/repositories/`, port `ILocalShareCreatorContentErasureRepository` in
+  `domain/shares/repositories/`, TS-GDPR-LOCAL-SHARES-ERASURE-FOLLOWUP-001; Art. 17, ADR-0126,
+  BDR-437, BR-LS-ERASURE-001, BR-LS-ERASURE-003) — erases what an anonymized creator left in local
+  shares. Deviates from the one-write shape: in one transaction it bumps aggregate versions, blanks
+  the creator's text on `local_shares`, cancels open claims and blanks rejection reasons. The
+  blanked columns, the claim statuses it touches and the system rejection reason it keeps are fixed
+  in the adapter (departs from condition 3). Checked before accepting: separate port, the handler
+  depends on it only, writes go through `TransactionHost.tx`, idempotent, L2 test against a real
+  database, `// RP2-EXCEPTION:` annotation above the class.
 
 ---
 

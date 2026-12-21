@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-062-application-throw-markers
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: blocked_by_prior
 category: plan
 sources:

@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-sonda-checks-dos-ownych-flutter-analyze-flutter
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: config
 sources:

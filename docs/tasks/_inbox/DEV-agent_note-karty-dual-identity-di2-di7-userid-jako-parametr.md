@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-karty-dual-identity-di2-di7-userid-jako-parametr
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: pattern_card
 sources:

@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-analiza-d4-sprawdzi-a-importerow-list-legacy-al
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: plan
 sources:

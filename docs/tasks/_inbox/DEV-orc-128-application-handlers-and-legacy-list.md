@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-128-application-handlers-and-legacy-list
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: scope
 sources:

@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-plik-kart-regul-1058-linii-ok-34k-tokenow-prze
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: budget
 sources:

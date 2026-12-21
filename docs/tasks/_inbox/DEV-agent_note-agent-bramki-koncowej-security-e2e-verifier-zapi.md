@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-agent-bramki-koncowej-security-e2e-verifier-zapi
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: other
 sources:

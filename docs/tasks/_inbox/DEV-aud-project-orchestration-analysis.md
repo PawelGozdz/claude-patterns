@@ -16,8 +16,8 @@ sources:
   - audit
 rule_ref: AUD-PROJECT-ORCHESTRATION-ANALYSIS
 first_seen: 2026-10-14
-last_seen: 2026-12-11
-occurrences: 39
+last_seen: 2026-12-15
+occurrences: 40
 projects:
   - juz-ide-blog
   - personal-blog
@@ -55,6 +55,7 @@ projects:
   - framework-polityczny-fp011
   - framework-polityczny-fp013
   - framework-polityczny-next-upgrade
+  - ai-gateway-agw
 reopened_at: 2026-11-09
 reopened_from_status: dismissed
 previous_dismissed_reason: >
@@ -71,6 +72,7 @@ previous_dismissed_reason: >
 
 ## Occurrences
 
+- 2026-12-15 ai-gateway-agw — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
 - 2026-12-11 framework-polityczny-next-upgrade — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
 - 2026-12-11 framework-polityczny-fp013 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali
 - 2026-12-11 framework-polityczny-fp011 — project-orchestration/analysis/TEMPLATE.md odbiega od centrali

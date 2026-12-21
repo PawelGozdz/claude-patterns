@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-066-infrastructure-lint-rule-scope
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: pattern_card
 sources:

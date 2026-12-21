@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-d28-kolumna-created-at-004-nie-istnieje-w-schem
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: plan
 sources:

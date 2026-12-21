@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-brak-speku-integracyjnego-wyscigu-dla-complete-cla
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: scope
 sources:

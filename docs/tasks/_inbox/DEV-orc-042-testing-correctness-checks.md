@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-042-testing-correctness-checks
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: agent_note
 category: scope
 sources:

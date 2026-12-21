@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-084-testing-catalog-tests
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: halt
 category: other
 sources:

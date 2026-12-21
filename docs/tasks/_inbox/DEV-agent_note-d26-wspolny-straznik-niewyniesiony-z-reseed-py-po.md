@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-d26-wspolny-straznik-niewyniesiony-z-reseed-py-po
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: scope
 sources:

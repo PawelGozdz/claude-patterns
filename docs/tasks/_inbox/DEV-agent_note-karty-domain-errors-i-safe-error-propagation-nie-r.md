@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-karty-domain-errors-i-safe-error-propagation-nie-r
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: pattern_card
 sources:

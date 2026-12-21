@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-131-testing-tests-moderation-notifications
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: no_go
 category: infra
 sources:

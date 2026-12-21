@@ -13,8 +13,8 @@ sources:
   - analyze
 rule_ref: ANZ-AGENT-MISSING
 first_seen: 2026-10-14
-last_seen: 2026-12-05
-occurrences: 14
+last_seen: 2026-12-12
+occurrences: 15
 projects:
   - ai-os-bot
   - aegis-flow
@@ -25,12 +25,14 @@ projects:
   - juz-ide-api-7
   - juz-ide-api-8
   - juz-ide-api
+  - grant-flow
 ---
 
 # DEV-anz-agent-missing
 
 ## Occurrences
 
+- 2026-12-12 grant-flow (TS-MCP-002) — analyze.panel stage threat-model wskazuje komendę /threat-model, nie agenta; stage robi główny agent. Regex when nie łapie polskich form (autoryzacji, model zagrożeń)
 - 2026-12-05 juz-ide-api (TS-TEST-LOAD-023) — slot impl-analysis (agent infrastructure-implementer) trafiony przez when (http, redis, outbox), a agenta brak wsrod dostepnych typow Agent w sesji
 - 2026-12-03 juz-ide-api-2 (TS-API-REACH-KANON-ALIGN-002) — Slot tech-analysis-specialist: agent ma tylko Read/WebFetch/WebSearch (bez Grep, Glob, Bash), więc nie sprawdził kodu; raport 2/15 wywołań, punkty o cache, blokadzie i wycenie pokrył architekt
 - 2026-11-24 juz-ide-api (TS-SEC-FAIL-CLOSED-INFRA-5XX-001) — slot ddd-modeling wskazuje agenta ddd-application-expert, którego nie ma na liście typów Agent w sesji (juz-ide-api-test); zastąpiony ecc:code-explorer

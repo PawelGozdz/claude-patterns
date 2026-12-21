@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-123-final-gate
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: no_go
 category: infra
 sources:

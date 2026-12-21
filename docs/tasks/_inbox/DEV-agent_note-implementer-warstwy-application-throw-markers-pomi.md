@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-implementer-warstwy-application-throw-markers-pomi
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: scope
 sources:

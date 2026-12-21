@@ -1,6 +1,7 @@
 ---
 id: DEV-anl-053-application-result-log
-status: proposed
+status: expired
+expired_at: 2026-12-21
 trigger: blocked_by_prior
 category: plan
 sources:

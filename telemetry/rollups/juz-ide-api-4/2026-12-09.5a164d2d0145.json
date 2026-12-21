@@ -473,16 +473,5 @@
     }
   },
   "stepsTotal": 75,
-  "tasks": {
-    "TS-INFRA-MAINTENANCE-MODE-001": {
-      "analyzeRuns": 1,
-      "costToGoUsd": 22.886967,
-      "costUsd": 22.897961,
-      "reachedGo": true,
-      "runs": 1,
-      "spanMs": 70315853,
-      "stepsWithoutCost": 1
-    }
-  },
   "v": 1
 }

@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-128-infrastructure-group-post-moderation-infra
-status: proposed
+status: expired
+expired_at: 2026-12-14
 trigger: agent_note
 category: plan
 sources:
