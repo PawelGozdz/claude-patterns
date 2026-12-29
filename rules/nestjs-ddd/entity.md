@@ -1,9 +1,3 @@
----
-paths:
-  - "**/domain/**/entities/**"
-  - "**/*.entity.ts"
----
-
 # Rule: Entity
 **Governs**: `patterns/domain/entity-pattern.md` (card: `entity-pattern_summary.md`)
 **Applies to**: `*.entity.ts` in `**/domain/**/entities/`

@@ -1,14 +1,3 @@
----
-paths:
-  - "**/repositories/**"
-  - "**/*.repository.ts"
-  - "**/infrastructure/acl/**"
-  - "**/migrations/**"
-  - "**/*geo*"
-  - "**/*spatial*"
-  - "**/*location*"
----
-
 # Rule: Geo-Spatial Query (PostGIS)
 **Governs**: `patterns/infrastructure/geo-spatial-query-pattern.md` (card: `geo-spatial-query-pattern_summary.md`)
 **Applies to**: any file containing `ST_*`, `<->`, or `&&` in executable SQL — query repositories,

@@ -1,9 +1,3 @@
----
-paths:
-  - "**/domain/value-objects/**"
-  - "**/*.vo.ts"
----
-
 # Rule: Value Object
 **Governs**: `patterns/domain/value-object-pattern.md` (card: `value-object-pattern_summary.md`)
 **Applies to**: `*.vo.ts` in `**/domain/value-objects/`

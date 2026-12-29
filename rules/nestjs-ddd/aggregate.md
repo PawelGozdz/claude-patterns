@@ -1,9 +1,3 @@
----
-paths:
-  - "**/domain/aggregates/**"
-  - "**/*.aggregate.ts"
----
-
 # Rule: Aggregate
 **Governs**: `patterns/domain/aggregate-pattern.md` (card: `aggregate-pattern_summary.md`)
 **Applies to**: `*.aggregate.ts` in `**/domain/aggregates/`

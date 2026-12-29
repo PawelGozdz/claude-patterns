@@ -1,10 +1,3 @@
----
-paths:
-  - "**/*error*.ts"
-  - "**/errors/**"
-  - "**/infrastructure/**/mappers/**"
----
-
 # Rule: Error Mapper (context IDomainErrorMapper)
 **Governs**: `patterns/cross-layer/domain-errors-pattern.md` (Anti-Pattern 5), `patterns/cross-layer/error-handler-chain-pattern.md` (DomainErrorHandler)
 **Applies to**: `*-error.mapper.ts` in `**/infrastructure/**/mappers/`; any new `export class XxxError extends ...` in `domain/**`

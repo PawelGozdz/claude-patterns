@@ -1,9 +1,3 @@
----
-paths:
-  - "**/domain/**"
-  - "**/application/**"
----
-
 # Rule: Result Pattern (Result<T>)
 **Governs**: `patterns/domain/aggregate-pattern.md`, `domain-service-pattern.md`, `patterns/application/*` (ADR-0013)
 **Applies to**: all domain and application code (`**/domain/**`, `**/application/**`)

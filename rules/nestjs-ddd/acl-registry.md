@@ -1,10 +1,3 @@
----
-paths:
-  - "**/infrastructure/acl/**"
-  - "**/application/ports/**"
-  - "**/*.adapter.ts"
----
-
 # Rule: ACL Registry (cross-context)
 **Governs**: `patterns/architecture/acl-registry-pattern.md` (card: `acl-registry-pattern_summary.md`) — ADR-0032, 0037
 **Applies to**: `*.adapter.ts` in `**/infrastructure/acl/`, consumer ports calling cross-context, module registration

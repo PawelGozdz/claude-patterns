@@ -1,9 +1,3 @@
----
-paths:
-  - "**/domain/services/**"
-  - "**/*.domain-service.ts"
----
-
 # Rule: Domain Service
 **Governs**: `patterns/domain/domain-service-pattern.md` (card: `domain-service-pattern_summary.md`)
 **Applies to**: `*.domain-service.ts` in `**/domain/services/`
