@@ -67,7 +67,9 @@ tests/flow-evals/library-reference-schema/results.jsonl
 # demo does not end up committed.
 screenshots/
 
-# Surowe zdarzenia telemetrii v1 — per maszyna, poza gitem (ADR 0012). Agregaty: telemetry/rollups/ (w gicie).
+# Surowe zdarzenia telemetrii v1 — per maszyna, poza gitem (ADR 0012). Agregaty dzienne też poza gitem
+# (2026-12-29, decyzja właściciela: zaśmiecały historię); powstają lokalnie przez telemetry-aggregate.mjs.
+telemetry/rollups/
 telemetry/events/
 # Stan otwartych przebiegów i agentów dla hooków telemetrii (ADR 0012, krok 3) — per maszyna, tymczasowy.
 telemetry/sessions/
