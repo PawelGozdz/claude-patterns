@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-plik-kart-final2-context-cards-all-md-2987-lini
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: infra
 sources:

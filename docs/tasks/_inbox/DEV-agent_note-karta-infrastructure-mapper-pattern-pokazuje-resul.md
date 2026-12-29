@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-karta-infrastructure-mapper-pattern-pokazuje-resul
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: pattern_card
 sources:

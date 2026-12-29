@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-krok-d7-pkt-3-dopisanie-7-kodow-do-list-organizat
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: scope
 sources:

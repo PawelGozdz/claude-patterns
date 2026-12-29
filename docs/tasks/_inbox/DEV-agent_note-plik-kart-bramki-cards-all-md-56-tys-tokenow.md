@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-plik-kart-bramki-cards-all-md-56-tys-tokenow
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: infra
 sources:

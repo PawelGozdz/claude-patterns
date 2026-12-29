@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-082-application-pin-query
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: blocked_by_prior
 category: other
 sources:

@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-importy-mappers-w-dwoch-specach-event-registratio
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: other
 sources:

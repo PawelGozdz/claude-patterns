@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-plik-kart-bramki-koncowej-cards-all-md-59k-to
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: infra
 sources:

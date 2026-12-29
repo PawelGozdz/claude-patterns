@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-082-infrastructure
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: halt
 category: infra
 sources:

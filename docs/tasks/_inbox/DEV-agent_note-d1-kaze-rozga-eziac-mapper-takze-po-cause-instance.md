@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-d1-kaze-rozga-eziac-mapper-takze-po-cause-instance
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: plan
 sources:

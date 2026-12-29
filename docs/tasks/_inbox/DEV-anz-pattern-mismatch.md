@@ -38,8 +38,8 @@ sources:
   - analyze
 rule_ref: ANZ-PATTERN-MISMATCH
 first_seen: 2026-10-10
-last_seen: 2026-12-05
-occurrences: 32
+last_seen: 2026-12-22
+occurrences: 33
 projects:
   - aegis-flow
   - ai-os-bot
@@ -55,6 +55,7 @@ projects:
   - juz-ide-api-8
   - juz-ide-mobile-app
   - juz-ide-api
+  - juz-ide-api-7
 reopened_at: 2026-11-07
 reopened_from_status: promoted
 ---
@@ -63,6 +64,7 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-12-22 juz-ide-api-7 (TS-SEC-PENTEST-AUTHZ-QUEUE-001) — application/quote-reservation-pattern.md jest wskazywany przez rules/nestjs-ddd/README.md i plik zadania, a w .claude/knowledge/patterns/application/ go nie ma
 - 2026-12-05 juz-ide-api (TS-TEST-LOAD-023) — .claude/knowledge/patterns w worktree _juz-ide-api-TS-TEST-LOAD-023 zawiera tylko katalog security; brak domain, application, cross-layer, testing, architecture (symlinki z setupu nieobecne), wzorce czytane z claude-patterns/patterns
 - 2026-12-03 juz-ide-api-5 (TS-GDPR-ERASURE-ROUTES-P2-STATE-001) — repository.md: brak ścieżki zatwierdzenia wyjątku UP7 i niejasna lokalizacja repozytoriów shared:* względem RP12/N7; 3 z 4 adapterów REMAINING-001 bez adnotacji RP2-EXCEPTION
 - 2026-11-27 juz-ide-api-8 (TS-SEC-SESSION-LOGOUT-AUDIT-001) — Karta audit-handler-pattern: AH1/AH2/AH3 każą dziedziczyć po BaseAuditHandler, a N6 każe audyt krytyczny puszczać przez outbox; brak osobnej reguły dla cienkiego handlera + outbox, który jest precedensem w docs/security/rules/audit.md (blokady, sprawy ze zgłoszeń, flagi ryzyka). Weryfikator warstwy application da fałszywe VETO na AH1.

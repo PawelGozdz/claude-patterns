@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-zadna-z-17-kart-nie-pokrywa-mechanizmu-procesora-k
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: pattern_card
 sources:

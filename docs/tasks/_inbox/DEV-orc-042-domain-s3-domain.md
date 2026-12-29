@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-042-domain-s3-domain
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: scope
 sources:

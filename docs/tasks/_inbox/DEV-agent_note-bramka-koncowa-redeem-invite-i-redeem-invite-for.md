@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-bramka-koncowa-redeem-invite-i-redeem-invite-for
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: scope
 sources:

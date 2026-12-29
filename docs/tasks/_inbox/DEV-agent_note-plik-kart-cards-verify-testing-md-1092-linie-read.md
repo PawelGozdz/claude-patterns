@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-plik-kart-cards-verify-testing-md-1092-linie-read
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: pattern_card
 sources:

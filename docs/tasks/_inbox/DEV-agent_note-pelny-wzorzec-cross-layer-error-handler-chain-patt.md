@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-pelny-wzorzec-cross-layer-error-handler-chain-patt
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: pattern_card
 sources:

@@ -34,8 +34,8 @@ sources:
   - analyze
 rule_ref: ANZ-LAYER-MISMATCH
 first_seen: 2026-10-12
-last_seen: 2026-12-15
-occurrences: 37
+last_seen: 2026-12-25
+occurrences: 39
 projects:
   - ai-gateway
   - framework-polityczny
@@ -61,6 +61,8 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-12-25 juz-ide-api-8 (TS-WINDOW-VERIFY-001) — zadanie przegladowe bez kodu: wszystkie warstwy orchestrate bez pracy, sloty panelu trafiaja po slowach
+- 2026-12-23 juz-ide-mobile-app-3 (AUTH-BETA-SEED-LOGIN-001) — runtime.yml: warstwa presentation ma dirs [presentation/], a ekrany i komponenty żyją w lib/ui/ — bez jednostek w analizie implementer prezentacji nie ma zakresu
 - 2026-12-15 juz-ide-api-2 (TS-ARCH-CONSISTENCY-AUDIT-001) — Zadanie wyłącznie dokumentacyjne (audyt spójności): domain, application, infrastructure i testing bez pracy w kodzie, wszystkie cztery w layers_skip; /orchestrate operuje na warstwach kodu, a wynik to pliki zadań, luk i kolejki.
 - 2026-12-14 juz-ide-mobile-app-2 (APP-START-BOARD-001) — runtime.yml orchestrate.layers (blok clean-arch) ma dirs [domain/, application/, data/, presentation/], a nowe ekrany żyją w lib/ui/** i nie należą do żadnej warstwy; każda analiza musi obchodzić to przez units z jawnymi dirs
 - 2026-12-12 juz-ide-api-test (TS-TEST-SEC-LAB-BUNDLE-001) — warstwy orchestrate (domain/application/infrastructure/__tests__) nie obejmują narzędzi w test/ (.sh, .mjs, atrapy, seeder); plan rozpisany przez units z jawnymi dirs

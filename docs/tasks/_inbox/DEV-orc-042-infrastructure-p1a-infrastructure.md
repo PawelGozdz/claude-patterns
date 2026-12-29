@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-042-infrastructure-p1a-infrastructure
-status: proposed
+status: expired
+expired_at: 2026-12-28
 trigger: agent_note
 category: scope
 sources:

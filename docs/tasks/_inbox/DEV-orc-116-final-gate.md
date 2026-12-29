@@ -16,8 +16,8 @@ sources:
   - orchestrate
 rule_ref: ORC-116
 first_seen: 2026-10-21
-last_seen: 2026-11-29
-occurrences: 4
+last_seen: 2026-12-23
+occurrences: 5
 projects:
   - juz-ide-blog
   - my-intelligence
@@ -31,6 +31,7 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-12-23 juz-ide-api-5 (TS-MOD-HIDDEN-DECISION-INTEGRITY-001) run `wf_879ac66a-c88` warstwa `final-gate` — Sonda bramki końcowej lint=skipped, a ESLint miał 3 błędy import/order, które przeszły do stagingu-kandydata
 - 2026-11-29 juz-ide-api-test (TS-TEST-LOAD-020) run `wf_63cec206-d3f` warstwa `final-gate` — Bramka końcowa NO_GO cause=machine: samo unverified_scope przy zielonych testach i konformancji; sonda typecheck=fail na database.types.ts:831 (poza diffem), lint i projectLint skipped mimo zadeklarowanych checks.finalGate (brak dowodu).
 - 2026-11-21 juz-ide-api-5 (TS-TOOLING-LINT-ZERO-ORG-PAY-CATALOG-001) run `wf_b3acb40c-78b` warstwa `final-gate` — Sonda bramki końcowej zwróciła lint=skipped mimo zadeklarowanych checks.finalGate; kryterium zadania zero trafień (lint-files.mjs) nie ma mechanicznej bramki w sondzie, 9 trafień wyszło dopiero z ręcznego polecenia bramki.
 - 2026-11-11 my-intelligence (TS-072) run `wf_59a7e6b4-a3d` warstwa `final-gate` — Sonda bramki końcowej zwróciła tests/typecheck/conformance jako skipped, choć jej tail pokazywał EXIT:0 dla sześciu komend (pytest -k vuln, migrate --dry-run, flake8, py_compile); NO_GO machine z samego unverified_scope. Obejście: --overrides checks.finalGate zawężone do pytest + flake8, nowy przebieg.
