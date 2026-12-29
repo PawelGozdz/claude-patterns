@@ -1,3 +1,9 @@
+---
+paths:
+  - "**/migrations/**"
+  - "**/*.sql"
+---
+
 # Database Migrations — Expand/Contract & Irreversibility
 
 > Added by TS-INFRA-RELEASE-001 (trunk-based CI/CD: every merge to `main` deploys and migrates

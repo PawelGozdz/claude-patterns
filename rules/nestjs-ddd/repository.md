@@ -1,3 +1,15 @@
+---
+paths:
+  - "**/infrastructure/repositories/**"
+  - "**/infrastructure/persistence/**"
+  - "**/domain/repositories/**"
+  - "**/*.repository.ts"
+  - "**/*.cron.ts"
+  - "**/*.scheduler.ts"
+  - "**/*.job.ts"
+  - "**/application/services/**"
+---
+
 # Rule: Repository
 **Governs**: `patterns/infrastructure/repository-pattern.md` (card: `repository-pattern_summary.md`), `mapper-pattern.md`
 **Applies to**: `*.repository.ts` in `**/infrastructure/repositories|persistence/`; ports in `**/domain/repositories/`; RP12/N7 additionally cover `*.cron.ts`/`*.scheduler.ts`/`*.job.ts` under `**/infrastructure/**` and services in `**/application/services/`

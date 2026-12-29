@@ -1,3 +1,9 @@
+---
+paths:
+  - "**/cli/**"
+  - "**/*.cli.ts"
+---
+
 # Rule: CLI Runner (one-off / operational job)
 **Governs**: wzorzec runnera jednorazowego (backfill, repair, migracja danych) uruchamianego poza procesem API — w projekcie: `src/app/cli/<job>/` (przykłady: `repair-disclosed-point-projections/`, `backfill-target-area-from-disclosed-point/`), `src/contexts/geographic-auth/infrastructure/cli/` (backfill home points, do przeniesienia do `src/app/cli/`), `src/shared/database/migrations/cli.ts`
 **Applies to**: `*.cli.ts`, `*-cli.module.ts` / `*.module.ts` pod `**/cli/**`; każdy command handler, który nie ma wejścia HTTP ani crona, oraz jego binding portu

@@ -10,6 +10,9 @@ and none of it is instruction — it is history.
 
 ## [Unreleased]
 
+### Changed
+- Mniejszy kontekst startowy i tańsza eksploracja (2026-12-29, TASK-CONTEXT-DIET-001). Reguły `rules/nestjs-ddd` (bez `README.md`) i `rules/common/database-migrations.md` mają `paths:`, więc ładują się przy pracy z pasującym plikiem, a nie na starcie każdej sesji. Hook `explore-model-guard`: `Explore` na haiku, `ecc:code-explorer` bez opusa.
+
 ### Removed
 - `TEAM-STATE.md` przestaje być częścią systemu PM (2026-12-03, TASK-PM-TEAMSTATE-DROP-001). Hook `session-start-pm.js` wstrzykiwał go w całości (ok. 100 KB, ok. 25 tys. tokenów) do każdej nowej sesji, a w telemetrii plik był ostatnio czytany 7.11 i zapisywany 14.11. Hook usunięty razem z wpisem `SessionStart` w `hooks.json`; szablon `templates/project-orchestration/TEAM-STATE.md` usunięty. Znacznik projektu PM w `statusline-pm.js`, `security-impl-feedback.js` i `setup-project.sh` to teraz `project-orchestration/tasks/` (hooki) i `KANBAN.md` (setup). Aktywny task bierze się wyłącznie z `tasks/`. `/pm-status` liczy ze `tasks-digest`, `/pulse` nie zapisuje już żadnego dashboardu poza KANBAN, agenci tech-lead i product-owner raportują zamiast dopisywać do pliku. Pliki `TEAM-STATE.md` w instancjach nie są już czytane przez nic i można je usunąć.
 

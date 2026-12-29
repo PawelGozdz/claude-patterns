@@ -2,7 +2,7 @@
   "_comment": "Sufity kontekstu (bajty) = stan z przechwycenia + 5%. Generowane: node scripts/context-bill.mjs --capture. Legalny wzrost = przechwycenie w tym samym commicie co zmiana. Nie edytuj ręcznie.",
   "schema": 1,
   "margin_pct": 5,
-  "totals": {"catalog_bytes":149824},
+  "totals": {"catalog_bytes":150182},
   "items": {
     "agents/stacks/astro-static/astro-implementer.md": {"catalog_bytes":447,"body_bytes":1968},
     "agents/stacks/astro-static/content-reviewer.md": {"catalog_bytes":453,"body_bytes":7276},
@@ -110,6 +110,7 @@
     "skills/decision-frameworks/adr/SKILL.md": {"catalog_bytes":70,"body_bytes":7537},
     "skills/decision-frameworks/regex-vs-llm/SKILL.md": {"catalog_bytes":185,"body_bytes":6578},
     "skills/decision-frameworks/search-first/SKILL.md": {"catalog_bytes":161,"body_bytes":6817},
+    "skills/decision-frameworks/three-chairs/SKILL.md": {"catalog_bytes":481,"body_bytes":6568},
     "skills/design-system/canvas-backup/SKILL.md": {"catalog_bytes":378,"body_bytes":2830},
     "skills/design-system/design-audit/SKILL.md": {"catalog_bytes":464,"body_bytes":3365},
     "skills/design-system/design-tokens/SKILL.md": {"catalog_bytes":285,"body_bytes":6160},

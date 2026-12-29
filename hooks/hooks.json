@@ -33,6 +33,16 @@
         "description": "Deny git commit/push/rebase/tag/merge/stash/reset/restore/checkout from SUBAGENTS while an /orchestrate run is active (fresh .claude/run-state/orchestrating.json). The run ends 'staged, not committed' (ORC-094); the main session is never blocked."
       },
       {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/explore-model-guard.js\""
+          }
+        ],
+        "description": "Explore runs on haiku; ecc:code-explorer never on opus/fable. Off: EXPLORE_MODEL_GUARD=off."
+      },
+      {
         "matcher": "Workflow",
         "hooks": [
           {

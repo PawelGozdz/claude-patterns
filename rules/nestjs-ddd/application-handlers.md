@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/application/**/*.ts"
+---
+
 # Rule: Application Handlers (Command / Query)
 **Governs**: `patterns/application/command-handler-pattern.md`, `query-handler-pattern.md`, `application-service-pattern.md`, `command-handler-queue-port-pattern.md`
 **Applies to**: `*.handler.ts` in `**/application/commands|queries/`, `*.service.ts` in `**/application/services/`

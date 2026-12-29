@@ -174,7 +174,7 @@ commands:
 
 skills:
   total_categories: 24
-  total_skills: 203  # 58 internal + 42 vendored marketing + 91 vendored finance + 12 vendored legal
+  total_skills: 204  # 59 internal + 42 vendored marketing + 91 vendored finance + 12 vendored legal
   orchestration_skills:
     - pulse
     - pm-status
@@ -277,7 +277,7 @@ skills:
     jurisdictions_supported: ["PL", "EU general", "US", "UK", "FR (limited)"]
 
 hooks:
-  total: 52  # 49 .js + 3 .sh, płasko w hooks/ (lib/ to kod dzielony, nie osobne hooki); 53→42 po K98/K99 (ADR 0009); +2 telemetry-agent-start/-stop (ADR 0012); +1 workflow-metrics-stop (OBS-007); +1 check-test-implementer-scope (TASK-ENGINE-GUARDRAILS-001); +2 inject-implementer-rule-cards, remind-verifier-after-manual-implementer (TASK-AGENT-MANUAL-SPAWN-RULES-001); +1 block-unscoped-tests (ORC-149); +1 session-usage-log (K6, TASK-COST-CONTEXT-001); -1 session-start-pm (TASK-PM-TEAMSTATE-DROP-001)
+  total: 53  # 50 .js + 3 .sh, płasko w hooks/ (lib/ to kod dzielony, nie osobne hooki); 53→42 po K98/K99 (ADR 0009); +2 telemetry-agent-start/-stop (ADR 0012); +1 workflow-metrics-stop (OBS-007); +1 check-test-implementer-scope (TASK-ENGINE-GUARDRAILS-001); +2 inject-implementer-rule-cards, remind-verifier-after-manual-implementer (TASK-AGENT-MANUAL-SPAWN-RULES-001); +1 block-unscoped-tests (ORC-149); +1 session-usage-log (K6, TASK-COST-CONTEXT-001); -1 session-start-pm (TASK-PM-TEAMSTATE-DROP-001); +1 explore-model-guard (TASK-CONTEXT-DIET-001)
 
 templates:
   stack_presets: 10
