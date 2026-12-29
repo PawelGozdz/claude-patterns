@@ -1180,6 +1180,16 @@ not that nobody looked.
   depends on it only, writes go through `TransactionHost.tx`, idempotent, L2 test against a real
   database, `// RP2-EXCEPTION:` annotation above the class.
 
+- `ErasureReapplyKyselyRepository` (RP2, juz-ide shared area,
+  `shared/infrastructure/erasure-registry/repositories/erasure-reapply-kysely.repository.ts`, port
+  `IErasureReapplyStore`, TS-SEC-KEY-CUSTODY-HARDENING-001, ADR-0302,
+  BR-SHARED-ERASURE-REGISTRY-REAPPLY-001) — restore procedure: queues erasures again with one
+  `INSERT ... ON CONFLICT DO UPDATE` on `gdpr_anonymization_requests`; no aggregate, events or
+  version. Deviates from conditions 2 and 3: the shared area has no domain layer, so the separate
+  port lives in `shared/infrastructure/erasure-registry/erasure-reapply-store.ts` instead of
+  `domain/repositories/`, and the adapter fixes the request status values and the `completed`
+  filter.
+
 ---
 
 ## 📚 References
