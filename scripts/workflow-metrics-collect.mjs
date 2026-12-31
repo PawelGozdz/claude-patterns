@@ -168,6 +168,7 @@ export function collectRun({ wfPath, wf: wfParsed, runDir, fallbackAgentsDir, pr
       ...(transcript && transcript.turns > 0 ? { turns: transcript.turns, firstTurnTokens: transcript.firstTurnTokens } : {}),
       outcome, reason,
       ...(ruleHits ? { ruleHits } : {}),
+      ...externalReviewFields(wf, a.label),
       ...verdictFields,
       ...(rescue ? { rescue } : {}),
       ...(rulesChecked !== null ? { rulesChecked } : {}),
@@ -239,6 +240,25 @@ export function sanitizePlan(raw) {
 // narzędzia Workflow, nie TS-ID — prawdziwy task siedzi w `result.taskId` (350/417 przebiegów).
 // Kanoniczny skrypt nie kończy się HALT-em na poziomie przebiegu (409/417 to `STAGE_NOT_COMMIT`),
 // a `result.escalatedAt` nie istnieje — o tym, czy praca przeszła, mówi werdykt bramki końcowej.
+// TASK-MULTI-AGENT-007: krok `<warstwa>-agy-review-<próba>` uruchamia zewnętrzny model; dostawcę, model i tokeny
+// niesie wynik przebiegu (`report.agyReview`), nie agent-pośrednik (haiku), który tylko woła skrypt.
+export function externalReviewFields(wf, label) {
+  const m = String(label || '').match(/^(.+)-agy-review-(\d+)$/);
+  const entry = m && (wf?.result?.agyReview?.layers ?? []).find((e) => e.layer === m[1] && e.attempt === Number(m[2]));
+  if (!entry) return {};
+  const count = (v) => (Number.isInteger(v) ? v : null);
+  const text = (v) => (typeof v === 'string' ? v.slice(0, 80) : null);
+  return {
+    external: {
+      provider: text(entry.provider) ?? 'agy', model: text(entry.model), tier: text(entry.tier), tierReason: text(entry.tierReason),
+      status: entry.status === 'reviewed' ? 'reviewed' : 'skipped', reason: text(entry.reason),
+      findings: Array.isArray(entry.findings) ? entry.findings.length : 0,
+      confirmed: count(entry.confirmed), rejected: count(entry.rejected), durationSeconds: count(entry.durationSeconds),
+      tokensIn: count(entry.usage?.input_tokens), tokensOut: count(entry.usage?.output_tokens), tokensTotal: count(entry.usage?.total_tokens),
+    },
+  };
+}
+
 export function runResultFields(wf) {
   const r = wf && typeof wf.result === 'object' && wf.result ? wf.result : {};
   return {

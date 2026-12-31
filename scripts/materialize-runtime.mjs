@@ -194,6 +194,21 @@ const verifierScope = proj.project?.verifier_scope ?? null;
 if (verifierScope !== null && !VERIFIER_SCOPES.includes(verifierScope))
   fail(`project.yml: verifier_scope ${JSON.stringify(verifierScope)} — dozwolone: ${VERIFIER_SCOPES.join(' | ')} (albo usuń klucz)`);
 
+// TASK-MULTI-AGENT-002 (ORC-183): `project.agy_review: true` = `agy` recenzuje fazy /analyze i /orchestrate. Brak klucza
+// i `false` = runtime.yml bez jednej linii różnicy.
+const agyReview = proj.project?.agy_review ?? false;
+if (typeof agyReview !== 'boolean') fail(`project.yml: agy_review ${JSON.stringify(agyReview)} — dozwolone: true | false (albo usuń klucz)`);
+
+// TASK-MULTI-AGENT-007: `project.delegation.review` → runtime.yml `delegation`. Brak klucza = runtime.yml bez różnicy.
+const delegation = proj.project?.delegation ?? null;
+if (delegation !== null) {
+  const review = delegation?.review;
+  const valid = Object.keys(delegation).join() === 'review' && review?.provider === 'agy' &&
+    [undefined, 'auto', 'light', 'medium', 'heavy'].includes(review.tier) &&
+    Object.keys(review).every((k) => ['provider', 'tier', 'model'].includes(k));
+  if (!valid) fail(`project.yml: delegation ${JSON.stringify(delegation)} — dozwolone: { review: { provider: agy, tier?: auto | light | medium | heavy, model? } }`);
+}
+
 // ── aliasy + rozwinięcie ───────────────────────────────────────────────────
 const aliasPath = join(REPO, 'blocks/_aliases.yml');
 const aliasSrc = existsSync(aliasPath) ? readFileSync(aliasPath, 'utf8') : '';
@@ -678,7 +693,7 @@ const generatorSrc = readFileSync(fileURLToPath(import.meta.url), 'utf8');
 const inputsDigest = () => createHash('sha256')
   .update(blocks.map((b) => b.src).join('\n') + aliasSrc + JSON.stringify([...paramsOut]) + JSON.stringify([...paramPatternsOut]) + JSON.stringify(taxonomy) +
     // ORC-181: zmiana `verifier_scope` w project.yml musi unieważnić runtime.yml (audyt widzi rozjazd); bez klucza hash jak dotąd.
-    (verifierScope !== null ? '\nverifier_scope:' + verifierScope : ''));
+    (verifierScope !== null ? '\nverifier_scope:' + verifierScope : '') + (agyReview ? '\nagy_review:true' : '') + (delegation ? '\ndelegation:' + JSON.stringify(delegation) : ''));
 const hash = inputsDigest().update(generatorSrc).digest('hex').slice(0, 12);
 
 // `inputs_hash` = ten sam hash BEZ źródła generatora (2026-10-10). Incydent: każda edycja
@@ -904,6 +919,16 @@ if (verifierScope !== null) {
   vsNode.comment = ' project.yml → verifier_scope: full | completeness (zakres oceny weryfikatora warstwy, ORC-181)';
   doc.set('verifier_scope', vsNode);
 }
+if (agyReview) {
+  const agyNode = doc.createNode(true);
+  agyNode.comment = ' project.yml → agy_review: agy recenzuje fazy /analyze i /orchestrate (ORC-183)';
+  doc.set('agy_review', agyNode);
+}
+if (delegation) {
+  const delegationNode = doc.createNode(delegation);
+  delegationNode.commentBefore = ' project.yml → delegation: kto recenzuje fazy /analyze i /orchestrate (TASK-MULTI-AGENT-007)';
+  doc.set('delegation', delegationNode);
+}
 // Rejestr języka dla tekstu, który czyta CZŁOWIEK (otwarte pytania, synteza, raport
 // końcowy, uzasadnienia decyzji). NIE jest kluczem bloku: stack nie ma zdania o tym,
 // jakim językiem mówi się do użytkownika — to cecha odbiorcy, nie frameworka. Dlatego
@@ -969,6 +994,8 @@ for (const [key, src] of [
   ['params_globs', ' wzorce parametrów (glob/wykluczenia) — /analyze rozwija je w chwili startu'],
   ['knowledge', ' project.yml → knowledge_collection'],
   ['verifier_scope', null],
+  ['agy_review', null],
+  ['delegation', null],
   ['human_voice', ' język tekstu dla człowieka; nadpisz w project.yml → human_voice'],
   ['taxonomy', ' rdzeń blocks/_taxonomy.yml + .claude/taxonomy.yml projektu'],
   ['verification', verification ? ` source: ${verification.source}` : null],

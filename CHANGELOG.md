@@ -10,6 +10,12 @@ and none of it is instruction — it is history.
 
 ## [Unreleased]
 
+### Added
+- Delegowanie recenzji (2026-12-30, TASK-MULTI-AGENT-007, część 1). `runtime.yml → delegation.review: {provider: agy, tier}` włącza recenzenta w `/analyze` i `/orchestrate`; poziom `auto` dobiera `agy-review.mjs`, mapowanie w `config/model-tiers.json`. W sesji herdr recenzja biegnie w osobnej zakładce `agy-review` tego samego space. Telemetria: `step.external` (dostawca, model, poziom, tokeny, zarzuty potwierdzone i odrzucone), rola `external-review`. `project.yml → project.delegation` materializuje się do `runtime.yml`. Pominięta recenzja kończy się pytaniem, czy recenzować przez Claude (`docs/agy-review-fallback.md`). Każde uruchomienie `agy` trafia też do `~/.claude/metrics/agy-review.jsonl` (projekt, task, faza, model, poziom, tokeny, liczba zarzutów).
+
+### Added
+- `agy` jako recenzent faz, domyślnie wyłączony (2026-12-29, TASK-MULTI-AGENT-002, ORC-183 / ANL-064). Włączenie: `project.agy_review: true` w `project.yml`, `--overrides {"agyReview": true}` dla `/orchestrate`, `--agy-review` dla `/analyze`. `scripts/agy-review.mjs` uruchamia `agy` tylko do odczytu na migawce śledzonych plików bez `.env`; weryfikator Claude potwierdza albo odrzuca każdy zarzut. Brak recenzji nie zatrzymuje fazy, raport o nim mówi. Eval: `tests/flow-evals/agy-review/run.js` (atrapa `agy`).
+
 ### Changed
 - Mniejszy kontekst startowy i tańsza eksploracja (2026-12-29, TASK-CONTEXT-DIET-001). Reguły `rules/nestjs-ddd` (bez `README.md`) i `rules/common/database-migrations.md` mają `paths:`, więc ładują się przy pracy z pasującym plikiem, a nie na starcie każdej sesji. Hook `explore-model-guard`: `Explore` na haiku, `ecc:code-explorer` bez opusa.
 

@@ -476,7 +476,8 @@ function applyOverrides(out, overrides, path = '') {
     // więc to nadpisanie byłoby ciche i nieskuteczne (aegis-flow TS-019: wznowienie z cache).
     if (here === 'checks.byLayer') die(EXIT.USAGE, '--overrides checks.byLayer: widok pomocniczy, sonda go nie czyta — użyj `layers: { "<id warstwy>": { "checks": [...] } }`');
     const open = OPEN_OVERRIDE_KEYS.has(path.split('.')[0] || k);
-    if (!(k in out) && !open) die(EXIT.USAGE, `--overrides: nieznany klucz \`${here}\` — wyjście prepare go nie ma (literówka?)`);
+    // ORC-183: `agyReview` celowo nie ma wartości domyślnej w wyjściu (wyłączone = args bajt w bajt jak przed opcją).
+    if (!(k in out) && !open && here !== 'agyReview') die(EXIT.USAGE, `--overrides: nieznany klucz \`${here}\` — wyjście prepare go nie ma (literówka?)`);
     result[k] = isObj(v) && isObj(out[k]) ? applyOverrides(out[k], v, here) : v;
   }
   return result;
@@ -1229,6 +1230,20 @@ function main() {
       out.warnings.push(`verifySample ${JSON.stringify(p)} poza przedziałem (0, 1) — opcja wyłączona, weryfikator działa na każdej warstwie`);
       out.verifySample = null;
     }
+  }
+  // ORC-183 (TASK-MULTI-AGENT-002): recenzent `agy`. Włącza runtime.yml `agy_review: true` albo `--overrides`; `false` wyłącza.
+  // TASK-MULTI-AGENT-007: `delegation.review: { provider: agy, tier }` to to samo co `agy_review`, z poziomem modelu.
+  const delegated = runtime.delegation?.review;
+  if (delegated && delegated.provider !== 'agy') out.warnings.push(`delegation.review.provider ${JSON.stringify(delegated.provider)}: nieobsługiwany — recenzja wyłączona`);
+  if (runtime.delegation?.implement && runtime.delegation.implement.provider !== 'claude') out.warnings.push('delegation.implement: jeszcze nieobsługiwane — implementuje Claude');
+  const fromDelegation = delegated?.provider === 'agy' ? { tier: delegated.tier ?? 'auto', ...(delegated.model ? { model: delegated.model } : {}) } : undefined;
+  const agy = out.agyReview ?? fromDelegation ?? runtime.agy_review ?? false;
+  delete out.agyReview;
+  if (agy === true || (typeof agy === 'object' && agy !== null && !Array.isArray(agy))) {
+    out.agyReview = { ...(agy === true ? {} : agy), tool: join(REPO_ROOT, 'scripts', 'agy-review.mjs') };
+    out.warnings.push('agy_review: diff każdej weryfikowanej warstwy i śledzone pliki repo (bez .env i kluczy) trafiają do zewnętrznego modelu przez `agy`; recenzja doradza, werdykt wydaje weryfikator (ORC-183)');
+  } else if (agy !== false) {
+    out.warnings.push(`agyReview ${JSON.stringify(agy)}: oczekiwane true, false albo {"model","timeoutS"} — recenzja wyłączona`);
   }
   // ORC-181: wartość po `--overrides` też musi być znana (literówka w pilocie nie może zostawić pełnego zakresu bez śladu).
   out.verifierScope = verifierScopeOf(out.verifierScope, '--overrides verifierScope');

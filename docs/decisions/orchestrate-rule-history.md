@@ -3309,3 +3309,18 @@ Lint WL6 ostrzega przed `git diff` bez `--stat/--name-only/--numstat` (incydent 
 **Czego nie wiem.** Czy zmiana A dotyka tych 23 kroków: telemetria nie niesie rozmiaru zakresu, a warstwy zakreślone katalogami dostają w pierwszej próbie nadal 40. Czy opłaca się kosztowo: krok, który i tak padnie, kosztuje na 80 wywołaniach ok. dwa razy tyle, więc zmiana się zwraca, gdy ponad połowa kroków padających na 40 kończy się poniżej 80; nie zmierzono. Czy próg 80% (32 z 40) nie skraca pracy udanych implementerów (p90 = 41, więc ponad 10% przekracza 32 wywołania). Czy agent trzyma się progu: testy sprawdzają tekst promptu na atrapie. `typecheckErrors` jest ograniczone przez `head -60`.
 
 **Claim.** Krok implementera dostaje limit `min(80, 40 + 2 × (n − 10))` wywołań, gdy zakres wymienia z nazwy lub poprzednia próba zmieniła `n` > 10 plików, a bez takiego zakresu i bez jawnego `budgets.implement` dokładnie 40; ten sam limit i próg ostrzegawczy 80% są w prompcie; czerwony typecheck sondy niesie w `step.checks` do 20 plików i liczbę błędów, a zielony i `skipped` nie dostają nowych pól.
+
+### ORC-183 — `agy` jako recenzent fazy, opcja domyślnie wyłączona (2026-12-29)
+
+Decyzja właściciela (TASK-MULTI-AGENT-002): infrastruktura pod wielu agentów, pilot w juz-ide-api-test. `agy` doradza, werdykt
+wydaje Claude. Recenzja analizy w próbie: ok. 6 min, 500 tys. tokenów, 6 zarzutów, część trafnych. Skrypt pracuje w tle,
+a agent sondy dopytuje co najwyżej po 100 s, bo Workflow ubija agentów bez postępu, a próg nie jest udokumentowany.
+Wynik recenzji jest pamiętany po treści diffu, więc ponowna weryfikacja tego samego kodu nie płaci drugi raz. Bramka
+końcowa nie ma recenzji: warstwy to fazy, a całość zmiany ocenia weryfikator. Potwierdzony zarzut pominięty na liście
+naruszeń silnik dopisuje sam i zamienia GO na NO_GO.
+
+### ANL-064 — recenzja `agy` przed bramką akceptacji (2026-12-29)
+
+Ten sam krok w `/analyze` (artefakt i plik taska), tylko przy `agy_review` albo `--agy-review`. Wyłączona opcja to zero
+wywołań i zero śladu; to reguła promptu, więc kodem da się sprawdzić tylko skrypt i wyjście `prepare`.
+
