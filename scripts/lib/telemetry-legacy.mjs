@@ -50,6 +50,9 @@ const KEYWORD_ROLES = [
 
 export function parseStepLabel(label) {
   const s = String(label || '');
+  // Przed CANONICAL i słowami kluczowymi: „review” w etykiecie zaliczałoby recenzję zewnętrzną do weryfikatora.
+  const ext = s.match(/^(.+)-agy-review-(\d+)$/);
+  if (ext) return { group: ext[1], unit: 'agy-review', role: 'external-review', round: Number(ext[2]), canonical: true };
   let m = s.match(CANONICAL);
   if (m) return { group: m[1], unit: m[2], role: ROLE_OF[m[3]], round: m[4] ? Number(m[4]) : null, canonical: true };
   m = s.match(FINAL);
@@ -199,6 +202,7 @@ export function legacyRunToEvents({ steps = [], run = null, project, siblings = 
         ...(ruleHits ? { ruleHits } : {}),
         ...(rulesChecked !== null ? { rulesChecked } : {}),
         ...(checks ? { checks } : {}),
+        ...(s.external ? { external: s.external } : {}),
         ...delegationFields,
       },
       outcome,

@@ -31,7 +31,8 @@ const sessions = createRequire(import.meta.url)('../hooks/lib/telemetry-sessions
 
 const COMMANDS = { 'run-start': 'run.start', step: 'step.end', 'run-end': 'run.end' };
 const FLAGS = new Set(['process', 'project', 'run-id', 'task', 'plan', 'step-id', 'group', 'role',
-  'agent', 'model', 'attempt', 'fixes', 'outcome', 'cause', 'tool-calls', 'duration-ms', 'cost-usd']);
+  'agent', 'model', 'attempt', 'fixes', 'outcome', 'cause', 'tool-calls', 'duration-ms', 'cost-usd',
+  'provider', 'tier', 'review-status', 'findings', 'confirmed', 'rejected', 'duration-seconds', 'tokens-in', 'tokens-out', 'tokens-total']);
 
 function die(msg) {
   process.stderr.write(`✘ telemetry-emit: ${msg}\n`);
@@ -93,6 +94,11 @@ function buildFields(cmd, o) {
     fields.step = compact({
       id: o['step-id'], group: o.group, role: o.role, agent: o.agent, model: o.model,
       attempt: int(o.attempt), fixes: o.fixes,
+      external: o.provider ? compact({
+        provider: o.provider, model: o.model, tier: o.tier, status: o['review-status'], findings: int(o.findings),
+        confirmed: int(o.confirmed), rejected: int(o.rejected), durationSeconds: int(o['duration-seconds']),
+        tokensIn: int(o['tokens-in']), tokensOut: int(o['tokens-out']), tokensTotal: int(o['tokens-total']),
+      }) : undefined,
     });
   }
   return fields;

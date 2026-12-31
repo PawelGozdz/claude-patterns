@@ -7,7 +7,7 @@ description: |
   analizy i kończy wg `analyze.exit` (PAUSE = twarda bramka approval, wnosi ją
   blok ddd/core). NIGDY nie implementuje.
 
-  Usage: /analyze <TASK-ID> [--resume]
+  Usage: /analyze <TASK-ID> [--resume] [--agy-review]
 tools: Task, Read, Write, Edit, Grep, Glob, Bash
 disallowedTools: MultiEdit, NotebookEdit
 ---
@@ -33,6 +33,7 @@ w `docs/decisions/orchestrate-rule-history.md`, sekcja „reguły ANL".
 1.b otwarte pytania    → tylko z `analyze.resolve` (ANL-054..056, 060, niżej)
 2.  artefakt           → project-orchestration/analysis/{TASK-ID}.analysis.md (jedyny Write)
 2.a frontmatter        → verify-answer-sources.mjs <artefakt> --check-frontmatter, ZAWSZE (ANL-061)
+2.b recenzja agy       → TYLKO przy włączonej opcji (ANL-064); wyłączona = kroku nie ma
 3.  wyjście            → analyze.exit: PAUSE = STOP i czekaj na człowieka
 3.a telemetria: koniec → telemetry-emit run-end (przed STOP z kroku 3)
 3.b/3.c pytania, odpowiedź, utrwalenie → niżej (ANL-040/057/058)
@@ -147,6 +148,11 @@ w `## Uwagi`. Wejściem są tylko artefakty przebiegu — nie transkrypt rozmowy
 
 Gdy `runtime.yml` ma `analyze.resolve` i zostały pytania spoza `MECHANICAL`: wykonaj 1.b, 3.b, 3.c wg `<claude-patterns>/docs/analyze-resolve.md`. Bez `analyze.resolve` pomiń.
 
+## Krok 2.b — recenzja `agy` (ANL-064)
+
+Włączone, gdy `runtime.yml` ma `delegation.review.provider: agy`, `agy_review: true` albo wywołanie ma `--agy-review`: wykonaj
+`<claude-patterns>/docs/analyze-agy-review.md`. W każdym innym przypadku pomiń: bez wywołań i bez śladu w artefakcie.
+
 ## Klasyfikacja decyzji (ANL-047, ANL-048)
 
 Każda decyzja w `decisions[]` i każde pytanie w `open_questions[]` dostaje klasę (`class`) i typ drzwi
@@ -175,7 +181,7 @@ USER_CHALLENGE; `one-way` czy `two-way` → `one-way`.
 | ANL-001 | cały przebieg | zapisy wyłącznie z listy zamkniętej powyżej; zero implementacji | tylko prompt (`check-delegation` zna tylko pliki źródłowe) | — |
 | ANL-002 | dopisanie wiersza do rejestru TM | `Edit` dozwolony wyłącznie do rejestrów z listy; `MultiEdit` zabroniony | frontmatter komendy | [ANL-002](docs/decisions/orchestrate-rule-history.md#anl-002) |
 | ANL-003 | szukanie pliku/symbolu | `Grep`/`Glob` do CELOWANEGO szukania; szerokie przeczesywanie deleguj do Explore | tylko prompt | [ANL-003](docs/decisions/orchestrate-rule-history.md#anl-003) |
-| ANL-004 | użycie `Bash` | wyłącznie deterministyczne i tylko-do-odczytu (indeks decyzji, `git log`/`status`); żadnych zapisów, instalacji ani testów. Wyjątek: `telemetry-emit`, `report-deviation` (zapis do claude-patterns, nie do projektu); `blog-seed-emit` — zapisuje wyłącznie do `stage/` repo blogów (ADR 0013); `verify-answer-sources`, `resolve-finalize` (zakres: ANL-058) | tylko prompt | — |
+| ANL-004 | użycie `Bash` | wyłącznie deterministyczne i tylko-do-odczytu (indeks decyzji, `git log`/`status`); żadnych zapisów, instalacji ani testów. Wyjątek: `telemetry-emit`, `report-deviation` (zapis do claude-patterns, nie do projektu); `blog-seed-emit` — zapisuje wyłącznie do `stage/` repo blogów (ADR 0013); `verify-answer-sources`, `resolve-finalize` (zakres: ANL-058), `agy-review` (tylko ANL-064; pisze wyłącznie w katalogu tymczasowym) | tylko prompt | — |
 | ANL-005 | start | brak `.claude/config/runtime.yml` → STOP; `schema_version ≠ 1` → STOP z poleceniem ponownego setupu | tylko prompt | — |
 | ANL-006 | przed rozpisaniem jednostek pracy | `git status --short` + `git log --oneline -15`, oraz ślad zadania POZA bieżącą gałęzią: `git branch -a --no-merged develop`, `git log --all --oneline --grep=<TASK-ID>`, `ls .claude/run-state/<TASK-ID>.*`; trafienie = STOP z pytaniem „kontynuować istniejącą gałąź czy zaczynać od nowa"; potwierdź grepem na KONKRETNYM pliku, że praca nie jest zrobiona; „już zrobione" → `status: already-done` z dowodem, bez jednostki | tylko prompt | [ANL-006](docs/decisions/orchestrate-rule-history.md#anl-006) |
 | ANL-007 | panel ma stage `threat-model` | dopasuj `when:` do taska; trafienie + brak pliku TM → uruchom stage i ZAPISZ TM; TM niepokrywający zakresu → ADDENDUM albo blokujące `open_question` | tylko prompt | — |
@@ -231,6 +237,7 @@ USER_CHALLENGE; `one-way` czy `two-way` → `one-way`.
 | ANL-059 | kroki 1.b, 3.c | `step` roli `resolve`; `resolve_stats` | `verify-answer-sources --stats` | — |
 | ANL-060 | 1.b: pytanie spełnia warunki auto z `docs/analyze-resolve.md` (krok 4a) | `answer` = opcja (recommended), `answered_by: auto` (`auto.pending`); „cofnij N" → `auto_reverted: true` | `verify-answer-sources` (`autoEligible`), `prepare` | [ANL-060](docs/decisions/orchestrate-rule-history.md#anl-060) |
 | ANL-051 | stage `blocking: true` kończy się limitem budżetu albo bez wyniku | wynik częściowy nie jest wynikiem: nie uzupełniaj go własnym ustaleniem. Ponów stage RAZ na brakującą resztę (jedno celowane doczytanie brakujących plików); nadal niepełny → luka w `## Przebieg` („Luka przeglądu <stage>: <lista>"). LUKA PRZEGLĄDU NIGDY NIE JEST PYTANIEM: ani w `open_questions`, ani w czacie | prompt; `verify-answer-sources` odrzuca pytanie bez `decision:`/`rec` albo o proces analizy (exit 2) | [ANL-051](docs/decisions/orchestrate-rule-history.md#anl-051) |
+| ANL-064 | `agy_review` / `--agy-review` | krok 2.b | `agy-review.mjs` | [ANL-064](docs/decisions/orchestrate-rule-history.md#anl-064) |
 | ANL-034 | wyjście i zatwierdzenie | `analyze.exit: PAUSE` → `status: awaiting-human`, wypisz, że dopiero po odpowiedziach i `status: approved` wolno ruszyć z implementacją, i **KONIEC** — nie wołaj orkiestracji, nie implementuj. Bez PAUSE → `status: ready` i rekomendacja następnego kroku. PO ZATWIERDZENIU zmieniasz WYŁĄCZNIE artefakt analizy (`status: approved`, odpowiedzi); NIE edytujesz kodu, `package.json`, lockfile, plików zadań ani luk, nie ustawiasz `status: done`, nie commitujesz, nie mergujesz; implementacja to `/orchestrate` | tylko prompt (drugi zamek: `orchestrate-prepare.mjs` exit 2) | — |
 | ANL-061 | koniec kroku 2, zawsze (także bez `analyze.resolve`) | `node <claude-patterns>/scripts/verify-answer-sources.mjs <artefakt> --check-frontmatter`; exit 2 = popraw wskazaną linię (wartość z `: ` lub ` #` w cudzysłów albo blok `>-`) i powtórz; człowiekowi dopiero po exit 0 | skrypt (`--check-frontmatter`); drugi zamek: `orchestrate-prepare.mjs` | [ANL-061](docs/decisions/orchestrate-rule-history.md#anl-061) |
 | ANL-062 | rozpisany zakres plików (`dirs`, `layers_scope`, `minor_fixes`) | plik chroniony hookiem `config-protection` (`.eslintrc*`, `eslint.config.*`, `.prettierrc*`, `prettier.config.*`, `biome.json*`, `ruff.toml`, `.shellcheckrc`, `.stylelintrc*`, `.markdownlint*`; blokada dotyczy EDYCJI istniejącego pliku) NIE wchodzi do zakresu; zmiana → sekcja `## Kroki ręczne po przebiegu` artefaktu (jak `.env*`); hooka nie obchodzisz | `orchestrate-prepare.mjs` (ostrzeżenie `warnBareMissingDirs`) + prompt | [ANL-062](docs/decisions/orchestrate-rule-history.md#anl-062) |

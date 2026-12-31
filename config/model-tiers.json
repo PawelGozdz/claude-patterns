@@ -1,0 +1,8 @@
+{
+  "//": "Poziom → model dostawcy (TASK-MULTI-AGENT-007, tabela właściciela 2026-12-30). Poziom przy `auto` dobiera scripts/agy-review.mjs.",
+  "agy": {
+    "light": "gemini-4-hydrogen-medium",
+    "medium": "gemini-4-neon-high",
+    "heavy": "gemini-4-carbon-high"
+  }
+}

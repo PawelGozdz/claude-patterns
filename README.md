@@ -1038,6 +1038,7 @@ How to run and verify all of this: [`docs/TELEMETRY-HOWTO.md`](docs/TELEMETRY-HO
 | `verify-project-setup.mjs` | Check one project's state against its `runtime.yml` |
 | `cleanup-host-orphans.sh` | Report-only diagnostic for recurring host-level leftovers |
 | `orchestrate-prepare.mjs` | Deterministic preparation step run before `/orchestrate` hands off to Workflow |
+| `agy-review.mjs` | Optional read-only second review of a phase by Antigravity CLI (`agy_review`, off by default) |
 
 ### Vendored-skill sync
 

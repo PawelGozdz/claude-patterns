@@ -185,6 +185,7 @@
           "type": "integer",
           "minimum": 0
         },
+        "external": {"description": "Recenzja albo praca zlecona zewnętrznemu dostawcy (TASK-MULTI-AGENT-007).", "type": "object", "additionalProperties": false, "required": ["provider"], "properties": {"provider": {"type": "string"}, "model": {"type": ["string", "null"]}, "tier": {"type": ["string", "null"]}, "tierReason": {"type": ["string", "null"]}, "status": {"type": ["string", "null"]}, "reason": {"type": ["string", "null"]}, "findings": {"type": ["integer", "null"], "minimum": 0}, "confirmed": {"type": ["integer", "null"], "minimum": 0}, "rejected": {"type": ["integer", "null"], "minimum": 0}, "durationSeconds": {"type": ["integer", "null"], "minimum": 0}, "tokensIn": {"type": ["integer", "null"], "minimum": 0}, "tokensOut": {"type": ["integer", "null"], "minimum": 0}, "tokensTotal": {"type": ["integer", "null"], "minimum": 0}}},
         "checks": {
           "description": "Tylko rola probe (TASK-OBS-018): wynik sondy per kontrola (pass|fail|skipped). `shadowLint` to kontrola w trybie cienia — nie blokuje warstwy i służy porównaniu z werdyktem weryfikatora tej samej warstwy i próby (to samo step.group + unit + attempt).",
           "type": "object",

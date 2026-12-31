@@ -199,6 +199,31 @@ function main() {
     }
   }
 
+  // ── TASK-MULTI-AGENT-007: `project.delegation` → runtime.yml `delegation`.
+  {
+    const base = YAML.parse(fs.readFileSync(path.join(FIXTURES, 'nestjs-ddd-kysely.project.yml'), 'utf8'));
+    const build = (value) => {
+      const doc = JSON.parse(JSON.stringify(base));
+      if (value !== undefined) doc.project.delegation = value;
+      const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'eval-materialize-delegation-')), 'x.project.yml');
+      fs.writeFileSync(tmp, YAML.stringify(doc));
+      return materialize(tmp);
+    };
+    const value = { review: { provider: 'agy', tier: 'auto' } };
+    const none = build(undefined);
+    const on = build(value);
+    const cases = [
+      ['delegation: bez klucza runtime.yml nie ma śladu', !/^delegation:/m.test(none.runtimeText)],
+      ['delegation: klucz trafia do runtime.yml', JSON.stringify(on.runtime?.delegation) === JSON.stringify(value)],
+      ['delegation: zmienia inputs_hash', on.runtime?.inputs_hash !== none.runtime.inputs_hash],
+      ['delegation: nieznany dostawca to twardy błąd', Boolean(build({ review: { provider: 'codex' } }).error)],
+    ];
+    for (const [name, ok] of cases) {
+      if (!ok) failed++;
+      process.stdout.write(`  ${ok ? '✅' : '❌'} ${name}\n`);
+    }
+  }
+
   // ── TASK-ORC-VERIFIER-COMPLETENESS-001 (ORC-181): `project.verifier_scope` → runtime.yml `verifier_scope` ──
   // Brak klucza = runtime.yml bez śladu (złote pliki pilnują całości); klucz ustawiony = wartość w pliku i inny `inputs_hash`
   // (zmiana project.yml unieważnia runtime.yml); zła wartość = twardy błąd materializacji, nie cichy `full`.
