@@ -9,8 +9,8 @@ rule_ref: null
 card: repository-pattern_summary
 rule_id: RP2
 first_seen: 2026-11-30
-last_seen: 2026-12-16
-occurrences: 5
+last_seen: 2026-12-31
+occurrences: 7
 projects:
   - juz-ide-api-5
   - juz-ide-api-6
@@ -22,6 +22,8 @@ affected_file: src/contexts/auth/infrastructure/repositories/historical-pii-eras
 
 ## Occurrences
 
+- 2026-12-31 juz-ide-api-6 (TS-GDPR-ERASURE-ACCOUNT-COMPLETENESS-001) run `wf_f9049e0e-daa` warstwa `infrastructure:erasure-geo-repo` — RP2-EXCEPTION nie rozstrzyga adaptera, który przepisuje zaszyfrowaną historię zdarzeń; wpis w Wyjątkach leży w claude-patterns, poza zakresem warstwy.
+- 2026-12-31 juz-ide-api-6 (TS-GDPR-ERASURE-ACCOUNT-COMPLETENESS-001) run `wf_f9049e0e-daa` warstwa `application:erasure-geo` — Karta nie mówi, czy port węższego zapisu może leżeć w application/interfaces, jak inne porty geographic-auth.
 - 2026-12-16 juz-ide-api-3 (TS-GDPR-LOCAL-SHARES-ERASURE-FOLLOWUP-001) run `wf_ccb31cb0-04e` warstwa `infrastructure:infrastructure` — RP2 wymaga dla węższego zapisu bez agregatu także wpisu w sekcji „Wyjątki” pełnego wzorca, który leży poza repo projektu i poza zakresem warstwy. Nie sprawdziłem, czy wpis dla LocalShareCreatorContentErasureKyselyRepository tam jest (wpis w BUSINESS_RULES.yaml jest).
 - 2026-12-12 juz-ide-api-6 (TS-REP-PROFILE-INIT-001) run `wf_dc84d58b-018` warstwa `infrastructure:infra-repo-wiring` — RP2 wymaga wpisu w sekcji 'Wyjątki' pełnego wzorca, a prompt weryfikatora zabrania czytać pełne wzorce, więc tego warunku nie da się sprawdzić z karty.
 - 2026-12-03 juz-ide-api-5 (TS-GDPR-SP-PROFILE-CONTENT-ERASURE-001) run `wf_6532c6c5-af1` — Karta RP2 nie rozstrzyga przypadku wezszego zapisu bez agregatu (port + adapter UPDATE po wlascicielu, decyzje D2/D3); drugi taki adapter z RP2-EXCEPTION w repo, a wpis w sekcji Wyjatki pelnego wzorca jest nie do sprawdzenia z tego repozytorium.

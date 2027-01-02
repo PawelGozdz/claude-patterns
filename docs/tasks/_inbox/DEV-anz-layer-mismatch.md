@@ -34,8 +34,8 @@ sources:
   - analyze
 rule_ref: ANZ-LAYER-MISMATCH
 first_seen: 2026-10-12
-last_seen: 2026-12-25
-occurrences: 39
+last_seen: 2026-12-31
+occurrences: 40
 projects:
   - ai-gateway
   - framework-polityczny
@@ -53,6 +53,7 @@ projects:
   - juz-ide-api-develop
   - juz-ide-api-test
   - framework-polityczny-fp011
+  - juz-ide-api-3
 reopened_at: 2026-10-28
 reopened_from_status: promoted
 ---
@@ -61,6 +62,7 @@ reopened_from_status: promoted
 
 ## Occurrences
 
+- 2026-12-31 juz-ide-api-3 (TS-SEC-HSM-MASTER-KEY-FALLBACK-001) — Zmiana w src/shared/security/hsm nie pasuje do dirs zadnej warstwy (domain/application/infrastructure), a regex when stage threat-model nie lapie zadan o sekretach i kluczach (MFA, secret, HSM)
 - 2026-12-25 juz-ide-api-8 (TS-WINDOW-VERIFY-001) — zadanie przegladowe bez kodu: wszystkie warstwy orchestrate bez pracy, sloty panelu trafiaja po slowach
 - 2026-12-23 juz-ide-mobile-app-3 (AUTH-BETA-SEED-LOGIN-001) — runtime.yml: warstwa presentation ma dirs [presentation/], a ekrany i komponenty żyją w lib/ui/ — bez jednostek w analizie implementer prezentacji nie ma zakresu
 - 2026-12-15 juz-ide-api-2 (TS-ARCH-CONSISTENCY-AUDIT-001) — Zadanie wyłącznie dokumentacyjne (audyt spójności): domain, application, infrastructure i testing bez pracy w kodzie, wszystkie cztery w layers_skip; /orchestrate operuje na warstwach kodu, a wynik to pliki zadań, luk i kolejki.
