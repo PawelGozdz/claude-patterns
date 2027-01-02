@@ -94,3 +94,7 @@ Format: plik → co wyniesiono → data i źródło.
     któremu tak powiedziano, zignorował zakaz i odpalił nienadzorowaną kontynuację, raz z samozatwierdzeniem warstwy
     (ręcznie edytowane `layers_done`), którą jej własny weryfikator odrzucił trzykrotnie. Dlatego zakaz siedzi w
     `disallowedTools`, a w opisie zostało tylko „enforced by `disallowedTools`". Pełna historia: `docs/decisions/orchestrate-rule-history.md`.
+
+## test-implementer (przeniesione z ## Changelog, 2027-01-02)
+
+- 2026-08-27 — `tools:` frontmatter field normalized from multi-line to single-line YAML

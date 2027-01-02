@@ -17,7 +17,7 @@ const path = require('path');
 const { exitAfterBlock } = require('./lib/hook-telemetry');
 
 const MARKER_MAX_AGE_MS = 12 * 3600 * 1000;
-const GIT_FORBIDDEN = /(?:^|[;&|(\s])git\s+(?:(?:-[Cc]\s+\S+|--[\w-]+(?:=\S+)?)\s+)*(commit|push|rebase|tag|merge|cherry-pick|am|stash|reset|restore|checkout)\b/;
+const GIT_FORBIDDEN = /(?:^|[;&|(\s])git\s+(?:(?:-[Cc]\s+\S+|--[\w-]+(?:=\S+)?)\s+)*(commit|push|rebase|tag(?!\s+(?:-l|--list|--contains|--points-at|-n\d*)(?![\w-]))|merge|cherry-pick|am|stash(?!\s+(?:list|show)(?![\w-]))|reset|restore|checkout)(?![\w-])/;
 
 function findMarker(startDir) {
   let dir = startDir;

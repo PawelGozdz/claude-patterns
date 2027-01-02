@@ -12,7 +12,7 @@ tools: Read, Write, Edit, MultiEdit, Bash, Glob, Grep, StructuredOutput
 model: sonnet
 temperature: 0.3
 color: purple
-maxTurns: 40
+maxTurns: 80
 ---
 
 # astro-implementer
@@ -69,3 +69,7 @@ Exhausting your hard `maxTurns` limit cuts you off **SILENTLY** — no error, no
 Batch tool calls (parallel Reads) and count your turns. At ~80% of budget STOP and emit your
 verdict/manifest NOW with an explicit `unverified_scope:`/`REMAINING:` list — honest partial
 output ALWAYS beats silence; the orchestrator dispatches a narrowed follow-up pass.
+
+## Changelog
+
+- 2027-01-02 — `maxTurns` 40 → 80 (ORC-182)

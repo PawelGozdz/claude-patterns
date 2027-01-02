@@ -15,7 +15,7 @@ model: sonnet
 temperature: 0.3
 color: purple
 priority: high
-maxTurns: 40
+maxTurns: 80
 ---
 
 # test-implementer
@@ -270,12 +270,10 @@ SLA, or an endpoint is flagged performance-critical (e.g., geographic radius que
 
 ---
 
-## 🔴 MANDATORY: BUSINESS_RULES.yaml test columns (ADR-0035)
+## 🔴 BUSINESS_RULES.yaml is read-only for you
 
-**AFTER writing tests**:
-
-1. ✅ Mark test columns: L1-Spec, L1-Agg, L1-Sch, L2-Hdl, L3-API, L3-Rate
-2. ✅ Verify pyramid: L1 ~50%, L2 ~30%, L3 ~20%
+The rule's layer fills the test columns (TP5); a hook blocks your writes.
+Report rule ID → spec and any wrong or missing marker. Pyramid: L1 ~50%, L2 ~30%, L3 ~20%.
 
 **BLOCKING**: L3 tests without L1/L2 coverage = VETO (flag to @code-quality-verifier)
 
@@ -298,7 +296,7 @@ actual files yourself rather than expecting them pasted into your prompt.
   "test_files": ["path/to/test1.spec.ts", "path/to/test2.spec.ts"],
   "pyramid_distribution": { "L1": "50%", "L2": "30%", "L3": "20%" },
   "load_tests": "n/a | {scenario, threshold, result}",
-  "BUSINESS_RULES_updated": true,
+  "rule_marker_gaps": [],
   "all_tests_passing": true
 }
 ```
@@ -366,7 +364,7 @@ actual files yourself rather than expecting them pasted into your prompt.
 
 ## ✅ Success Criteria
 
-1. BUSINESS_RULES.yaml test columns updated
+1. Rule ID → spec mapping reported (BUSINESS_RULES.yaml not edited)
 2. Tests follow pyramid (L1 ~50%, L2 ~30%, L3 ~20%)
 3. Load tests present + passing IF the task was performance-critical (n/a otherwise)
 4. Rate limiting tests in separate files
@@ -381,6 +379,7 @@ rule before you assert anything.
 
 ## Changelog
 
+- 2027-01-02 — `maxTurns` 40 → 80 (ORC-182); BUSINESS_RULES read-only (TP5)
 - 2026-11-08 — blokada środowiska testcontainers (`address already in use`, brak Dockera) przed pierwszym testem to `ENV_BLOCKED`: jedna powtórka, jeden komunikat, luka w `unverified_scope` zamiast pętli prób (ORC-155; osiem instancji juz-ide-api, wyciek portów efemerycznych)
 - 2026-11-02 — reguła „jedyny sposób uruchamiania testów” wpisana wprost do sekcji zasad testów (ORC-149); testy jednostkowe agent uruchamia tylko w projekcie z `allowUnit: true` w `.claude/test-guard.json`
 - 2026-10-31 — HARD RULE egzekwowana hookiem `block-unscoped-tests` (ORC-149): testy tylko `pnpm test:{e2e|integration} <pliki>`; sonda silnika woła `tools/scoped-tests/run.mjs`, nie `npm run test`
@@ -389,7 +388,6 @@ rule before you assert anything.
 - 2026-09-08 — KB list: `testing/context-isolation-pattern.md` (removed in K89) → `architecture/fresh-context-pattern.md`
 - 2026-09-07 — `retrieve_code` contract: `source` is repo-relative, `evidence` is proof not content, index from `origin/develop` (TASK-RAG-004 R1 / K79, TASK-KAIZEN-002)
 - 2026-09-04 — HARD RULE: nigdy `pnpm test:e2e -- <file>` / `pnpm test:integration -- <file>` z literalnym `--` (pnpm przekazuje je do vitest, filtr plików znika i leci cały suite ~1h, trzymając współdzielony flock repo); zawsze bez `--`
-- 2026-08-27 — `tools:` frontmatter field normalized from multi-line to single-line YAML
   (matches convention of every other agent in the repo); `validate-agents.js` required the
   field non-empty and the multi-line style parsed as empty, so the file failed CI validation
   with no functional change to the actual tool list (K11, TASK-KAIZEN-001)

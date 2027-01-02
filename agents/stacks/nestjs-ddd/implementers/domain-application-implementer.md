@@ -11,7 +11,7 @@ model: sonnet
 temperature: 0.3
 color: teal
 priority: high
-maxTurns: 40
+maxTurns: 80
 ---
 
 # domain-application-implementer
@@ -519,6 +519,7 @@ then ask strategic advisors.
 
 ## Changelog
 
+- 2027-01-02 — `maxTurns` 40 → 80 (ORC-182)
 - 2026-10-28 — wyniesiono historię (geneza reguł, pomiary) z promptu do docs/decisions/prompt-history/agents.md (TASK-GSTACK-ADOPT-001)
 - 2026-09-25 — replaced every `Task(codebase-explorer)` reference with `Task(subagent_type='Explore')`: `codebase-explorer` has not existed since 2026-06-27, so the delegation call failed and the implementer fell back to grepping itself (part of the search-budget change, see ORC/ANL notes in CHANGELOG.md)
 - 2026-09-08 — repointed `@security-privacy-architect` to `@ecc:security-reviewer`: the agent is retired (K97, ADR 0009 — generic OWASP/GDPR advisory is covered by ECC; the VETO verifiers stay ours)

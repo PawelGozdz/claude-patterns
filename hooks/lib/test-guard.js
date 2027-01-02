@@ -53,9 +53,47 @@ function classifyTestFile(file) {
   return 'unit';
 }
 
+// Treść heredocu to dane (commit message, plik), nie polecenia: linia „jest …" w opisie dawała `direct-runner`.
+// Zostawiamy ją, gdy czyta ją powłoka (`bash <<EOF`), a z niecytowanego heredocu zachowujemy `$(…)` i `` `…` ``.
+const SHELL_READS_HEREDOC = /(?:^|[|;&(]\s*)(?:\S*\/)?(?:bash|sh|zsh|dash)\b/;
+
+function heredocStarts(line) {
+  const found = [];
+  let q = null;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '\\' && q !== "'") { i++; continue; }
+    if (q) { if (ch === q) q = null; continue; }
+    if (ch === '"' || ch === "'") { q = ch; continue; }
+    if (ch !== '<' || line[i + 1] !== '<') continue;
+    if (line[i + 2] === '<') { i += 2; continue; }
+    const m = /^<<(-?)\s*(\\?)(["']?)([A-Za-z_][\w.-]*)\3/.exec(line.slice(i));
+    if (m) { found.push({ dash: m[1] === '-', literal: !!(m[2] || m[3]), word: m[4] }); i += m[0].length - 1; }
+  }
+  return found;
+}
+
+function stripHeredocs(command) {
+  const lines = String(command).split('\n');
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    out.push(line);
+    if (SHELL_READS_HEREDOC.test(line)) continue;
+    for (const h of heredocStarts(line)) {
+      while (i + 1 < lines.length) {
+        const body = lines[++i];
+        if ((h.dash ? body.replace(/^\t+/, '') : body) === h.word) break;
+        if (!h.literal) for (const m of body.match(/\$\([^()]*\)|`[^`]*`/g) || []) out.push(m.replace(/^\$\(|^`|\)$|`$/g, ''));
+      }
+    }
+  }
+  return out.join('\n');
+}
+
 // ── tokenizacja powłoki (cudzysłowy, cięcie na separatory) ──
 function splitSegments(command) {
-  const src = String(command).replace(/\\\r?\n/g, ' ');
+  const src = stripHeredocs(command).replace(/\\\r?\n/g, ' ');
   const out = [];
   let cur = '';
   let q = null;

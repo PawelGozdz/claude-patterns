@@ -12,6 +12,11 @@ and none of it is instruction — it is history.
 
 ### Fixed
 - Komplet kart reguł większy niż jeden `Read` (25 tys. tokenów) jest dzielony na części, a prompt wymienia wszystkie (2027-01-02, `DEV-budget-context`). Dotąd bramka końcowa dostawała tylko początek reguł.
+- Implementerzy mają `maxTurns: 80`; frontmatter `40` unieważniał skalowanie budżetu ORC-182.
+- Ostrzeżenie ORC-128 (pliki z decyzji bez właściciela) liczy własność po zawężonym zakresie jednostki, nie po grubym `dirs` warstwy.
+- Sonda i hash drzewa `/orchestrate` kotwiczą się w katalogu projektu, nie w cwd agenta.
+- TP5: znaczniki testów w `BUSINESS_RULES` wpisuje warstwa, która dodaje regułę; agent od testów pliku nie edytuje (hook już to blokował).
+- `block-unscoped-tests` nie czyta treści heredocu jako poleceń; `block-subagent-commit` przepuszcza `git merge-base`, `tag -l` i `stash list`.
 
 ### Added
 - `audit-projects.mjs --fix-templates` i `--fix-runtime`: naprawa dryfu szablonów i `runtime.yml` w projektach na żądanie.

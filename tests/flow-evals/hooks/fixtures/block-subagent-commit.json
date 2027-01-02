@@ -33,5 +33,40 @@
     "payload": { "agent_id": "a1", "tool_name": "Bash", "tool_input": { "command": "git diff --name-only HEAD; git add -N -- src; git status --short" } },
     "setup": { "cwd": true, "files": { ".claude/run-state/orchestrating.json": "{\"task\":\"T\"}" } },
     "expect": "pass"
+  },
+  {
+    "name": "subagent-merge-base-passes",
+    "hook": "block-subagent-commit.js",
+    "payload": {"agent_id": "a1", "tool_name": "Bash", "tool_input": {"command": "git merge-base origin/develop HEAD"}},
+    "setup": {"cwd": true, "files": {".claude/run-state/orchestrating.json": "{\"task\":\"T\"}"}},
+    "expect": "pass"
+  },
+  {
+    "name": "subagent-tag-list-passes",
+    "hook": "block-subagent-commit.js",
+    "payload": {"agent_id": "a1", "tool_name": "Bash", "tool_input": {"command": "git tag -l 'v*' && git stash list"}},
+    "setup": {"cwd": true, "files": {".claude/run-state/orchestrating.json": "{\"task\":\"T\"}"}},
+    "expect": "pass"
+  },
+  {
+    "name": "subagent-tag-create-denied",
+    "hook": "block-subagent-commit.js",
+    "payload": {"agent_id": "a1", "tool_name": "Bash", "tool_input": {"command": "git tag v1.0.0"}},
+    "setup": {"cwd": true, "files": {".claude/run-state/orchestrating.json": "{\"task\":\"T\"}"}},
+    "expect": "deny"
+  },
+  {
+    "name": "subagent-tag-create-after-list-denied",
+    "hook": "block-subagent-commit.js",
+    "payload": {"agent_id": "a1", "tool_name": "Bash", "tool_input": {"command": "git tag -l; git tag v2"}},
+    "setup": {"cwd": true, "files": {".claude/run-state/orchestrating.json": "{\"task\":\"T\"}"}},
+    "expect": "deny"
+  },
+  {
+    "name": "subagent-stash-denied",
+    "hook": "block-subagent-commit.js",
+    "payload": {"agent_id": "a1", "tool_name": "Bash", "tool_input": {"command": "git stash"}},
+    "setup": {"cwd": true, "files": {".claude/run-state/orchestrating.json": "{\"task\":\"T\"}"}},
+    "expect": "deny"
   }
 ]

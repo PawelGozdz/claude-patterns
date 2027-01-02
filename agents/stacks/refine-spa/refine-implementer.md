@@ -18,7 +18,7 @@ model: sonnet
 temperature: 0.3
 color: cyan
 priority: high
-maxTurns: 40
+maxTurns: 80
 ---
 
 # refine-implementer
@@ -211,6 +211,7 @@ needs "if budget > X then …", the API returns the decision.
 - `test` under 60 s; `build` output free of secrets; README documents run modes.
 
 ## Changelog
+- 2027-01-02 — `maxTurns` 40 → 80 (ORC-182)
 - 2026-09-25 — first commit into claude-patterns (agent drafted 2026-09-15, staged and reviewed now); no content change since creation
 - 2026-09-15 — created for marketing-hub TS-MH-002 (first Refine 5 panel behind
   Caddy → oauth2-proxy → iam); rules distilled from the TS-MH-002 analysis panel

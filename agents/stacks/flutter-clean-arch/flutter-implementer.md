@@ -12,7 +12,7 @@ model: sonnet
 temperature: 0.3
 color: teal
 priority: high
-maxTurns: 40
+maxTurns: 80
 skills:
   - flutter/flutter-clean-arch
 ---
@@ -226,5 +226,6 @@ how ungrounded code gets written.
 
 ## Changelog
 
+- 2027-01-02 — `maxTurns` 40 → 80 (ORC-182)
 - 2026-10-28 — wyniesiono historię (geneza reguł, pomiary) z promptu do docs/decisions/prompt-history/agents.md (TASK-GSTACK-ADOPT-001)
 - 2026-09-08 — `retrieve_code` contract: `source` is repo-relative, `evidence` is proof not content, index from `origin/develop` (TASK-RAG-004 R1 / K79, TASK-KAIZEN-002)

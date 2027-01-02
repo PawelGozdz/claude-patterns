@@ -42,6 +42,10 @@ function runHook(command, cwd) {
 }
 
 const DENY = [
+  ['heredoc czytany przez bash', 'bash <<EOF\nnpm run test\nEOF'],
+  ['$() w niecytowanym heredocu', 'cat <<EOF\n$(npx vitest run)\nEOF'],
+  ['polecenie po heredocu', "cat > a.txt <<'EOF'\njest x\nEOF\nnpx vitest run"],
+  ['<< w cudzysłowie nie otwiera heredocu', 'echo "<<EOF"\nnpm test'],
   ['npm run test', 'npm run test'],
   ['npm test', 'npm test'],
   ['npx vitest', 'npx vitest run src/a.spec.ts'],
@@ -77,6 +81,8 @@ const DENY = [
   ['env i timeout', 'NODE_OPTIONS=--x timeout 600 npm run test:e2e'],
 ];
 const ALLOW = [
+  ['heredoc z treścią „jest …" w commicie', 'git commit -F - <<\'EOF\'\nfix: a\njest teraz dobrze, npm test też\nEOF'],
+  ['heredoc do pliku', 'cat > notes.md <<-END\n\tvitest run\n\tEND'],
   ['e2e z plikami', 'pnpm test:e2e src/a.e2e.spec.ts src/b.e2e.spec.ts'],
   ['orkiestrator bez celu testowego: nx build', 'pnpm nx build my-pkg'],
   ['orkiestrator bez celu testowego: nx graph', 'npx nx graph'],

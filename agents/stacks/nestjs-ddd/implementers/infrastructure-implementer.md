@@ -11,7 +11,7 @@ model: sonnet
 temperature: 0.3
 color: orange
 priority: high
-maxTurns: 40
+maxTurns: 80
 ---
 
 # infrastructure-implementer
@@ -217,8 +217,8 @@ Domain and application work belongs to @domain-application-implementer, tests to
 **AFTER ANY code**:
 
 1. ✅ Update `contexts/{context}/BUSINESS_RULES.yaml` IMMEDIATELY (rule description, ADR-0035 Policy Type)
-2. Leave test columns (L1-Spec, L1-Agg, L1-Sch, L2-Hdl, L3-API, L3-Rate) for `@test-implementer`
-   to fill in — don't guess at coverage you didn't write.
+2. ✅ Mark test columns (L1-Spec, L1-Agg, L1-Sch, L2-Hdl, L3-API, L3-Rate) with the spec planned for
+   the rule; `@test-implementer` cannot edit this file (card TP5)
 
 **Template**: `project-orchestration/templates/BUSINESS_RULES_TEMPLATE.md`
 
@@ -352,7 +352,7 @@ implementing:
 
 ## ✅ Success Criteria
 
-1. BUSINESS_RULES.yaml updated (rule description; test columns left for @test-implementer)
+1. BUSINESS_RULES.yaml updated (rule description and test columns)
 2. Controllers return `z.infer` types
 3. Repositories throw exceptions
 4. Handoff to @test-implementer with minimal input (file paths + rule IDs)
@@ -365,6 +365,7 @@ don't write tests yourself.
 
 ## Changelog
 
+- 2027-01-02 — `maxTurns` 40 → 80 (ORC-182); fills BUSINESS_RULES test columns (TP5)
 - 2026-10-28 — wyniesiono historię (geneza reguł, pomiary) z promptu do docs/decisions/prompt-history/agents.md (TASK-GSTACK-ADOPT-001)
 - 2026-09-25 — forbid iterative compile/typecheck/lint/test loops via Bash: the deterministic post-run probe already does this and returns a precise fix list, and self-driven `tsc`/build loops burned the whole `maxTurns` budget silently (marketing-hub TS-MH-005, 2026-09-24: 4 of 4 infrastructure runs died at exactly 40 turns after 13-35 Bash calls each, vs 5-15 turns on retry without them); at ~80% budget the agent now returns a partial `DONE`/`REMAINING` result instead of a handoff manifest — a partial result beats silence
 - 2026-09-08 — repointed `@security-privacy-architect` to `@ecc:security-reviewer`: the agent is retired (K97, ADR 0009 — generic OWASP/GDPR advisory is covered by ECC; the VETO verifiers stay ours)

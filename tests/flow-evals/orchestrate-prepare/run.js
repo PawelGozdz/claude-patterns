@@ -1117,6 +1117,30 @@ CASES.push({
   },
 });
 
+// ORC-128 przy zawężeniu: gruby `dirs` warstwy nie czyni „posiadanym" pliku spoza zawężonego zakresu
+CASES.push({
+  name: 'decision-file-outside-narrowed-scope-warns',
+  build: () => {
+    const root = makeProject({
+      taskId: 'TS-FIX-001',
+      analysis: analysisFm({})
+        .replace('rationale: "uzasadnienie"', 'rationale: "zmiana w domain/b/y.ts oraz domain/a/x.ts"')
+        .replace(/^---\n/, '---\nlayers_scope:\n  - id: domain\n    dirs: ["domain/a/"]\n    reason: "tylko a"\n'),
+      task: taskFile('Dodaj nowy aggregate.'),
+    });
+    write(root, 'domain/a/x.ts', 'export {}\n');
+    write(root, 'domain/b/y.ts', 'export {}\n');
+    return root;
+  },
+  check(r) {
+    if (r.code !== 0) return `oczekiwano exit 0, było ${r.code} (${r.stderr.trim()})`;
+    const w = (r.json.warnings || []).find((x) => /bez właściciela/.test(x));
+    if (!w) return 'brak ostrzeżenia o pliku spoza zawężonego zakresu';
+    if (!/domain\/b\/y\.ts/.test(w) || /domain\/a\/x\.ts/.test(w)) return 'zła lista sierot: ' + w;
+    return null;
+  },
+});
+
 // ORC-128: plik kodu wskazany w decyzji, bez właściciela w zakresie warstw → ostrzeżenie; z właścicielem → cisza
 CASES.push({
   name: 'decision-file-without-layer-owner-warns',

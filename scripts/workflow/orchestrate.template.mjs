@@ -313,7 +313,14 @@ function scopeBlock(layer, a) {
     '(`pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`), `pnpm-workspace.yaml` i `.npmrc` ' +
     'wolno zmienić WYŁĄCZNIE wtedy, gdy zatwierdzona analiza/decyzja wymaga nowej zależności ' +
     'lub konfiguracji workspace — to praca tej warstwy, nie plik spoza zakresu. Weryfikator ' +
-    'nie zgłasza ich jako „poza zakresem".' + deferNote
+    'nie zgłasza ich jako „poza zakresem".' +
+    (layer.tests
+      ? '\nBUSINESS_RULES (`.md`/`.yaml`): ta warstwa ich NIE edytuje (hook `check-test-implementer-scope` to blokuje). ' +
+        'Znaczniki testów (TP5) wpisuje warstwa, która dodaje regułę; brak lub zła ścieżka = notatka w raporcie, ' +
+        'nie naruszenie tej warstwy.'
+      : '\nWYJĄTEK — `BUSINESS_RULES.md`/`.yaml` kontekstu: dodajesz lub zmieniasz regułę → zaktualizuj wpis razem ze ' +
+        'znacznikami testów (TP5), wskazując spec zaplanowany dla tej reguły. To praca tej warstwy, nie plik spoza zakresu.') +
+    deferNote
 }
 
 // Czerwień sondy, której implementer nie może naprawić w swoim zakresie, nie jest „brakiem
@@ -466,7 +473,15 @@ function treeHashExcludes(a) {
   return [...new Set(all)].filter((p) => /^[\w./@+-]+$/.test(p) && p.indexOf('..') === -1 && p.charAt(0) !== '/')
 }
 
-function treeHashCmd(excludes) {
+// Sonda i hash drzewa muszą liczyć repo PROJEKTU, nie katalog, w którym akurat stoi agent (subagent dziedziczy cwd
+// sesji, np. scratchpad: pusty hash, checki „skipped" albo fałszywie czerwone). Ścieżkę podaje prepare.
+function repoRootCmd(a) {
+  const p = a && a.task && a.task.project
+  const safe = typeof p === 'string' && /^\/[\w./@+ -]+$/.test(p)
+  return 'git ' + (safe ? '-C "' + p + '" ' : '') + 'rev-parse --show-toplevel'
+}
+
+function treeHashCmd(excludes, a) {
   // Wykluczenia zdejmujemy z tymczasowego indeksu PO `git add -A -- .`, a nie pathspecem `:(exclude)` w `add`:
   // `git add` kończy się błędem („paths are ignored by one of your .gitignore files”), gdy wykluczona ścieżka
   // istnieje na dysku i jest w .gitignore (telemetry/events), a wtedy hash byłby zawsze pusty.
@@ -474,13 +489,13 @@ function treeHashCmd(excludes) {
   const drop = specs
     ? 'git ls-files -z -- ' + specs + ' | git update-index --force-remove -z --stdin && '
     : ''
-  return '( cd "$(git rev-parse --show-toplevel)" && _i="$(mktemp -u)" && ' +
+  return '( cd "$(' + repoRootCmd(a) + ')" && _i="$(mktemp -u)" && ' +
     '{ export GIT_INDEX_FILE="$_i"; git add -A -- . >/dev/null && ' + drop + 'git write-tree; _rc=$?; ' +
     'rm -f "$_i" "$_i.lock"; [ "$_rc" -eq 0 ]; } )'
 }
 
 function buildTreeHashPrompt(a) {
-  return 'W repo uruchom dokładnie to jedno polecenie:\n' + treeHashCmd(treeHashExcludes(a)) + '\n' +
+  return 'W repo uruchom dokładnie to jedno polecenie:\n' + treeHashCmd(treeHashExcludes(a), a) + '\n' +
     'NIC więcej — nie czytaj plików, nie analizuj, nie poprawiaj, nie ponawiaj. Zwróć w `tree_hash` jedyną linię ' +
     'jego wyjścia (40 albo 64 znaki hex), bez zmian. Gdy polecenie zakończy się błędem albo nic nie wypisze, ' +
     'zwróć pusty napis w `tree_hash`, a w `error` pierwsze 200 znaków komunikatu błędu (albo powód, dla którego ' +
@@ -751,7 +766,7 @@ function buildProbePrompt(a, layer) {
   // ORC-104: sonda biegnie z korzenia repo bez względu na cwd agenta. `_pkgdir` i `git ls-files` liczą ścieżki
   // względem cwd — po `cd` w podkatalog (juz-ide-api-1, wcześniej grant-flow) npm odpalał się w złym katalogu.
   // ORC-105: przypisanie z `|| exit 1`, dopiero potem cd — poza repo git `cd "$(…)"` robiło `cd ""` (sukces).
-  const rootAnchor = '_root=$(git rev-parse --show-toplevel) || exit 1\ncd "$_root" || exit 1\n'
+  const rootAnchor = '_root=$(' + repoRootCmd(a) + ') || exit 1\ncd "$_root" || exit 1\n'
   const run = cmds.length
     // ORC-094: OSOBNY log na każdy check. Wspólny `/tmp/check-<warstwa>.log` drugi check nadpisywał
     // pierwszy — marketing-hub TS-MH-013: po `lint:check:api` log nie zawierał już błędów `tsc`,

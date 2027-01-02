@@ -1095,7 +1095,9 @@ function main() {
   // uruchamianej warstwy/jednostki — wychodziły dopiero z bramki końcowej, kosztem 2 przebiegów
   // (juz-ide-api-1 TS-SEC-D0-FOLLOWUPS-001: validate-session/handler.ts, security.config.ts, stała Retry-After).
   if (!running.some((l) => !(l.dirs ?? []).length && !(l.scope?.dirs ?? []).length)) {
-    const owned = (p) => running.some((l) => [...(l.dirs ?? []), ...(l.scope?.dirs ?? [])]
+    // Zawężenie (`units[]`, `layers_scope`) zastępuje `dirs` warstwy, tak samo jak effectiveDirs w szablonie:
+    // sumowanie obu uznawało za „posiadany" każdy plik pod grubym `domain/`, którego żadna jednostka nie widzi.
+    const owned = (p) => running.some((l) => (l.scope?.dirs?.length ? l.scope.dirs : l.dirs ?? [])
       .some((d) => { const s = String(d).replace(/\/+$/, ''); return s && p.includes(s); }));
     const orphans = decisionCodeFiles(analysisDoc?.fm?.decisions, args.project).filter((p) => !owned(p));
     if (orphans.length) {
@@ -1116,7 +1118,7 @@ function main() {
   let out = {
     task: {
       id: args.taskId,
-      project: args.project,
+      project: resolve(args.project),
       taskFile: taskPath ? relative(args.project, taskPath) : null,
       analysisFile: analysisPath ? relative(args.project, analysisPath) : null,
       title: taskDoc?.fm?.title ? String(taskDoc.fm.title) : null,

@@ -1285,6 +1285,25 @@ const CASES = (c) => [
     },
   },
   {
+    name: 'probe-and-tree-hash-anchor-in-project-dir',
+    run() {
+      const a = { task: { id: 'T', project: '/opt/projects/x' } };
+      const p = c.buildProbePrompt(a, { id: 'domain', dirs: ['domain/'], checks: ['typecheck'] });
+      if (!p.includes('_root=$(git -C "/opt/projects/x" rev-parse --show-toplevel)')) return 'sonda nie kotwiczy w katalogu projektu';
+      if (!c.treeHashCmd([], a).includes('cd "$(git -C "/opt/projects/x" rev-parse --show-toplevel)"')) return 'hash drzewa zależy od cwd agenta';
+      if (c.treeHashCmd([], { task: { project: '/a"; rm -rf /"' } }).includes('rm -rf /')) return 'niebezpieczna ścieżka trafiła do powłoki';
+      return null;
+    },
+  },
+  {
+    name: 'business-rules-markers-belong-to-the-layer-adding-the-rule',
+    run() {
+      if (!/WYJĄTEK — `BUSINESS_RULES/.test(c.scopeBlock(L.infrastructure, ARGS))) return 'warstwa produkcyjna nie dostaje BUSINESS_RULES w zakresie';
+      if (!/ta warstwa ich NIE edytuje/.test(c.scopeBlock({ id: 'testing', dirs: ['__tests__/'], tests: true }, ARGS))) return 'warstwa testowa nie ma zakazu edycji BUSINESS_RULES';
+      return null;
+    },
+  },
+  {
     name: 'tree-probe-asks-for-commit-count-since-base',
     run() {
       const p = c.buildTreeProbePrompt('abc123');
