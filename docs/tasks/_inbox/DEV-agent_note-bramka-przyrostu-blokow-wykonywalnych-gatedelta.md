@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-bramka-przyrostu-blokow-wykonywalnych-gatedelta
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: plan
 sources:

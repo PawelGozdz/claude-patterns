@@ -1,6 +1,7 @@
 ---
 id: DEV-infra-project-orchestration-tasks-ts-geo-address-at-61ddfc32
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: infra
 sources:

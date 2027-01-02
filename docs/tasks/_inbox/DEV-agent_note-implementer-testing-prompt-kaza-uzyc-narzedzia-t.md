@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-implementer-testing-prompt-kaza-uzyc-narzedzia-t
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: budget
 sources:

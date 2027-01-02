@@ -1,6 +1,7 @@
 ---
 id: DEV-scope-src-contexts-geographic-auth-geographic-auth-module-ts
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: scope
 sources:

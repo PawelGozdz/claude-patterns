@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-plik-kart-regu-cards-all-lean-md-ok-36-6k-to
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: infra
 sources:

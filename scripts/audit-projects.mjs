@@ -9,7 +9,12 @@
 // blokującego stage'a `decision-gate` w panelu /analyze) i brak szablonu artefaktu
 // analizy w 9 z 10 projektów. Żadnej z tych rzeczy nie zgłaszało nic — stąd ten skrypt.
 //
-// Read-only. Niczego nie naprawia; wypisuje komendę naprawczą przy każdym znalezisku.
+// Domyślnie read-only: wypisuje komendę naprawczą przy każdym znalezisku. Dryf kopii, który wraca po
+// każdej zmianie bloku albo szablonu (DEV-aud-runtime-stale, DEV-aud-project-orchestration-analysis),
+// naprawiają dwie osobne flagi (projekty uśpione tylko z --all, forki LOCAL-CUSTOMIZED nigdy):
+//   --fix-templates   kopiuje z centrali brakujące i nieaktualne szablony
+//   --fix-runtime     materializuje brakujące i nieaktualne runtime.yml
+// Po naprawie audyt liczy stan od nowa, więc raport i exit code dotyczą tego, co zostało.
 // Exit 1, gdy cokolwiek wymaga uwagi — nadaje się do CI albo do /loop.
 //
 // K63 (TASK-KAIZEN-002, 2026-09-07): trzy wagi znalezisk zamiast jednej.
@@ -26,7 +31,7 @@
 //   node scripts/audit-projects.mjs --all          # bez heurystyki „dormant" — wszystkie repo równo
 //   node scripts/audit-projects.mjs --root <dir>   # inny katalog floty
 
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +45,7 @@ const rootArg = process.argv.indexOf('--root');
 const ROOT = rootArg > -1 ? process.argv[rootArg + 1] : '/opt/projects';
 const GATE = process.argv.includes('--gate');
 const ALL = process.argv.includes('--all');
+const FIX = { templates: process.argv.includes('--fix-templates'), runtime: process.argv.includes('--fix-runtime') };
 // Metryki przebiegu (TASK-OBS-004): nie przy --gate (pre-commit odpala audyt przy każdym commicie
 // i zalałby dane), chyba że ktoś wymusi; --no-telemetry wyłącza ręcznie. Zapis nie zależy od --report.
 const TELEMETRY = !GATE && !process.argv.includes('--no-telemetry');
@@ -106,6 +112,7 @@ const stalenessIssue = (P) => {
 };
 
 const rows = [];
+const fixes = [];
 for (const name of projects) {
   const P = join(ROOT, name);
   const pyml = readFileSync(join(P, '.claude/config/project.yml'), 'utf8');
@@ -123,15 +130,21 @@ for (const name of projects) {
   // 1. runtime.yml — istnienie i świeżość względem bloków (source_hash, nie mtime:
   //    mtime dowolnego bloku fałszywie oznaczyłby wszystkie projekty jako nieaktualne).
   let blocks = null;
+  const own = [];   // naprawy tego projektu; wchodzą do `fixes` tylko, gdy nie jest uśpiony
+  const materialize = () => own.push({ kind: 'runtime', what: `${name}: runtime.yml`, run: () => {
+    const res = spawnSync(process.execPath, [join(REPO, 'scripts/materialize-runtime.mjs'), P], { encoding: 'utf8' });
+    if (res.status !== 0) throw new Error(String(res.stderr).trim().split('\n')[0]);
+  } });
   if (composed) {
     const rt = join(P, '.claude/config/runtime.yml');
     if (!existsSync(rt)) {
       issues.push(['BRAK runtime.yml', `node scripts/materialize-runtime.mjs ${P}`]);
+      materialize();
     } else {
       blocks = (readFileSync(rt, 'utf8').match(/^stack_blocks:\s*\[(.*)\]/m)?.[1] ?? '')
         .split(',').filter(Boolean).length;
       const stale = stalenessIssue(P);
-      if (stale) issues.push(stale);
+      if (stale) { issues.push(stale); if (stale[2] !== INFO) materialize(); }
     }
   }
   cut('runtime', composed);
@@ -154,10 +167,16 @@ for (const name of projects) {
   const tpl = (dst, src, need) => {
     if (!need) return;
     const d = join(P, dst);
-    if (!existsSync(d)) { issues.push([`brak ${dst}`, `cp ${src} ${d}`]); return; }
+    const copy = () => own.push({ kind: 'templates', what: `${name}: ${dst}`, run: () => {
+      mkdirSync(dirname(d), { recursive: true });
+      copyFileSync(join(REPO, src), d);
+    } });
+    if (!existsSync(d)) { issues.push([`brak ${dst}`, `cp ${src} ${d}`]); copy(); return; }
     const have = readFileSync(d, 'utf8');
-    if (!have.includes('LOCAL-CUSTOMIZED') && have !== readFileSync(join(REPO, src), 'utf8'))
+    if (!have.includes('LOCAL-CUSTOMIZED') && have !== readFileSync(join(REPO, src), 'utf8')) {
       issues.push([`${dst} odbiega od centrali`, `cp ${src} ${d}`]);
+      copy();
+    }
   };
   tpl('project-orchestration/analysis/TEMPLATE.md', 'templates/task-analysis-template.md', composed);
   tpl('docs/security/THREAT_MODEL_TEMPLATE.md', 'templates/THREAT_MODEL_TEMPLATE.md',
@@ -278,6 +297,17 @@ for (const name of projects) {
     check, failed: issues.slice(from, to).some(([, , sev = ERROR]) => sev !== INFO),
   }));
   rows.push({ name, composed, blocks, issues: normalized, sessions, dormant, checks });
+  if (!dormant) fixes.push(...own);
+}
+
+// Naprawy na żądanie. Po nich proces uruchamia się ponownie bez flag `--fix-*`, żeby raport pokazał stan po zmianach.
+if (FIX.templates || FIX.runtime) {
+  for (const f of fixes.filter((f) => FIX[f.kind])) {
+    try { f.run(); console.log(`naprawiono  ${f.what}`); }
+    catch (e) { console.log(`NIE UDAŁO SIĘ  ${f.what}: ${e.message}`); }
+  }
+  const rest = process.argv.slice(1).filter((a) => !a.startsWith('--fix-'));
+  process.exit(spawnSync(process.execPath, rest, { stdio: 'inherit' }).status ?? 1);
 }
 
 // Routing hooków jest GLOBALNY (jeden plik dla całej floty), więc sprawdzamy go raz,

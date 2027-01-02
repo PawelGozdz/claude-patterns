@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-062-infrastructure-api-i-kontrakt
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: blocked_by_prior
 category: infra
 sources:

@@ -1,6 +1,7 @@
 ---
 id: DEV-pattern-card-test-orchestrator-load-access-log-stats-mjs
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: pattern_card
 sources:

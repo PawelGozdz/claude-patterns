@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-wpis-br-o-preflight-statement-timeout-ms-w-src-sha
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: scope
 sources:

@@ -1,6 +1,7 @@
 ---
 id: DEV-plan-src-contexts-geographic-auth-application-servi-530d9847
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: plan
 sources:

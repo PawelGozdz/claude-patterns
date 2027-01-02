@@ -1,6 +1,7 @@
 ---
 id: DEV-pattern-card-repository-pattern-summary-rp12
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: pattern_card
 sources:

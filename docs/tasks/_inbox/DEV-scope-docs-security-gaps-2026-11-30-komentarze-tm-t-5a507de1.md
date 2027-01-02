@@ -1,6 +1,7 @@
 ---
 id: DEV-scope-docs-security-gaps-2026-11-30-komentarze-tm-t-5a507de1
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: scope
 sources:

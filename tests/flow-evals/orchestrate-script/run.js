@@ -264,6 +264,28 @@ function leanCases(c) {
       },
     },
     {
+      name: 'offload-splits-a-card-bundle-that-one-read-cannot-return-and-the-prompt-names-every-part',
+      run() {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'split-offload-'));
+        const big = (name, lines) => ({ path: name, card: true, content: (name + ' linia reguły\n').repeat(lines) });
+        const patterns = [big('a/one.md', 900), big('b/two.md', 900), big('c/huge.md', 3500), big('d/small.md', 3)];
+        const code = 'import fs from "node:fs"; import { offloadPatterns, BUNDLE_MAX_CHARS } from ' + JSON.stringify(path.join(REPO, 'scripts', 'lib', 'script-offload.mjs')) + ';' +
+          'const r = offloadPatterns(JSON.parse(fs.readFileSync(0, "utf8")), process.argv[1]); process.stdout.write(JSON.stringify({ max: BUNDLE_MAX_CHARS, b: r.cardBundles }));';
+        const res = spawnSync('node', ['--input-type=module', '-e', code, dir], { encoding: 'utf8', input: JSON.stringify({ ...ARGS, patterns, layers: [] }) });
+        if (res.status !== 0) return 'offload padł: ' + res.stderr.slice(0, 200);
+        const { max, b } = JSON.parse(res.stdout);
+        if (!Array.isArray(b.__all) || b.__all.length < 3) return 'duży komplet nie został podzielony: ' + JSON.stringify(b.__all);
+        const texts = b.__all.map((f) => fs.readFileSync(f, 'utf8'));
+        if (texts.some((t) => t.length > max)) return 'część większa niż limit';
+        const want = patterns.map((q) => '--- ' + q.path + ' (karta reguł) ---\n' + q.content + '\n').join('');
+        if (texts.join('') !== want) return 'podział zgubił albo przestawił treść kart';
+        const prompt = c.renderCards(patterns.map(({ content, ...rest }) => rest), undefined, b.__all);
+        if (b.__all.some((f) => !prompt.includes(f))) return 'prompt nie wymienia wszystkich części';
+        if (!prompt.includes('na KAŻDY z ' + b.__all.length + ' plików') || /w jednym pliku/.test(prompt)) return 'prompt nadal każe czytać jeden plik';
+        return null;
+      },
+    },
+    {
       name: 'collector-and-converter-attach-gate-delegation-to-final-gate-steps',
       run() {
         const col = fs.readFileSync(path.join(REPO, 'scripts', 'workflow-metrics-collect.mjs'), 'utf8');

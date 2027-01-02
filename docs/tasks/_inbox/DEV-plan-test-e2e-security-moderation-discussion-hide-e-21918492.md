@@ -1,6 +1,7 @@
 ---
 id: DEV-plan-test-e2e-security-moderation-discussion-hide-e-21918492
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: plan
 sources:

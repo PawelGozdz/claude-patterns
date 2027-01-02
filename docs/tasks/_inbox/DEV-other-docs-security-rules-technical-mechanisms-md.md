@@ -1,6 +1,7 @@
 ---
 id: DEV-other-docs-security-rules-technical-mechanisms-md
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: other
 sources:

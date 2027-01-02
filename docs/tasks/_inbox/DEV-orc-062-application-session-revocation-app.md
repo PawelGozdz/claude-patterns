@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-062-application-session-revocation-app
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: blocked_by_prior
 category: plan
 sources:

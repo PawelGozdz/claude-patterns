@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-obserwacja-komenda-ioredis-zapisana-tuz-przed-zer
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: other
 sources:

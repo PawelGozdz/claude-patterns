@@ -17,10 +17,30 @@ import { cardsFor, cardsForVerifier, baseId, leanCards } from '../workflow/orche
 
 export const OFFLOAD_STEPS = ['patterns', 'canon-refs'];
 
-function bundleText(cards) {
-  return cards
-    .map((p) => '--- ' + p.path + (p.card ? ' (karta reguł)' : ' (PEŁNY wzorzec — karty brak)') + ' ---\n' + p.content)
-    .join('\n') + '\n';
+// Read oddaje najwyżej 25 tys. tokenów na wywołanie. Komplet kart bywał większy (34-37 tys., DEV-budget-context),
+// a agent dostawał z niego tylko początek. Limit w znakach z zapasem na numery linii i polski tekst.
+export const BUNDLE_MAX_CHARS = 45_000;
+
+const cardText = (p) => '--- ' + p.path + (p.card ? ' (karta reguł)' : ' (PEŁNY wzorzec — karty brak)') + ' ---\n' + p.content + '\n';
+
+// Karta większa niż limit dzielona jest po liniach; mniejsze zostają w całości w jednej części.
+function pieces(text, max) {
+  if (text.length <= max) return [text];
+  const out = [''];
+  for (const line of text.split(/(?<=\n)/)) {
+    if (out[out.length - 1] && out[out.length - 1].length + line.length > max) out.push('');
+    out[out.length - 1] += line;
+  }
+  return out;
+}
+
+export function bundleParts(cards, max = BUNDLE_MAX_CHARS) {
+  const parts = [''];
+  for (const piece of cards.flatMap((p) => pieces(cardText(p), max))) {
+    if (parts[parts.length - 1] && parts[parts.length - 1].length + piece.length > max) parts.push('');
+    parts[parts.length - 1] += piece;
+  }
+  return parts;
 }
 
 // Zwraca NOWY obiekt `out` (bez mutacji wejścia) z wyniesionymi kartami; pliki zapisuje w `dir`.
@@ -29,9 +49,13 @@ export function offloadPatterns(out, dir) {
   const bundles = {};
   const write = (key, cards, mapKey = key) => {
     if (!cards.length) return;
-    const file = join(dir, `cards-${key}.md`);
-    writeFileSync(file, bundleText(cards));
-    bundles[mapKey] = file;
+    const parts = bundleParts(cards);
+    const files = parts.map((text, i) => {
+      const file = join(dir, parts.length === 1 ? `cards-${key}.md` : `cards-${key}.part${i + 1}.md`);
+      writeFileSync(file, text);
+      return file;
+    });
+    bundles[mapKey] = files.length === 1 ? files[0] : files;
   };
   const keys = [...new Set((out.layers ?? []).map((l) => baseId(l)))];
   for (const key of keys) {

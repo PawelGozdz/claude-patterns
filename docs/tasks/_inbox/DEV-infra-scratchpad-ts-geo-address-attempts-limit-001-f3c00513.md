@@ -1,6 +1,7 @@
 ---
 id: DEV-infra-scratchpad-ts-geo-address-attempts-limit-001-f3c00513
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: infra
 sources:

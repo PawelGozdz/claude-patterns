@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-082-testing-flaga-testy
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: blocked_by_prior
 category: infra
 sources:

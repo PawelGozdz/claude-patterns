@@ -1,6 +1,7 @@
 ---
 id: DEV-plan-src-contexts-auth-infrastructure-services-anon-83b62f22
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: plan
 sources:

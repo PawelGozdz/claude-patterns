@@ -1,6 +1,7 @@
 ---
 id: DEV-other-src-app-api-local-shares-local-shares-edit-e2e-spec-ts
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: other
 sources:

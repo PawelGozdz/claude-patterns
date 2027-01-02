@@ -749,9 +749,11 @@ CASES.push({
     if (e.json.scriptChars !== src.length) return `scriptChars ${e.json.scriptChars} ≠ ${src.length}`;
     if (JSON.stringify(e.json.offloaded) !== '["patterns"]') return 'oczekiwano wyniesienia samych kart: ' + JSON.stringify(e.json.offloaded);
     if (src.includes('reguła numer')) return 'treść karty została w skrypcie mimo wyniesienia';
-    const all = path.join(root, 'out', 'TS-FIX-001.context', 'cards-__all.md');
-    if (!fs.existsSync(all) || !fs.readFileSync(all, 'utf8').includes('reguła numer')) return 'brak pliku z kartami albo bez treści: ' + all;
-    if (!src.includes('cardBundles') || !src.includes('cards-__all.md') || !src.includes('cards-verify-')) return 'args bez cardBundles (implementer, weryfikator, bramka)';
+    const ctx = path.join(root, 'out', 'TS-FIX-001.context');
+    const all = fs.readdirSync(ctx).filter((f) => /^cards-__all(\.part\d+)?\.md$/.test(f));
+    const text = all.map((f) => fs.readFileSync(path.join(ctx, f), 'utf8')).join('');
+    if (!text.includes('reguła numer')) return 'brak pliku z kartami albo bez treści: ' + ctx;
+    if (!src.includes('cardBundles') || all.some((f) => !src.includes(f)) || !src.includes('cards-verify-')) return 'args bez cardBundles (implementer, weryfikator, bramka)';
     if (!e.json.warnings.some((w) => /wyniesiono patterns/.test(w))) return 'brak ostrzeżenia o wyniesieniu kart';
     return null;
   },

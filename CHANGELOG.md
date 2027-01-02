@@ -10,6 +10,12 @@ and none of it is instruction — it is history.
 
 ## [Unreleased]
 
+### Fixed
+- Komplet kart reguł większy niż jeden `Read` (25 tys. tokenów) jest dzielony na części, a prompt wymienia wszystkie (2027-01-02, `DEV-budget-context`). Dotąd bramka końcowa dostawała tylko początek reguł.
+
+### Added
+- `audit-projects.mjs --fix-templates` i `--fix-runtime`: naprawa dryfu szablonów i `runtime.yml` w projektach na żądanie.
+
 ### Added
 - Delegowanie recenzji (2026-12-30, TASK-MULTI-AGENT-007, część 1). `runtime.yml → delegation.review: {provider: agy, tier}` włącza recenzenta w `/analyze` i `/orchestrate`; poziom `auto` dobiera `agy-review.mjs`, mapowanie w `config/model-tiers.json`. W sesji herdr recenzja biegnie w osobnej zakładce `agy-review` tego samego space. Telemetria: `step.external` (dostawca, model, poziom, tokeny, zarzuty potwierdzone i odrzucone), rola `external-review`. `project.yml → project.delegation` materializuje się do `runtime.yml`. Pominięta recenzja kończy się pytaniem, czy recenzować przez Claude (`docs/agy-review-fallback.md`). Każde uruchomienie `agy` trafia też do `~/.claude/metrics/agy-review.jsonl` (projekt, task, faza, model, poziom, tokeny, liczba zarzutów).
 

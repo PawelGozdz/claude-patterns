@@ -1,6 +1,7 @@
 ---
 id: DEV-plan-src-contexts-token-economy-application-command-6adaad1f
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: plan
 sources:

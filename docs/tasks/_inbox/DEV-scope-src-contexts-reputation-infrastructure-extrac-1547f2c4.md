@@ -1,6 +1,7 @@
 ---
 id: DEV-scope-src-contexts-reputation-infrastructure-extrac-1547f2c4
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: scope
 sources:

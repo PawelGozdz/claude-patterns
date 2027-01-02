@@ -1,6 +1,7 @@
 ---
 id: DEV-pattern-card-src-contexts-token-economy-infrastruct-f85f120e
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: pattern_card
 sources:

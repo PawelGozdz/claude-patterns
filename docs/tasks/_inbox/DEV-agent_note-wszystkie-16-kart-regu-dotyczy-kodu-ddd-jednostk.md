@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-wszystkie-16-kart-regu-dotyczy-kodu-ddd-jednostk
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: pattern_card
 sources:

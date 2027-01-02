@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-sonda-lint-zwraca-skipped-orc-116-lint-ddd-lin
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: config
 sources:

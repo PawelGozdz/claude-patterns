@@ -1,6 +1,7 @@
 ---
 id: DEV-scope-test-orchestrator-load-image-stack-mjs
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: scope
 sources:

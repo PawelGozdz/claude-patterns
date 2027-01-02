@@ -107,6 +107,22 @@ expect('żywy link niezgłoszony', !/skills\/alive/.test(d), d);
 expect('worktrees ignorowane', !/wt-dead/.test(d), d);
 expect('katalog _* pominięty', !/_hidden|hidden-dead/.test(out));
 
+// 6) --fix-templates kopiuje szablon i NIE rusza runtime.yml; --fix-runtime materializuje; bez flag nic się nie zmienia
+const tplPath = path.join(stale, 'project-orchestration/analysis/TEMPLATE.md');
+write(tplPath, 'stary szablon\n');
+const staleRt = rtOriginal.replace(/^source_hash:.*$/m, 'source_hash: "000000000000"').replace(/^inputs_hash:.*$/m, 'inputs_hash: "111111111111"');
+fs.writeFileSync(rtPath, staleRt);
+audit();
+expect('bez flag audyt niczego nie zapisuje', fs.readFileSync(tplPath, 'utf8') === 'stary szablon\n' && fs.readFileSync(rtPath, 'utf8') === staleRt);
+run('node', [AUDIT, '--root', root, '--all', '--fix-templates']);
+const central = fs.readFileSync(path.join(REPO, 'templates/task-analysis-template.md'), 'utf8');
+expect('--fix-templates kopiuje szablon', fs.readFileSync(tplPath, 'utf8') === central);
+expect('--fix-templates nie rusza runtime.yml', fs.readFileSync(rtPath, 'utf8') === staleRt);
+write(tplPath, 'LOCAL-CUSTOMIZED\n');
+run('node', [AUDIT, '--root', root, '--all', '--fix-templates', '--fix-runtime']);
+expect('--fix-runtime materializuje runtime.yml', !/111111111111/.test(fs.readFileSync(rtPath, 'utf8')));
+expect('szablon LOCAL-CUSTOMIZED nietknięty', fs.readFileSync(tplPath, 'utf8') === 'LOCAL-CUSTOMIZED\n');
+
 const gp = section(out, 'gitproj');
 expect('absolutny symlink w gicie', /✗ symlink z absolutną ścieżką w gicie.*agents\/abs\.md → \/opt\/elsewhere/.test(gp), gp);
 expect('śledzony .bak', /✗ śledzone pliki \.bak.*old\.bak/.test(gp), gp);

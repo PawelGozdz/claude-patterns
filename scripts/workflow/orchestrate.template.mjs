@@ -183,12 +183,18 @@ function renderCards(cards, heading, bundleFile) {
   if (!cards.length) return ''
   const title = heading || 'obowiązujące dla tej warstwy'
   if (bundleFile && cards.some((p) => typeof p.content !== 'string')) {
+    const files = [].concat(bundleFile)
+    const where = files.length === 1
+      ? 'leżą w jednym pliku: ' + files[0]
+      : 'są podzielone na ' + files.length + ' pliki:\n' + files.join('\n') + '\nLista kart:'
+    const firstMove = files.length === 1
+      ? 'jedno wywołanie Read na ten plik, w całości (bez offset/limit)'
+      : 'po jednym wywołaniu Read na KAŻDY z ' + files.length + ' plików, w całości (bez offset/limit)'
     return '\n=== KARTY REGUŁ — ' + title + ' ===\n' +
-      'Karty (' + cards.length + ') leżą w jednym pliku: ' + bundleFile + '\n' +
+      'Karty (' + cards.length + ') ' + where + '\n' +
       cards.map((p) => '- ' + p.path + (p.card ? ' (karta reguł)' : ' (PEŁNY wzorzec — karty brak)')).join('\n') + '\n' +
-      'PIERWSZY RUCH, przed czymkolwiek innym: jedno wywołanie Read na ten plik, w całości ' +
-      '(bez offset/limit). To są Twoje reguły; bez nich nie zaczynaj pracy.\n' +
-      '=== koniec kart ===\n\nMasz komplet reguł w tym pliku. ' + CARDS_FOOTER
+      'PIERWSZY RUCH, przed czymkolwiek innym: ' + firstMove + '. To są Twoje reguły; bez nich nie zaczynaj pracy.\n' +
+      '=== koniec kart ===\n\nMasz komplet reguł w ' + (files.length === 1 ? 'tym pliku' : 'tych plikach') + '. ' + CARDS_FOOTER
   }
   const body = cards.map((p) =>
     '--- ' + p.path + (p.card ? ' (karta reguł)' : ' (PEŁNY wzorzec — karty brak)') + ' ---\n' + p.content,

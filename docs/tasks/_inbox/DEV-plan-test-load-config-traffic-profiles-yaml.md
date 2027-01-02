@@ -1,6 +1,7 @@
 ---
 id: DEV-plan-test-load-config-traffic-profiles-yaml
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: plan
 sources:

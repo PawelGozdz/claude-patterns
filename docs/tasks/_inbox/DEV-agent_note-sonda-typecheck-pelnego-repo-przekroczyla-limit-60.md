@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-sonda-typecheck-pelnego-repo-przekroczyla-limit-60
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: infra
 sources:

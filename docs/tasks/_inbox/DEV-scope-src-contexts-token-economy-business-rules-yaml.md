@@ -1,6 +1,7 @@
 ---
 id: DEV-scope-src-contexts-token-economy-business-rules-yaml
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: scope
 sources:

@@ -1,6 +1,7 @@
 ---
 id: DEV-agent_note-poprawki-1-4-z-analizy-dotycza-pliku-zadania-ts-se
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: scope
 sources:

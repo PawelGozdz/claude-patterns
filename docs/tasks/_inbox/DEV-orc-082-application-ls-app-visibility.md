@@ -1,6 +1,7 @@
 ---
 id: DEV-orc-082-application-ls-app-visibility
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: plan
 sources:

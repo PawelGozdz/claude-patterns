@@ -1,6 +1,7 @@
 ---
 id: DEV-plan-project-orchestration-analysis-ts-tooling-cont-0bbe4a7f
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: plan
 sources:

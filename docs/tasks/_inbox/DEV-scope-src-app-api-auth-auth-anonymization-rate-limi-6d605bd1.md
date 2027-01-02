@@ -1,6 +1,7 @@
 ---
 id: DEV-scope-src-app-api-auth-auth-anonymization-rate-limi-6d605bd1
-status: proposed
+status: expired
+expired_at: 2027-01-02
 trigger: agent_note
 category: scope
 sources:
